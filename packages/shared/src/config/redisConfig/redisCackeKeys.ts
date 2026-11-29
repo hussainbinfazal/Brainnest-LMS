@@ -49,6 +49,13 @@ export const INSTRUCTOR_COURSE_WITH_ID = {
   description: 'Single course by an instructor',
   usedIn: ['Course Management API'],
 };
+export const MY_COURSES_USER = {
+  namespace: 'my-courses',
+  id: 'page-limit-skip',
+  ttl: 'MEDIUM',
+  description: 'Single course by an instructor',
+  usedIn: ['Course Management API'],
+};
 
 export const USER_BY_ID = {
   namespace: 'user',

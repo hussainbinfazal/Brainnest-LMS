@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, JSX } from "react";
+import React, { useState, useEffect, useRef, JSX, useCallback } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
@@ -13,19 +13,57 @@ import { useSession } from "next-auth/react";
 import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
 import { convertToTotalHours, formatRatingNumber } from "@/utils/timeFormat";
 import { LessonProgress } from "@repo/shared/server";
+import { getVisiblePages } from "@/lib/helpers/pagesCalculationHelper";
+import { Pagination, PaginationContent, PaginationItem, PaginationPrevious } from "@/components/ui/pagination";
+import { usePageState } from "@/hooks/usePageState";
 
 type MyCoursesPageProps = {
     userEnrolledCourses: CCourse[],
     userProgresses: CProgress[]
-}
+};
 
 
-export async function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCoursesPageProps) {
+export function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCoursesPageProps) {
+    const [page, setPage] = useState<number>(1);
+    const itemsPerPage: number = 6; //This is limit;
+    const [hasNextPage, setHasNextPage] = useState<boolean>(false);
+    const [hasPrevPage, setHasPrevPage] = useState<boolean>(false);
+    const maxVisiblePages = 4; // Number of visible page buttons
+    const [totalPages, setTotalPages] = useState<number>(0);
+    const { currentPage, setCurrentPage, handlePageChange } =
+        usePageState(totalPages);
     const [courses, setCourses] = useState<CCourse[]>(userEnrolledCourses);
     const [authUserProgresses, setAuthUserProgresses] = useState<CProgress[]>(userProgresses)
     const { data: session, status } = useSession();
-    const authUser = useAuthStore((state) => state.authUser);
-    const [loading, setLoading] = useState<boolean>(true);
+    function courseProgressPercentage(courseId: string): number {
+        let progressPercent: number = authUserProgresses.filter((prog: CProgress) => prog.courseId === courseId)[0].percentageCompleted;
+        return Number(progressPercent)
+    }
+    console.log("This is the server rendered course", courses[0]._id)
+    const authUser = useAuthStore((state) => state.authUser) ?? session?.user;
+    const [loading, setLoading] = useState<boolean>(false);
+    const fetchAllEnrolledCourses = useCallback(async (): Promise<void> => {
+        try {
+            await fetchUserEnrolledCourses({ page, itemsPerPage });
+            setUserEnrolledCourses(useUserCourseStore.getState().cachedLikedCourses);
+            setCurrentPage(
+                useUserCourseStore.getState().cachedLikedCurrentPageNumber
+            );
+            setTotalPages(useUserCourseStore.getState().cachedLikedTotalPages);
+            setTotalCourses(useUserCourseStore.getState().cachedLikedTotalCourses);
+            setHasNextPage(useUserCourseStore.getState().cachedLikedHasNextPage);
+            setHasPrevPage(useUserCourseStore.getState().cachedLikedHasPrevPage);
+            setIsLoading(false);
+        } catch (error: unknown) {
+            const message: string =
+                error instanceof Error
+                    ? error.message
+                    : "Unknown error occurred while fetching courses.";
+            clientLogger.error("Failed to fetch courses", { message, error });
+        } finally {
+            setIsLoading(false);
+        }
+    }, [page, itemsPerPage, user]);
     return (
         <div className="min-h-screen w-full flex flex-col justify-start items-center gap-7 py-5">
             <div className="w-[70%] h-full flex flex-col items-start justify-start gap-4 py-5">
@@ -47,7 +85,7 @@ export async function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyC
                             <h1 className="text-2xl font-bold">No Course Found</h1>
                         </div>
                     ) : (
-                        (courses || []).map((course) => (
+                        (courses).map((course: CCourse) => (
                             <Link
                                 key={course._id}
                                 href={`/courses/${course._id}`}
@@ -58,7 +96,7 @@ export async function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyC
                                     className="w-62.5 h-87.5 my-2 relative pt-0 pb-3"
                                 >
                                     <CardContent className="h-3/5 w-full flex justify-center relative p-0">
-                                        {course?.coverImage ? (
+                                        {course.coverImage ? (
                                             <>
                                                 <div className="relative w-full h-full rounded-t-xl  overflow-hidden">
                                                     <Image
@@ -70,7 +108,7 @@ export async function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyC
                                                 </div>
                                                 <div className="absolute -bottom-1 left-0 w-full z-0">
                                                     <Progress
-                                                        value={Number(new LessonProgress(course))}
+                                                        value={courseProgressPercentage(course._id)}
                                                         className="rounded-none"
                                                     />
                                                 </div>
@@ -107,6 +145,53 @@ export async function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyC
                         ))
                     )}
                 </div>
+            </div>
+            <div className="py-4">
+                {totalPages > 1 && (
+                    <Pagination className="">
+                        <PaginationContent className="">
+                            <PaginationItem>
+                                <PaginationPrevious
+                                    onClick={() => handlePageChange(currentPage - 1)}
+                                    isActive={hasPrevPage}
+                                    className={
+                                        !hasPrevPage ? "opacity-50 cursor-not-allowed" : ""
+                                    }
+                                />
+                            </PaginationItem>
+
+                            {getVisiblePages({
+                                currentPage,
+                                totalPages,
+                                maxVisiblePages,
+                            }).map((page) => (
+                                <PaginationItem key={page}>
+                                    <PaginationLink
+                                        className=""
+                                        onClick={() => handlePageChange(page)}
+                                        isActive={page === currentPage}
+                                    >
+                                        {page}
+                                    </PaginationLink>
+                                </PaginationItem>
+                            ))}
+
+                            <PaginationItem>
+                                <PaginationEllipsis className="" />
+                            </PaginationItem>
+
+                            <PaginationItem>
+                                <PaginationNext
+                                    onClick={() => handlePageChange(currentPage + 1)}
+                                    isActive={hasNextPage}
+                                    className={
+                                        !hasNextPage ? "opacity-50 cursor-not-allowed" : ""
+                                    }
+                                />
+                            </PaginationItem>
+                        </PaginationContent>
+                    </Pagination>
+                )}
             </div>
         </div>
     );

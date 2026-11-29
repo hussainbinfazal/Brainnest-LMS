@@ -6,20 +6,28 @@ import { Session } from "next-auth";
 import { getUserCourseWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
 import { CCourse } from "@/types/client";
 import { getUserProgressByUserIdWithCache } from "@/lib/non-Admin-Cached/getCachedUserProgress";
+type MyCoursesPageProps = {
+  searchParams: Promise<{
+    page?: string;
+    limit?: string;
+  }>;
+};
 
-
-export async function MyCoursesPage(): Promise<JSX.Element> {
+export async function MyCoursesPage({ searchParams }: MyCoursesPageProps): Promise<JSX.Element> {
   const session: Session | null = await auth()
   if (!session?.user) {
     redirect('/login')
   }
+  const params = await searchParams;
+  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+  const limit = Math.max(1, Number.parseInt(params.limit ?? "5", 10) || 5);
+  const skip = (page - 1) * limit;
   const userId: string = session.user.id
-
-  const courses = await getUserCourseWithCache(userId) ?? []
+  const response = await getUserCourseWithCache(userId, page, limit)
+  const courses = response.courses
   const progressesResult = await getUserProgressByUserIdWithCache(userId)
   const progresses = progressesResult?.allCurrentProgress ?? []
-  const lessonProgress = []
-  return <MyCoursesComp userEnrolledCourses={courses} userProgresses={progresses} />
+  return <MyCoursesComp userEnrolledCourses={response.courses} userProgresses={progresses} />
 };
 
 export default MyCoursesPage;

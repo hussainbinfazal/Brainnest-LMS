@@ -159,6 +159,75 @@ export const useCourseStore = create<CCourseStore>((set, get) => ({
       set({ isLoading: false });
     }
   },
+  fetchEnrolledUserCourses: async ({
+    userId,
+    page,
+    itemsPerPage,
+  }: {
+    userId:string;
+    page: number;
+    itemsPerPage: number;
+  }) => {
+    set({ isLoading: true });
+    try {
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: itemsPerPage.toString(),
+      });
+
+      const response = await axios.get(`/api/courses?${params.toString()}`);
+      const {
+        data,
+        currentPage,
+        totalPages,
+        hasNextPage,
+        hasPrevPage,
+        totalCourses,
+      } = response.data;
+      const paginatedCourses = data;
+      get().setPaginatedCourses(
+        paginatedCourses,
+        hasNextPage,
+        hasPrevPage,
+        currentPage,
+        totalPages,
+        totalCourses
+      );
+      set({
+        cachedCurrentPageNumber: currentPage,
+        cachedTotalPages: totalPages,
+        cachedHasNextPage: hasNextPage,
+        cachedHasPrevPage: hasPrevPage,
+      });
+      return {
+        paginatedCourses,
+        currentPage,
+        hasNextPage,
+        hasPrevPage,
+        totalPages,
+        totalCourses,
+      };
+      // return;
+    } catch (error: unknown) {
+      let message = "Something went wrong";
+      if (axios.isAxiosError(error)) {
+        message = error.response?.data?.message || error.message || message;
+      } else if (error instanceof Error) {
+        message = error.message;
+      }
+      clientLogger.error("Failed to fetch paginated courses", { message });
+      return {
+        paginatedCourses: [],
+        currentPage: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+        totalPages: 1,
+        totalCourses: 0,
+      };
+    } finally {
+      set({ isLoading: false });
+    }
+  },
   setPaginatedCourses: (
     paginatedCourses,
     newHasNextPage,

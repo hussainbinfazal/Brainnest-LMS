@@ -31,9 +31,11 @@ import { serializeDocument } from "@/utils/serializer/serializeDocument";
 import {
   IGetCourseByParamsResponse,
   IGetLikedCourseByParamsResponse,
+  IGetMyCourseByParamsResponse,
 } from "@/types/server";
 import UserCourse from "@repo/shared/models/User/userCourse";
 import { auth } from "@/auth";
+import { Session } from "next-auth";
 
 /**
  * Single source of truth for fetching courses with Redis caching.
@@ -357,13 +359,42 @@ export async function getInstructorStatsWithCache(
   }
 }
 export async function getUserCourseWithCache(
-  userId: string
-): Promise<CCourse[] | null> {
+  userId: string,
+  page: number = 1,
+  limit: number = 10,
+): Promise<IGetMyCourseByParamsResponse> {
+  const session: Session | null = await auth();
+  if (!session?.user) {
+    logger.error("User is not logged in");
+    return {
+      courses: [],
+      currentPage: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+      totalPages: 0,
+      totalCourses: 0,
+    };
+  }
+  const skip = Number(page - 1) * limit;
+  if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1) {
+    logger.warn("Invalid Parameters for fetching Course", {
+      page, limit, skip
+    })
+    return {
+      courses: [],
+      currentPage: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+      totalPages: 0,
+      totalCourses: 0,
+    };
+  }
   if (!validateMongooseId({ userId: userId })) {
     logger.warn("Invalid user id", { userId });
     throw new Error("Invalid user Id");
   }
-  const cached = await getCached<CCourse[]>(USER_COURSE_LIST.namespace, userId);
+  const key: string = `${userId}-${page}-${limit}-${skip}`
+  const cached = await getCached<IGetMyCourseByParamsResponse>(USER_COURSE_LIST.namespace, key);
   if (cached) {
     logger.info("User Courses fetched from cache");
     return cached;
@@ -372,25 +403,45 @@ export async function getUserCourseWithCache(
   try {
     const userCourses = await UserCourse.find({
       userId: new mongoose.Types.ObjectId(userId),
+      $ne: { isEnrolled: false }
     })
       .lean()
       .exec();
     const courseIds = userCourses.map((userCourse) => userCourse.courseId);
-    const courses = await Course.find({
-      _id: { $in: courseIds },
-      isDeleted: false,
-    })
-      .lean()
-      .exec();
-    const serialized = serializeCourses(courses);
+    const [courses, totalCourseCount] = await Promise.all([
+      Course.find({
+        _id: { $in: courseIds },
+        isDeleted: false,
+      })
+        .skip(skip)
+        .limit(limit)
+        .lean()
+        .exec(),
+      Course.countDocuments({
+        _id: { $in: courseIds },
+        isDeleted: false,
+      })])
+    const totalPages = Math.ceil(totalCourseCount / limit);
+    const hasNextPage: boolean = page < totalPages;
+    const hasPrevPage: boolean = page > 1;
+    let response = {
+      courses: serializeCourses(courses),
+      hasNextPage,
+      hasPrevPage,
+      currentPage: page,
+      totalPages: Math.ceil(totalCourseCount / limit),
+      totalCourses: totalCourseCount,
+    };
+    const serialized = serializeDocument(response);
     await setCached(
       USER_COURSE_LIST.namespace,
-      userId,
+      key,
       serialized,
       CACHE_TTL.MEDIUM
     );
+    console.log("This is the serialized Courses", serialized)
     logger.info("User Courses fetched successfully", {
-      courseCount: serialized.length,
+      courseCount: serialized.courses.length,
     });
     return serialized;
   } catch (error: unknown) {
@@ -401,7 +452,14 @@ export async function getUserCourseWithCache(
       cachedUserCourses: cached,
       error,
     });
-    return null;
+    return {
+      courses: [],
+      currentPage: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+      totalPages: 0,
+      totalCourses: 0,
+    };;
   }
 }
 

@@ -46,6 +46,14 @@ export interface IGetLikedCourseByParamsResponse {
   totalCourses: number;
 }
 
+export interface IGetMyCourseByParamsResponse {
+  courses: CCourse[];
+  currentPage: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+  totalPages: number;
+  totalCourses: number;
+}
 export type IFacets = {
   categories: {
     _id: string;

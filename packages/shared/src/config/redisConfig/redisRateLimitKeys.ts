@@ -160,6 +160,14 @@ export const GLOBAL_IP_KEY = {
   description: 'Guard api routes against brute-forcing from a given IP',
   usedIn: ['Global Rate Limiting'],
 } as const;
+export const ENROLLED_USER_COURSES_IP_KEY = {
+  namespace: 'limit-user-enrolled-courses:ip',
+  id: 'ip',
+  max: 100, // generous ceiling for legitimate service-to-service traffic
+  windowSec: 60,
+  description: 'Guard api routes against brute-forcing from a given IP',
+  usedIn: ['User Enrolled courses api route'],
+} as const;
 
 export const UPDATE_TO_INSTRUCTOR_IP_KEY = {
   namespace: 'limit-update-to-instructor:ip',
