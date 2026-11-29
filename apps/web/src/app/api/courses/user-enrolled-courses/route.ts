@@ -6,11 +6,10 @@ import { serializeCourses } from "@/utils/serializer/course.Serializer";
 import { checkIp, connectDB, ENROLLED_USER_COURSES_IP_KEY, ISessionUser, logger } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import z from "zod";
 
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-    const session = await auth()
+    const session: Session | null = await auth()
     if (!session?.user) {
         return failResponse({ message: 'Unauthorized' }, 401, undefined, undefined, true)
     }

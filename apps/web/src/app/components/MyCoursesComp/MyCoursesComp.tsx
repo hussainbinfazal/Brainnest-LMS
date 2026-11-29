@@ -14,8 +14,11 @@ import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
 import { convertToTotalHours, formatRatingNumber } from "@/utils/timeFormat";
 import { LessonProgress } from "@repo/shared/server";
 import { getVisiblePages } from "@/lib/helpers/pagesCalculationHelper";
-import { Pagination, PaginationContent, PaginationItem, PaginationPrevious } from "@/components/ui/pagination";
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { usePageState } from "@/hooks/usePageState";
+import { useRouter } from "next/navigation";
+import { clientLogger } from "@/utils/clientLogger/clientLogger";
+import { useCourseStore } from "@/lib/store/usersStore/useCourseStore";
 
 type MyCoursesPageProps = {
     userEnrolledCourses: CCourse[],
@@ -24,6 +27,7 @@ type MyCoursesPageProps = {
 
 
 export function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCoursesPageProps) {
+    const router = useRouter()
     const [page, setPage] = useState<number>(1);
     const itemsPerPage: number = 6; //This is limit;
     const [hasNextPage, setHasNextPage] = useState<boolean>(false);
@@ -32,27 +36,35 @@ export function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCourses
     const [totalPages, setTotalPages] = useState<number>(0);
     const { currentPage, setCurrentPage, handlePageChange } =
         usePageState(totalPages);
+    const [totalCourses, setTotalCourses] = useState<number>(0)
     const [courses, setCourses] = useState<CCourse[]>(userEnrolledCourses);
     const [authUserProgresses, setAuthUserProgresses] = useState<CProgress[]>(userProgresses)
     const { data: session, status } = useSession();
+    const authUser = useAuthStore((state) => state.authUser);
+    const sessionUser = session?.user
+    const fetchUserEnrolledCourses = useCourseStore((state) => state.fetchUserEnrolledCourses)
+    const [loading, setLoading] = useState<boolean>(false);
+    
+    const userId: string = authUser?._id ?? sessionUser?.id ?? ''
+
+    const [isLoading, setIsLoading] = useState<boolean>(false)
     function courseProgressPercentage(courseId: string): number {
-        let progressPercent: number = authUserProgresses.filter((prog: CProgress) => prog.courseId === courseId)[0].percentageCompleted;
-        return Number(progressPercent)
+        const progress = authUserProgresses.find((prog: CProgress) => prog.courseId === courseId);
+        return progress ? Number(progress.percentageCompleted) : 0;
     }
     console.log("This is the server rendered course", courses[0]._id)
-    const authUser = useAuthStore((state) => state.authUser) ?? session?.user;
-    const [loading, setLoading] = useState<boolean>(false);
+
     const fetchAllEnrolledCourses = useCallback(async (): Promise<void> => {
         try {
-            await fetchUserEnrolledCourses({ page, itemsPerPage });
-            setUserEnrolledCourses(useUserCourseStore.getState().cachedLikedCourses);
+            await fetchUserEnrolledCourses({ userId, page, limit: itemsPerPage });
+            setCourses(useCourseStore.getState().cachedUserEnrolledCourses);
             setCurrentPage(
-                useUserCourseStore.getState().cachedLikedCurrentPageNumber
+                useCourseStore.getState().cachedUserEnrolledCurrentPageNumber
             );
-            setTotalPages(useUserCourseStore.getState().cachedLikedTotalPages);
-            setTotalCourses(useUserCourseStore.getState().cachedLikedTotalCourses);
-            setHasNextPage(useUserCourseStore.getState().cachedLikedHasNextPage);
-            setHasPrevPage(useUserCourseStore.getState().cachedLikedHasPrevPage);
+            setTotalPages(useCourseStore.getState().cachedUserEnrolledTotalPages);
+            setTotalCourses(useCourseStore.getState().cachedUserEnrolledTotalCourses);
+            setHasNextPage(useCourseStore.getState().cachedUserEnrolledHasNextPage);
+            setHasPrevPage(useCourseStore.getState().cachedUserEnrolledHasPrevPage);
             setIsLoading(false);
         } catch (error: unknown) {
             const message: string =
@@ -63,7 +75,7 @@ export function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCourses
         } finally {
             setIsLoading(false);
         }
-    }, [page, itemsPerPage, user]);
+    }, [page, itemsPerPage, authUser]);
     return (
         <div className="min-h-screen w-full flex flex-col justify-start items-center gap-7 py-5">
             <div className="w-[70%] h-full flex flex-col items-start justify-start gap-4 py-5">

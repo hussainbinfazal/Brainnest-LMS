@@ -107,7 +107,7 @@ export const LeesonIdPageComp = ({
   // logger.info({ progressPercent }, `Progress`)
 
   // logger.info({ course }, "Course in the course State");
-  console.log("video :", video);
+  // console.log("video :", video);
 
 
   const isCompleted = progressPercent >= 100;

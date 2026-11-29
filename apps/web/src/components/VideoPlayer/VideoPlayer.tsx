@@ -629,7 +629,7 @@ const VideoPlayer = ({
   callbacksRef.current = { onTimeUpdate, onPause, onComplete };
   // Keep the resume position fresh too
   startTimeRef.current = startTime;
-
+  // console.log("This is the video in videoPlayer component",src)
   // True until video.js is ready
   const [isLoading, setIsLoading] = useState<boolean>(true);
   // Error text if the video fails to load
@@ -811,7 +811,7 @@ const VideoPlayer = ({
     <div className={`relative w-full max-w-full overflow-hidden rounded-xl bg-black shadow-2xl ${className}`}>
       {/* Optional header bar */}
       {title && (
-        <div className="bg-linear-to-r from-blue-500 to-purple-600 px-5 py-4 text-white">
+        <div className="bg-transparent px-5 py-4 text-white">
           <h3 className="m-0 text-xl font-semibold">{title}</h3>
         </div>
       )}

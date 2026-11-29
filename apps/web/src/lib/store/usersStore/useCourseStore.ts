@@ -9,16 +9,22 @@ import { clientLogger } from "@/utils/clientLogger/clientLogger";
 
 export const useCourseStore = create<CCourseStore>((set, get) => ({
   courses: [] as CCourse[],
-
   cachedCurrentPageNumber: 1,
   cachedTotalPages: 1,
   cachedHasNextPage: false,
   cachedHasPrevPage: false,
   cachedTotalCourses: 0,
+  cachedUserEnrolledCourses: [] as CCourse[],
+  cachedUserEnrolledTotalPages: 1,
+  cachedUserEnrolledHasNextPage: false,
+  cachedUserEnrolledHasPrevPage: false,
+  cachedUserEnrolledCurrentPageNumber: 1,
+  cachedUserEnrolledTotalCourses: 0,
   cachedPaginatedCourses: [] as CCourse[],
   reviews: [] as CReview[],
   categories: [] as CCategoryWithChildren[],
   isLoading: false,
+  isEnrolledCourseLoading: false,
   hasFetched: false,
   fetchCourses: async ({
     fetchedCourses,
@@ -159,34 +165,37 @@ export const useCourseStore = create<CCourseStore>((set, get) => ({
       set({ isLoading: false });
     }
   },
-  fetchEnrolledUserCourses: async ({
+  fetchUserEnrolledCourses: async ({
     userId,
     page,
-    itemsPerPage,
+    limit,
   }: {
-    userId:string;
+    userId: string;
     page: number;
-    itemsPerPage: number;
+    limit: number;
   }) => {
-    set({ isLoading: true });
+    set({ isEnrolledCourseLoading: true });
     try {
       const params = new URLSearchParams({
         page: page.toString(),
-        limit: itemsPerPage.toString(),
+        limit: limit.toString(),
       });
 
-      const response = await axios.get(`/api/courses?${params.toString()}`);
+      const response = await axios.get(`/api/courses/user-enrolled-courses?${params.toString()}`);
       const {
         data,
+      } = response.data;
+      const {
+        courses,
         currentPage,
         totalPages,
         hasNextPage,
         hasPrevPage,
         totalCourses,
-      } = response.data;
-      const paginatedCourses = data;
-      get().setPaginatedCourses(
-        paginatedCourses,
+      } = data;
+      const enrolledCourses = data;
+      get().setUserEnrolledCourses(
+        courses,
         hasNextPage,
         hasPrevPage,
         currentPage,
@@ -194,13 +203,13 @@ export const useCourseStore = create<CCourseStore>((set, get) => ({
         totalCourses
       );
       set({
-        cachedCurrentPageNumber: currentPage,
+        cachedUserEnrolledCurrentPageNumber: currentPage,
         cachedTotalPages: totalPages,
         cachedHasNextPage: hasNextPage,
         cachedHasPrevPage: hasPrevPage,
       });
       return {
-        paginatedCourses,
+        courses,
         currentPage,
         hasNextPage,
         hasPrevPage,
@@ -215,9 +224,9 @@ export const useCourseStore = create<CCourseStore>((set, get) => ({
       } else if (error instanceof Error) {
         message = error.message;
       }
-      clientLogger.error("Failed to fetch paginated courses", { message });
+      clientLogger.error("Failed to fetch paginated enrolled user courses", { message });
       return {
-        paginatedCourses: [],
+        courses: [],
         currentPage: 1,
         hasNextPage: false,
         hasPrevPage: false,
@@ -225,7 +234,7 @@ export const useCourseStore = create<CCourseStore>((set, get) => ({
         totalCourses: 0,
       };
     } finally {
-      set({ isLoading: false });
+      set({ isEnrolledCourseLoading: false });
     }
   },
   setPaginatedCourses: (
@@ -243,6 +252,22 @@ export const useCourseStore = create<CCourseStore>((set, get) => ({
       cachedCurrentPageNumber: newCurrentPageNumber,
       cachedTotalPages: newTotalPages,
       cachedTotalCourses: newTotalCourses,
+    }),
+  setUserEnrolledCourses: (
+    courses,
+    newEnrolledHasNextPage,
+    newEnrolledHasPrevPage,
+    newEnrolledCurrentPageNumber,
+    newEnrolledTotalPages,
+    newEnrolledTotalCourses
+  ) =>
+    set({
+      cachedUserEnrolledCourses: courses,
+      cachedUserEnrolledHasNextPage: newEnrolledHasNextPage,
+      cachedUserEnrolledHasPrevPage: newEnrolledHasPrevPage,
+      cachedUserEnrolledCurrentPageNumber: newEnrolledCurrentPageNumber,
+      cachedUserEnrolledTotalPages: newEnrolledTotalPages,
+      cachedUserEnrolledTotalCourses: newEnrolledTotalCourses,
     }),
   setCourses: (courses) =>
     set({
@@ -265,5 +290,14 @@ export const useCourseStore = create<CCourseStore>((set, get) => ({
       cachedHasNextPage: false,
       cachedHasPrevPage: false,
       cachedTotalCourses: 0,
+    }),
+  clearUserEnrolledCourses: () =>
+    set({
+      cachedUserEnrolledCourses: [],
+      cachedUserEnrolledCurrentPageNumber: 1,
+      cachedUserEnrolledTotalPages: 1,
+      cachedUserEnrolledHasNextPage: false,
+      cachedUserEnrolledHasPrevPage: false,
+      cachedUserEnrolledTotalCourses: 0,
     }),
 }));

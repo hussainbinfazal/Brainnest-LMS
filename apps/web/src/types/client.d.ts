@@ -559,15 +559,22 @@ export interface CChatStore {
 export interface CCourseStore {
   courses: CCourse[];
   cachedPaginatedCourses: CCourse[];
+  cachedUserEnrolledCourses: CCourse[];
   cachedCurrentPageNumber: number;
   cachedTotalPages: number;
   cachedHasNextPage: boolean;
   cachedHasPrevPage: boolean;
   cachedTotalCourses: number;
+  cachedUserEnrolledTotalPages: number;
+  cachedUserEnrolledHasNextPage: boolean;
+  cachedUserEnrolledHasPrevPage: boolean;
+  cachedUserEnrolledTotalCourses: number;
+  cachedUserEnrolledCurrentPageNumber:number;
   reviews: CReview[];
   categories: CCategoryWithChildren[];
   isLoading: boolean;
   hasFetched: boolean;
+  isEnrolledCourseLoading
 
   fetchCourses: (options?: {
     fetchedCourses?: CCourse[];
@@ -590,6 +597,18 @@ export interface CCourseStore {
     totalPages: number;
     totalCourses: number;
   }>;
+  fetchUserEnrolledCourses: (options: {
+    userId: string;
+    page: number;
+    limit: number;
+  }) => Promise<{
+    courses: CCourse[];
+    currentPage: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+    totalPages: number;
+    totalCourses: number;
+  }>;
   setPaginatedCourses: (
     paginatedCourses: CCourse[],
     newHasNextPage: boolean,
@@ -602,7 +621,16 @@ export interface CCourseStore {
     languages?: string[],
     levels?: string[]
   ) => void;
+  setUserEnrolledCourses: (
+    courses: CCourse[],
+    newEnrolledHasNextPage: boolean,
+    newEnrolledHasPrevPage: boolean,
+    newEnrolledCurrentPageNumber: number,
+    newEnrolledTotalPages: number,
+    newEnrolledTotalCourses: number,
+  ) => void;
   clearPaginatedCourses: () => void;
+  clearUserEnrolledCourses: () => void;
   setCourses: (courses: CCourse[]) => void;
   clearCourses: () => void;
 }
