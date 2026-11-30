@@ -504,7 +504,7 @@ importers:
         version: 7.3.3
       bullmq:
         specifier: ^5.79.0
-        version: 5.80.10(supports-color@8.1.1)
+        version: 5.80.10(redis@6.4.0)(supports-color@8.1.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -662,6 +662,9 @@ importers:
       '@types/jest':
         specifier: ^30.0.0
         version: 30.0.0
+      '@types/jsonwebtoken':
+        specifier: ^9.0.10
+        version: 9.0.10
       '@types/mocha':
         specifier: ^10.0.10
         version: 10.0.10
@@ -11886,6 +11889,19 @@ snapshots:
     dependencies:
       cron-parser: 4.9.0
       ioredis: 5.11.1(supports-color@5.5.0)
+      msgpackr: 2.0.4
+      node-abort-controller: 3.1.1
+      semver: 7.8.5
+      tslib: 2.8.1
+    optionalDependencies:
+      redis: 6.4.0
+    transitivePeerDependencies:
+      - supports-color
+
+  bullmq@5.80.10(redis@6.4.0)(supports-color@8.1.1):
+    dependencies:
+      cron-parser: 4.9.0
+      ioredis: 5.11.1(supports-color@8.1.1)
       msgpackr: 2.0.4
       node-abort-controller: 3.1.1
       semver: 7.8.5

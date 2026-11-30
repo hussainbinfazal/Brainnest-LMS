@@ -445,6 +445,22 @@ export const VERIFY_EMAIL_IP_KEY = {
   description: 'Rate limits verify email attempt by particular ip',
   usedIn: ['Verfiy Email API'],
 } as const;
+export const CHAT_TOKEN_IP_KEY = {
+  namespace: 'limit-chat-token:ip',
+  id: 'ip',
+  max: 20,
+  windowSec: 15 * 60,
+  description: 'Rate limits chat token attempt by particular ip',
+  usedIn: ['Chat Token API'],
+} as const;
+export const CHAT_TOKEN_USER_KEY = {
+  namespace: 'limit-chat-token:user',
+  id: 'user',
+  max: 20,
+  windowSec: 15 * 60,
+  description: 'Rate limits chat token attempt by particular ip',
+  usedIn: ['Chat Token API'],
+} as const;
 export const VERIFY_EMAIL_USER_KEY = {
   namespace: 'limit-verify-email:user',
   id: 'user',
