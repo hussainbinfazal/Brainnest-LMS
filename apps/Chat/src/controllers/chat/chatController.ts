@@ -1,4 +1,4 @@
-import { connectDB } from '@repo/shared/server';
+import { connectDB, failServerResponse } from '@repo/shared/server';
 import { Chat, IChat, Message, logger } from '@repo/shared/server';
 import { validateMongooseId } from '@repo/shared/server';
 import { Request as ExpressRequest, Response } from 'express';
@@ -25,8 +25,8 @@ export async function getChat(
     if (!validateMongooseId({ userId })) {
       return response.json({ message: 'Invalid user id', status: 400 });
     }
-    const chat: IChat | null = await Chat.findOne({ sender: userId }).lean();
-    if (!chat) return response.json({ message: 'Chat not found', status: 404 });
+    const chat: IChat | null = await Chat.findOne({ sender: userId }).lean().exec();
+    if (!chat) return failServerResponse({ message: 'Chat not found' }, 404, undefined, undefined, true);
     return response.json({
       message: 'Chat found successfully',
       chat,
