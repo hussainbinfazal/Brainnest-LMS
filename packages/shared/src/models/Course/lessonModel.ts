@@ -27,7 +27,9 @@ const lessonSchema = new mongoose.Schema<ILesson>(
   },
   { timestamps: true },
 );
-
+lessonSchema.index({ courseId: 1, _id: 1 });  
+lessonSchema.index({ courseId: 1, sectionId: 1, order: 1 }, { unique: true });
+lessonSchema.index({ _id: 1, sectionId: 1}, { unique: true });
 const Lesson: Model<ILesson> =
   mongoose.models.Lesson || mongoose.model<ILesson>('Lesson', lessonSchema);
 lessonSchema.index({ courseId: 1, order: 1 }, { unique: true });

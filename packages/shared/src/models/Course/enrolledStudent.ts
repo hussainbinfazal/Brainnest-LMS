@@ -30,6 +30,8 @@ const enrollmentSchema = new mongoose.Schema<IEnrollment>(
 );
 
 enrollmentSchema.index({ courseId: 1, userId: 1 }, { unique: true });
+enrollmentSchema.index({ _id: 1, userId: 1 }, { unique: true });
+enrollmentSchema.index({ _id: 1, paymentId: 1 }, { unique: true });
 
 // indexing for the admin queries to get the latest enrolled students for a course
 enrollmentSchema.index({ courseId: 1, enrolledAt: -1 });

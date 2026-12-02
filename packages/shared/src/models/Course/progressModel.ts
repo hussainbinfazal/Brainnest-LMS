@@ -37,6 +37,7 @@ const progressSchema = new mongoose.Schema<IProgress>(
 );
 
 progressSchema.index({ userId: 1, courseId: 1 }, { unique: true });
+progressSchema.index({ _id: 1, userId: 1 }, { unique: true });
 
 const Progress: Model<IProgress> =
   mongoose.models.Progress ||

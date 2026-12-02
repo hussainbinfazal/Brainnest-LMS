@@ -1,4 +1,4 @@
-import mongoose, { Document, HydratedDocument, Types } from 'mongoose';
+import mongoose, { Document, HydratedDocument, Types, Model } from 'mongoose';
 
 export interface ICourse {
   _id: Types.ObjectId;
@@ -142,6 +142,24 @@ export interface IChat {
   studentUnreadCount: number;
 }
 
+export interface IDoubtThread {
+  _id: Types.ObjectId;
+  studentId: Types.ObjectId;
+  instructorId: Types.ObjectId;
+  courseId: Types.ObjectId;
+  lessonId?: Types.ObjectId;
+  title: string;
+  videoTimestamp?: number;
+  status: 'awaiting_instructor' | 'active' | 'resolved' | 'refunded';
+  unansweredCount: number;
+  studentMsgCount: number;
+  firstReplyAt?: Date;
+  expiresAt?: Date;
+  aiContext?: string; // JSON string snapshot of context
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface IPaymentsByUser {
   _id: Types.ObjectId;
   amount: number;
@@ -212,12 +230,49 @@ export interface IPayments {
   paymentAt?: Date;
   paymentBy: Types.ObjectId;
   paymentOf: Types.ObjectId;
+  purpose: 'Course' | 'CreditPack' | 'Wallet' | 'Chat';
   paymentMethod: string;
   razorpayOrderId: string;
   reconcileCheckedAt: Date;
-  paymentOnModel: 'Course' | 'Chat' | 'Order';
+  paymentOnModel: 'Course' | 'Chat' | 'Order' | 'CreditPack' | 'Wallet' | 'Payment';
   paymentStatus: 'Pending' | 'Completed' | 'Failed';
+  refId?: Types.ObjectId; // Reference to specific transaction (pack/purchase)
+  refType?: string; // Specific reference type
+  description?: string;
 }
+
+export interface ICreditPack {
+  _id: Types.ObjectId;
+  name: string;
+  credits: number;
+  priceInr: number;
+  active: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IWallet {
+  _id: Types.ObjectId;
+  userId: Types.ObjectId;
+  balance: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IWalletTransaction {
+  _id: Types.ObjectId;
+  userId: Types.ObjectId;
+  type: 'purchase' | 'spend' | 'refund';
+  amount: number; // Positive for credit, negative for debit
+  refId?: Types.ObjectId; // Reference to related document (purchase, pack, etc.)
+  refType?: string; // Reference type (e.g., 'purchase_order', 'credit_pack_purchase')
+  balanceAfter: number;
+  balanceBefore: number;
+  description?: string;
+  metadata?: Record<string, any>;
+  createdAt: Date;
+}
+
 export interface IProgress {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
@@ -331,6 +386,14 @@ export type ReviewDocument = HydratedDocument<IReview>;
 export type TopicDocument = HydratedDocument<ITopic>;
 export type CartDocument = HydratedDocument<ICart>;
 export type ChatDocument = HydratedDocument<IChat>;
+export type DoubtThreadDocument = HydratedDocument<IDoubtThread>;
+export type DoubtThreadModel = Model<IDoubtThread>;
+export type CreditPackDocument = HydratedDocument<ICreditPack>;
+export type CreditPackModel = Model<ICreditPack>;
+export type WalletDocument = HydratedDocument<IWallet>;
+export type WalletModel = Model<IWallet>;
+export type WalletTransactionDocument = HydratedDocument<IWalletTransaction>;
+export type WalletTransactionModel = Model<IWalletTransaction>;
 export type PaymentsByUserDocument = HydratedDocument<IPaymentsByUser>;
 export type CouponDocument = HydratedDocument<ICoupon>;
 export type CouponUsageDocument = HydratedDocument<ICouponUsage>;

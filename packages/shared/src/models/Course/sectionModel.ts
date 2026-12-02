@@ -24,7 +24,7 @@ const sectionSchema = new mongoose.Schema<ISection>(
 );
 
 sectionSchema.index({ courseId: 1, order: 1 }, { unique: true });
-
+sectionSchema.index({ courseId: 1, _id: 1 }, { unique: true });
 const Section: Model<ISection> =
   mongoose.models.Section || mongoose.model<ISection>('Section', sectionSchema);
 export default Section;

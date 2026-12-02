@@ -45,6 +45,7 @@ const userCourseSchema: Schema<IUserCourse> = new mongoose.Schema(
 );
 
 userCourseSchema.index({ userId: 1, courseId: 1 }, { unique: true });
+userCourseSchema.index({ userId: 1, _id: 1 }, { unique: true });
 
 const UserCourse: Model<IUserCourse> =
   mongoose.models.UserCourse ||

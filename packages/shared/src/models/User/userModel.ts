@@ -54,6 +54,7 @@ export const userSchema: Schema<IUser> = new mongoose.Schema(
 );
 
 userSchema.index({ role: 1, createdAt: -1 });
+userSchema.index({ _id: 1, email: 1 });
 const User: Model<IUser> =
   mongoose.models.User || mongoose.model<IUser>('User', userSchema);
 export default User;

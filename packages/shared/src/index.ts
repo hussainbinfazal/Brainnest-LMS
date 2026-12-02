@@ -279,3 +279,24 @@ export const isPendingId = (
   publicId: string | undefined,
   prefix: string
 ): publicId is string => !!publicId && publicId.startsWith(prefix);
+
+export const DOUBT_CONFIG = {
+  // Free AI messages allowed per user per course per day
+  AI_DAILY_LIMIT: 5,
+  // Max student messages inside one paid thread
+  MAX_STUDENT_MSGS: 10,
+  // Max student messages in a row without an instructor reply
+  MAX_UNANSWERED: 3,
+  // Max characters in one message
+  MAX_MSG_LENGTH: 1000,
+  // Max unresolved paid threads per student per course
+  MAX_OPEN_THREADS: 3,
+  // Burst limit: messages allowed per window
+  BURST_MAX: 5,
+  // Burst limit window in seconds
+  BURST_WINDOW_SEC: 10,
+  // Hours the instructor has to reply before auto-refund
+  REPLY_SLA_HOURS: 48,
+  // Days a thread stays open after the first instructor reply
+  ACTIVE_DAYS: 7,
+} as const

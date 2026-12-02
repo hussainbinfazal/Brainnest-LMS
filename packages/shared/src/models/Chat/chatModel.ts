@@ -39,12 +39,12 @@ export const chatSchema: Schema<IChat> = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    allMessages: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Message',
-      },
-    ],
+    // allMessages: [
+    //   {
+    //     type: mongoose.Schema.Types.ObjectId,
+    //     ref: 'Message',
+    //   },
+    // ],
     sender: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User', // Adjust this to match your User model name
@@ -104,6 +104,8 @@ export const chatSchema: Schema<IChat> = new mongoose.Schema(
   },
   { timestamps: true },
 );
+chatSchema.index({ userId: 1, _id: 1 });
+mongoose
 
 const Chat: Model<IChat> =
   mongoose.models.Chat || mongoose.model<IChat>('Chat', chatSchema);

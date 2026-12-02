@@ -19,7 +19,7 @@ export const paymentsSchema: Schema<IPayments> = new mongoose.Schema(
       ref: 'User',
     },
     paymentOf: {
-      type: mongoose.Schema.Types.ObjectId, ///ChatId/ CourseId
+      type: mongoose.Schema.Types.ObjectId, // ChatId/ CourseId
       required: true,
       refPath: 'paymentOnModel',
     },
@@ -27,10 +27,20 @@ export const paymentsSchema: Schema<IPayments> = new mongoose.Schema(
       type: String,
       required: true,
     },
+    purpose: {
+      enum: ['Course', 'CreditPack'],
+      type: String,
+    },
     paymentOnModel: {
       type: String,
       required: true,
-      enum: ['Course', 'Chat'],
+      enum: ['Course', 'Chat', 'CreditPack'],
+    },
+    paymentStatus: {
+      type: String,
+      enum: ['Pending', 'Completed', 'Failed'],
+      default: 'Pending',
+      index: true,
     },
     reconcileCheckedAt: { type: Date, default: null },
     ///RAZORPAY ORDER ID
@@ -40,17 +50,14 @@ export const paymentsSchema: Schema<IPayments> = new mongoose.Schema(
       index: true,
       required: true,
     },
-    paymentStatus: {
-      type: String,
-      enum: ['Pending', 'Completed', 'Failed'],
-      default: 'Pending',
-    },
   },
   { timestamps: true },
 );
-// Index that matches the sweep query and sort
 
+// Indexes
 paymentsSchema.index({ paymentStatus: 1, reconcileCheckedAt: 1, createdAt: 1 });
+paymentsSchema.index({ status: 1, packId: 1 }); // For tracking credit pack purchases
+
 const Payment: Model<IPayments> =
   mongoose.models.Payment ||
   mongoose.model<IPayments>('Payment', paymentsSchema);
