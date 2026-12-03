@@ -134,7 +134,7 @@ export const brainnestHandlers: PaymentHandlers = {
             );
         },
     },
-    // paymentOnModel === "Chat"
+    // paymentOnModel === "CreditPack"
     CreditPack: {
         // Runs inside the settle transaction
         fulfill: async ({ payment, session }) => {

@@ -1,8 +1,9 @@
 import { auth } from "@/auth";
 import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
-import { failResponse } from "@/lib/helpers/failResponseHelper";
-import { getRazorpay, verifyAndSettle, verifyCheckoutSignature } from "@repo/payment";
-import { checkIp, checkUser, connectDB, logger, VERIFY_CREDITS_PAYMENT_IP_KEY, VERIFY_PAYMENT_USER_KEY } from "@repo/shared/server";
+import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
+import { workerApiLinks } from "@/utils/workerApiLinks";
+import { getRazorpay, PaymentError, verifyAndSettle, verifyCheckoutSignature } from "@repo/payment";
+import { checkIp, checkUser, connectDB, logger, passJobToWorker, VERIFY_CREDITS_PAYMENT_IP_KEY, VERIFY_PAYMENT_USER_KEY } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
@@ -106,5 +107,58 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 true
             );
         }
-
+        return successResponse({ outcome }, 200, undefined, undefined, true);
+    } catch (verifyError: unknown) {
+        if (verifyError instanceof PaymentError) {
+            logger.warn("Payment verify rejected", { error: verifyError });
+            return failResponse(
+                { message: verifyError.message },
+                verifyError.status,
+                undefined,
+                undefined,
+                true
+            );
+        }
+        if (!process.env.WORKER_URL || !process.env.INTERNAL_AUTH_SECRET) {
+            logger.error("Error verifying payment", { error: verifyError });
+            return failResponse(
+                {
+                    success: false,
+                    message: `Payment verification failed`,
+                },
+                500,
+                undefined,
+                undefined,
+                true
+            );
+        }
+        logger.error("Error verifying payment", { error: verifyError });
+        if (signatureVerified) {
+            try {
+                await passJobToWorker(
+                    workerApiLinks.payment.settlePayment,
+                    { razorpayPaymentId: paymentId, userId }
+                );
+            } catch (workerError: unknown) {
+                logger.error("Could not settle queue settle retry", {
+                    orderId,
+                    workerError,
+                });
+            }
+        }
+        const message: string = signatureVerified
+            ? "Payment received. We are confirming it."
+            : "Payment verification failed";
+        logger.error("Error verifying payment", { message });
+        return failResponse(
+            {
+                success: false,
+                message,
+            },
+            500,
+            undefined,
+            undefined,
+            true
+        );
     }
+}
