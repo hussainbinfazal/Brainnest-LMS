@@ -3,7 +3,16 @@ import { IOrder } from 'src/types';
 
 const orderItemSchema = new Schema(
   {
-    course: { type: Schema.Types.ObjectId, ref: 'Course', required: true },
+    itemType: {
+      type: String,
+      enum: ['course', 'creditPack'],
+      required: true,
+    },
+    item: {
+      type: Schema.Types.ObjectId,
+      refPath: 'itemType',
+      required: true,
+    },
     price: { type: Number, required: true },
   },
   { _id: false },

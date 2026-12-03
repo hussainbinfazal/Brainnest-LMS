@@ -9,6 +9,9 @@ export function validateMongooseId({
   messageId,
   couponId,
   orderId,
+  creditPackId,
+  walletId,
+  walletTransaction,
 }: {
   userId?: string;
   courseId?: string;
@@ -18,6 +21,9 @@ export function validateMongooseId({
   messageId?: string;
   couponId?: string;
   orderId?: string;
+  creditPackId?: string;
+  walletId?: string;
+  walletTransaction?: string;
 }): boolean {
   if (userId && !mongoose.Types.ObjectId.isValid(userId))
     throw new Error('Invalid user id');
@@ -35,5 +41,11 @@ export function validateMongooseId({
     throw new Error('Invalid coupon id');
   if (orderId && !mongoose.Types.ObjectId.isValid(orderId))
     throw new Error('Invalid order id');
+  if (creditPackId && !mongoose.Types.ObjectId.isValid(creditPackId))
+    throw new Error('Invalid credit pack id');
+  if (walletId && !mongoose.Types.ObjectId.isValid(walletId))
+    throw new Error('Invalid wallet id');
+  if (walletTransaction && !mongoose.Types.ObjectId.isValid(walletTransaction))
+    throw new Error('Invalid wallet transaction id');
   return true;
 }

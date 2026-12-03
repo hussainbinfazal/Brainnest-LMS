@@ -205,7 +205,8 @@ export interface IOrder {
   _id: Types.ObjectId;
   user: Types.ObjectId;
   orderItems: {
-    course: Types.ObjectId;
+    itemType: 'course' | 'creditPack';
+    item: Types.ObjectId;
     price: number;
   }[];
   paymentMethod: string;

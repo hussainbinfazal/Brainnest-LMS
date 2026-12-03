@@ -192,7 +192,8 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
               user: userId,
               orderItems: [
                 {
-                  course: courseId,
+                  itemType: 'course',
+                  item: courseId,
                   price: chargedPrice,
                 },
               ],
