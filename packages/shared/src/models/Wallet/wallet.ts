@@ -8,7 +8,7 @@ const walletSchema: Schema<IWallet> = new mongoose.Schema({
         required: true,
         unique: true,
         index: true
-    },
+    }, 
     balance:{
         type: Number,
         required: true,
