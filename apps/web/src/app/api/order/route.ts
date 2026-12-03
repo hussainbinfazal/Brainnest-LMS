@@ -95,7 +95,9 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
 
     const orderItems = cart.courses.map(
       (courseId: mongoose.Types.ObjectId | ICourse) => ({
-        Course: courseId._id || courseId,
+        itemType: 'course' as const,
+        item: courseId._id || courseId,
+        price: 0, // Price will be calculated from cart
       })
     );
 

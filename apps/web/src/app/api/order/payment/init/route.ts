@@ -104,7 +104,8 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       Course.findById(courseId).select("title price").lean().exec(),
       Order.exists({
         user: userId,
-        "orderItems.course": courseId,
+        "orderItems.item": courseId,
+        "orderItems.itemType": "course",
         isPaid: true,
       })
         .lean()

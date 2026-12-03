@@ -1,5 +1,5 @@
 import { EnrollmentStatus } from '@repo/shared/models/Course/Enums';
-import { Chat, Enrollment, Order, userCourse } from '@repo/shared/server';
+import { Chat, Enrollment, Order, userCourse, Wallet, WalletTransaction } from '@repo/shared/server';
 import type { OrderDocument } from '@repo/shared/server';
 
 import { ORDER_STATUS, PAYMENT_STATUS } from '../payment.constant';
@@ -24,7 +24,7 @@ export const brainnestHandlers: PaymentHandlers = {
 
             const expectedAmountInPaise = Math.round(payment.amount * 100);
             const orderItem = orderToFulfill.orderItems.find(
-                (item) => String(item.course) === String(payment.paymentOf),
+                (item) => String(item.item) === String(payment.paymentOf),
             );
             const orderItemsAmountInPaise = orderToFulfill.orderItems.reduce(
                 (total, item) => total + Math.round(item.price * 100),
@@ -71,9 +71,9 @@ export const brainnestHandlers: PaymentHandlers = {
                 throw new Error(
                     `Order for payment ${payment.razorpayOrderId} is not payable`,
                 );
-            const courseIds = order.orderItems.map(
-                (item: OrderDocument['orderItems'][number]) => item.course,
-            );
+            const courseIds = order.orderItems
+                .filter((item) => item.itemType === 'course')
+                .map((item) => item.item);
 
             await Enrollment.bulkWrite(
                 courseIds.map((courseId) => ({
@@ -135,6 +135,121 @@ export const brainnestHandlers: PaymentHandlers = {
         },
     },
     // paymentOnModel === "Chat"
+    CreditPack: {
+        // Runs inside the settle transaction
+        fulfill: async ({ payment, session }) => {
+            // Idempotent set, so no status filter that could wrongly return null on replay
+            const orderToFulfill: OrderDocument | null = await Order.findOne({
+                user: payment.paymentBy,
+                razorpayOrderId: payment.razorpayOrderId,
+                status: {
+                    $in: [ORDER_STATUS.PENDING, ORDER_STATUS.FAILED],
+                },
+            }).session(session);
+            if (!orderToFulfill)
+                throw new Error(
+                    `Order for payment ${payment.razorpayOrderId} is not payable`,
+                );
+
+            const expectedAmountInPaise = Math.round(payment.amount * 100);
+            const orderItem = orderToFulfill.orderItems.find(
+                (item) => String(item.item) === String(payment.paymentOf),
+            );
+            const orderItemsAmountInPaise = orderToFulfill.orderItems.reduce(
+                (total, item) => total + Math.round(item.price * 100),
+                0,
+            );
+            if (
+                !orderItem ||
+                orderToFulfill.orderItems.length !== 1 ||
+                Math.round(orderToFulfill.totalPrice * 100) !== expectedAmountInPaise ||
+                Math.round(orderItem.price * 100) !== expectedAmountInPaise ||
+                orderItemsAmountInPaise !== expectedAmountInPaise
+            ) {
+                throw new Error(
+                    `Order details do not match payment ${payment.razorpayOrderId}`,
+                );
+            }
+
+            // Update Order status and payment details only after the order/payment match.
+            const order: OrderDocument | null = await Order.findOneAndUpdate(
+                {
+                    _id: orderToFulfill._id,
+                    user: payment.paymentBy,
+                    razorpayOrderId: payment.razorpayOrderId,
+                    status: { $in: [ORDER_STATUS.PENDING, ORDER_STATUS.FAILED] },
+                },
+                {
+                    $set: {
+                        status: ORDER_STATUS.COMPLETED,
+                        isPaid: true,
+                        paymentMethod: payment.paymentMethod,
+                        razorpayOrderId: payment.razorpayOrderId,
+                        paymentResult: {
+                            id: payment.paymentId,
+                            status: PAYMENT_STATUS.COMPLETED,
+                            update_time: new Date().toISOString(),
+                        },
+                        paidAt: new Date(),
+                        totalPrice: payment.amount,
+                    },
+                },
+                { returnDocument: 'after', session },
+            );
+            if (!order)
+                throw new Error(
+                    `Order for payment ${payment.razorpayOrderId} is not payable`,
+                );
+
+            // Handle credit pack items
+            const creditPackItems = order.orderItems.filter(
+                (item) => item.itemType === 'creditPack'
+            );
+
+            for (const item of creditPackItems) {
+                // Add credits to user's wallet
+                const wallet = await Wallet.findOneAndUpdate(
+                    { userId: payment.paymentBy },
+                    { $inc: { balance: item.price } }, // price here represents credits amount
+                    { upsert: true, new: true, session }
+                );
+
+                // Record wallet transaction
+                await WalletTransaction.create([{
+                    userId: payment.paymentBy,
+                    type: 'purchase',
+                    amount: item.price,
+                    refId: item.item,
+                    refType: 'credit_pack_purchase',
+                    balanceBefore: wallet.balance - item.price,
+                    balanceAfter: wallet.balance,
+                    description: `Credit pack purchase: ${item.price} credits`,
+                }], { session });
+            }
+        },
+        // Called by the sweep when a payment is abandoned
+        expire: async ({ payment, session }) => {
+            await Order.updateOne(
+                {
+                    user: payment.paymentBy,
+                    razorpayOrderId: payment.razorpayOrderId,
+                    status: ORDER_STATUS.PENDING,
+                },
+                {
+                    $set: {
+                        status: ORDER_STATUS.FAILED,
+                        paymentResult: {
+                            id: payment.paymentId,
+                            status: PAYMENT_STATUS.FAILED,
+                            update_time: new Date().toISOString(),
+                        },
+                    },
+                },
+                { session },
+            );
+        },
+    },
+
     Chat: {
         // Runs inside the settle transaction
         fulfill: async ({ payment, session }) => {
