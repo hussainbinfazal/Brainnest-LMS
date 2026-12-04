@@ -1,8 +1,16 @@
 "use client";
 
-import { ChevronDown, ChevronUp, Bell, Search, Plus, ArrowRightLeft, Wallet } from "lucide-react";
+import { ChevronDown, ChevronUp, Bell, Search, Plus, ArrowRightLeft, Wallet, Coins } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { CWalletTx } from "@/types/client";
+import { Card } from "./card";
+import { Button } from "./button";
+import PaginationSection from "@/app/components/sections/PaginationSection";
+import { Badge } from "./badge";
+import { Input } from "./input";
 
 interface Account {
   id: string;
@@ -17,7 +25,9 @@ interface WalletCardProps {
   searchRecent: string[];
   hasNotifications?: boolean;
 }
-
+interface WalletTransactionProps {
+  transactions: CWalletTx[];
+};
 export function WalletCard({
   accounts,
   balance,
@@ -25,6 +35,8 @@ export function WalletCard({
   searchRecent,
   hasNotifications = false,
 }: WalletCardProps) {
+  const router = useRouter();
+  const { data: session, status } = useSession();
   const [selectedAccount, setSelectedAccount] = useState(accounts[0]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -32,6 +44,12 @@ export function WalletCard({
   const [balanceChange, setBalanceChange] = useState(defaultChange);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login");
+    }
+  }, [router, status]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -54,8 +72,7 @@ export function WalletCard({
 
   const formatBalance = (value: number) => {
     return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
+      style: "decimal",
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(value);
@@ -65,7 +82,8 @@ export function WalletCard({
   const changeSign = balanceChange >= 0 ? "+" : "";
 
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full max-w-md min-h-screen flex flex-row " >
+
       <div className="rounded-2xl border bg-card p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
@@ -73,12 +91,12 @@ export function WalletCard({
               <Wallet className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-sm font-medium text-foreground">Total Balance</p>
-              <p className="text-xs text-muted-foreground">Across {accounts.length} accounts</p>
+              <p className="text-sm font-medium text-foreground">Total Credits</p>
+              {/* <p className="text-xs text-muted-foreground">Across {accounts.length} accounts</p> */}
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            {/* <button
               className={cn(
                 "relative rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors",
                 hasNotifications && "text-primary"
@@ -90,13 +108,13 @@ export function WalletCard({
                   1
                 </span>
               )}
-            </button>
-            <div className="relative" ref={dropdownRef}>
+            </button> */}
+            {/* <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setShowDropdown(!showDropdown)}
                 className="flex items-center gap-1 rounded-lg border border-input bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-accent transition-colors"
               >
-                <span className="truncate max-w-[120px]">{selectedAccount.name}</span>
+                <span className="truncate max-w-30">{selectedAccount.name}</span>
                 {showDropdown ? (
                   <ChevronUp className="h-4 w-4 text-muted-foreground" />
                 ) : (
@@ -132,12 +150,15 @@ export function WalletCard({
                   ))}
                 </div>
               )}
-            </div>
+            </div> */}
           </div>
         </div>
 
         <div className="mb-6">
-          <p className="text-4xl font-bold text-foreground tabular-nums">{formatBalance(balance)}</p>
+          <p className="flex items-center gap-2 text-4xl font-bold text-foreground tabular-nums">
+            <Coins aria-hidden="true" className="h-7 w-7 shrink-0 text-primary" />
+            <span>{formatBalance(balance)}</span>
+          </p>
           <p className={cn("mt-1 text-sm font-medium tabular-nums", changeColor)}>
             {changeSign}{formatBalance(balanceChange)} (24h)
           </p>
@@ -145,13 +166,14 @@ export function WalletCard({
 
         <div className="flex gap-2 mb-6">
           <button className="flex-1 flex items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent transition-colors">
-            <ArrowRightLeft className="h-4 w-4" />
-            Send
+            {/* <ArrowRightLeft className="h-4 w-4" /> */}
+            <Plus className="h-4 w-4" />
+            Add
           </button>
-          <button className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+          {/* <button className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
             <Plus className="h-4 w-4" />
             Receive
-          </button>
+          </button> */}
         </div>
 
         <div className="relative" ref={searchRef}>
@@ -196,6 +218,301 @@ export function WalletCard({
             Last updated: {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </p>
         </div>
+      </div>
+      <div className='flex-1'>
+
+      </div>
+    </div>
+  );
+}
+
+interface WalletCardTransactionsProps {
+  wallet: CWallet;
+  walletTx: CWalletTx[];
+  totalTransactions: number;
+  currentPage: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+  page: number;
+  limit: number;
+  onPageChange: (page: number) => void;
+}
+
+const ACCOUNTS: { id: string; name: string; address: string }[] = [
+  { id: "main", name: "Main Wallet", address: "0x8f3Cb1a29e4D7c6F1B2a3E9d0C4b5A6f7D8e9C0b" },
+  { id: "trading", name: "Trading", address: "0x1a2B3c4D5e6F7a8B9c0D1e2F3a4B5c6D7e8F9a0B" },
+  { id: "cold", name: "Cold Storage", address: "0x9F8e7D6c5B4a3E2d1C0b9A8f7E6d5C4b3A2e1F0d" },
+];
+
+const RECENT_SEARCHES = ["vitalik.eth", "0xA0b8-6EB4", "Uniswap", "Send to Trading"];
+
+export function WalletCardTransactions({
+  wallet,
+  walletTx,
+  totalTransactions,
+  currentPage,
+  totalPages,
+  hasNextPage,
+  hasPrevPage,
+  page,
+  limit,
+  onPageChange,
+}: WalletCardTransactionsProps) {
+  const router = useRouter();
+  const { data: session, status } = useSession();
+  const [selectedAccount, setSelectedAccount] = useState(ACCOUNTS[0]);
+  const [userWallet, setUserWallet] = useState(wallet)
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login");
+    }
+  }, [router, status]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setShowDropdown(false);
+      }
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        setShowSearch(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const formatAddress = (address: string) => {
+    if (address.length <= 10) return address;
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+  };
+
+  const formatBalance = (value: number) => {
+    return new Intl.NumberFormat("en-US", {
+      style: "decimal",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value);
+  };
+
+  const formatDate = (date: Date | string) => {
+    return new Date(date).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const getTransactionTypeColor = (type: string) => {
+    switch (type) {
+      case "purchase":
+        return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
+      case "spend":
+        return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200";
+      case "refund":
+        return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200";
+      default:
+        return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200";
+    }
+  };
+
+  const getTransactionTypeIcon = (type: string) => {
+    switch (type) {
+      case "purchase":
+        return <Plus className="h-3 w-3" />;
+      case "spend":
+        return <Coins className="h-3 w-3" />;
+      case "refund":
+        return <ChevronDown className="h-3 w-3" />;
+      default:
+        return <Wallet className="h-3 w-3" />;
+    }
+  };
+
+  const filteredTransactions = searchQuery
+    ? walletTx.filter(
+      (tx) =>
+        tx.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tx.refType?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tx.amount.toString().includes(searchQuery)
+    )
+    : walletTx;
+
+  return (
+    <div className="w-full min-h-screen flex flex-row">
+      {/* Wallet Balance Card */}
+      <div className="w-full max-w-4xl mx-auto mb-6">
+        <Card className="rounded-2xl border bg-card p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-primary/10 p-3">
+                <Wallet className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-foreground">Total Credits</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-lg p-2 text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              >
+                <Bell className="h-5 w-5" />
+              </Button>
+            </div>
+          </div>
+
+          <div className="mb-6">
+            <p className="flex items-center gap-2 text-4xl font-bold text-foreground tabular-nums">
+              <Coins aria-hidden="true" className="h-7 w-7 shrink-0 text-primary" />
+              <span>{formatBalance(wallet?.balance ?? 0)}</span>
+            </p>
+          </div>
+
+          <div className="flex gap-2 mb-6">
+            <Button className="flex-1 flex items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent transition-colors">
+              <Plus className="h-4 w-4" />
+              Add Credits
+            </Button>
+          </div>
+
+          <div className="relative" ref={searchRef}>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search transactions..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setShowSearch(true)}
+                onBlur={() => setTimeout(() => setShowSearch(false), 200)}
+                className="w-full rounded-lg border border-input bg-background pl-10 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20 transition-colors"
+              />
+            </div>
+            {showSearch && (searchQuery || RECENT_SEARCHES.length > 0) && (
+              <div className="absolute top-full left-0 right-0 z-10 mt-1 rounded-md border bg-popover py-1 shadow-lg">
+                {searchQuery && (
+                  <div className="px-3 py-2 text-sm text-foreground">
+                    Search for <span className="font-mono text-primary">{searchQuery}</span>
+                  </div>
+                )}
+                {RECENT_SEARCHES.map((recent, index) => (
+                  <button
+                    key={index}
+                    onClick={() => {
+                      setSearchQuery(recent);
+                      setShowSearch(false);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-foreground hover:bg-accent"
+                  >
+                    <Search className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-mono">{recent}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="mt-6 pt-6 border-t">
+            <p className="text-xs text-muted-foreground text-center">
+              Last updated: {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            </p>
+          </div>
+        </Card>
+      </div>
+
+      {/* Transactions List */}
+      <div className="w-full max-w-4xl mx-auto flex-1">
+        <Card className="rounded-2xl border bg-card shadow-sm overflow-hidden">
+          <div className="p-4 border-b">
+            <h3 className="text-lg font-semibold text-foreground">Transaction History</h3>
+            <p className="text-sm text-muted-foreground">
+              Showing {filteredTransactions.length} of {totalTransactions} transactions
+            </p>
+          </div>
+
+          <div className="divide-y divide-border">
+            {filteredTransactions.length === 0 ? (
+              <div className="p-8 text-center">
+                <Wallet className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <p className="text-muted-foreground text-lg">
+                  {searchQuery ? `No transactions found for "${searchQuery}"` : "No transactions yet"}
+                </p>
+              </div>
+            ) : (
+              filteredTransactions.map((tx) => (
+                <div key={tx._id} className="p-4 hover:bg-accent/50 transition-colors">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div
+                        className={cn(
+                          "rounded-lg p-2 shrink-0",
+                          getTransactionTypeColor(tx.type)
+                        )}
+                      >
+                        {getTransactionTypeIcon(tx.type)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-medium text-foreground truncate">
+                          {tx.description || tx.refType || "Transaction"}
+                        </p>
+                        <p className="text-sm text-muted-foreground truncate">
+                          {tx.refType ? `Type: ${tx.refType.replace(/_/g, " ")}` : "Wallet transaction"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4 sm:ml-auto">
+                      <div className="text-right">
+                        <p
+                          className={cn(
+                            "font-semibold",
+                            tx.type === "purchase" ? "text-green-600" : tx.type === "spend" ? "text-red-600" : "text-blue-600"
+                          )}
+                        >
+                          {tx.type === "purchase" ? "+" : tx.type === "spend" ? "-" : "+"}
+                          {formatBalance(tx.amount)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">Balance: {formatBalance(tx.balanceAfter)}</p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className={getTransactionTypeColor(tx.type)}>
+                          {tx.type.charAt(0).toUpperCase() + tx.type.slice(1)}
+                        </Badge>
+                        <span className="text-xs text-muted-foreground hidden sm:block">
+                          {formatDate(tx.createdAt || new Date())}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="px-4 py-4 border-t">
+              <PaginationSection
+                currentPage={currentPage}
+                totalPages={totalPages}
+                hasNextPage={hasNextPage}
+                hasPrevPage={hasPrevPage}
+                maxVisiblePages={4}
+                handlePageChange={onPageChange}
+              />
+            </div>
+          )}
+        </Card>
       </div>
     </div>
   );

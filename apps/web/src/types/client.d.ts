@@ -33,12 +33,16 @@ export interface CAuthUser {
   updatedAt?: Date;
 }
 export interface CWallet {
+  _id:string,
   userId: string,
   balance: number,
   credits: number,
   walletAddress: string,
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 export interface CWalletTx {
+  _id: string,
   userId: string,
   type: 'purchase' | 'spend' | 'refund',
   amount: number,
@@ -50,6 +54,8 @@ export interface CWalletTx {
   metadata: Record<string, any>,
   credits: number,
   walletAddress: string,
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface CChatMessage {
