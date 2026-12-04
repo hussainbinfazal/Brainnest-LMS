@@ -4,7 +4,8 @@ import { auth } from "@/auth";
 import { Session } from "next-auth";
 import { logger, Wallet } from "@repo/shared/server";
 import { redirect } from "next/navigation";
-import { getCachedWallet } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
+import { getCachedWallet, getCachedWalletTransactions } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
+import { CWallet, CWalletTx } from "@/types/client";
 
 type WalletPageProps = {
     searchParams: Promise<{
@@ -20,13 +21,19 @@ export async function walletPage({
         logger.warn("User not authenticated. Redirecting to Login Page.");
         return redirect('/login')
     }
-    const userId:string = session.user.id
+    const userId: string = session.user.id
     const params = await searchParams;
-    const page:number = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
-    const limit:number = Math.max(1, Number.parseInt(params.limit ?? "5", 10) || 5);
-    const skip:number = (page - 1) * limit;
-    const wallet:C = await Wallet.findOne({ userId: session.user.id }).lean().exec();
-    const userWallet = await getCachedWallet()
-    const userWalletTransactions = await getCachedWalletTransactions(userId, page, limit, skip)
-    return <WalletCardComponent wallet={ } walletTx={ } />
+    const page: number = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+    const limit: number = Math.max(1, Number.parseInt(params.limit ?? "5", 10) || 5);
+    const skip: number = (page - 1) * limit;
+    const userWallet: CWallet = await getCachedWallet(userId)
+    const userWalletTransactions: {
+        paginatedWalletTx: CWalletTx[];
+        hasNextPage: boolean;
+        hasPrevPage: boolean;
+        currentPage: number;
+        totalPages: number;
+        totalTransactions: number;
+    } = await getCachedWalletTransactions(userId, page, limit, skip)
+    return <WalletCardComponent wallet={userWallet} walletTx={userWalletTransactions.paginatedWalletTx} />
 }
