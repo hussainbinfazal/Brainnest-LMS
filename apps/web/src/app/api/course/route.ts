@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Course, connectDB, logger, ICourse } from "@repo/shared/server";
 import { CustomNextRequest } from "@/types/server";
 import mongoose from "mongoose";
-import { getCoursesWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
+import { getCoursesWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 
 export async function GET(request: CustomNextRequest): Promise<NextResponse> {
   await connectDB(process.env.MONGODB_URI!);

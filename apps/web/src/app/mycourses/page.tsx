@@ -3,9 +3,9 @@ import { MyCoursesComp } from "../components/MyCoursesComp/MyCoursesComp";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { Session } from "next-auth";
-import { getUserCourseWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
+import { getUserCourseWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { CCourse } from "@/types/client";
-import { getUserProgressByUserIdWithCache } from "@/lib/non-Admin-Cached/getCachedUserProgress";
+import { getUserProgressByUserIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserProgress";
 type MyCoursesPageProps = {
   searchParams: Promise<{
     page?: string;

@@ -1,5 +1,5 @@
 import { CCourse } from "@/types/client";
-import { CCategoryWithChildren } from "../non-Admin-Cached/getCachedCategory";
+import { CCategoryWithChildren } from "../cachedHelpers/non-Admin-Cached/getCachedCategory";
 
 export function getPopularCategories(
   categories: CCategoryWithChildren[]

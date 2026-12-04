@@ -28,8 +28,8 @@ import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { workerApiLinks } from "@/utils/workerApiLinks";
-import { getCourseByIdWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
-import { getUserByIdWithCache } from "@/lib/non-Admin-Cached/getCachedUser";
+import { getCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
+import { getUserByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUser";
 
 const updateProgressBodySchema = z.object({
   progressValue: z.number().min(0).max(100),

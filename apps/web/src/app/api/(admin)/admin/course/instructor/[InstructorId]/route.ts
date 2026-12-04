@@ -14,7 +14,7 @@ import { Course, ICourse, validateMongooseId } from "@repo/shared/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 import { logger } from "@repo/shared/server";
 import { invalidateCached } from "@repo/shared/config/redisConfig/cache-helper";
-import { getInstructorCoursesWithCache } from "@/lib/adminCached/getAdminCachedCourse";
+import { getInstructorCoursesWithCache } from "@/lib/cachedHelpers/adminCached/getAdminCachedCourse";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { ADMIN_INSTRUCTOR_COURSES_IP_KEY, checkIp } from "@repo/shared/server";

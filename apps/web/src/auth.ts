@@ -14,7 +14,7 @@ import {
 } from "@repo/shared/server";
 import { IUser } from "@repo/shared/server";
 import { generateUniqueUsername } from "./utils/generateRandomUsername";
-import { getUserByIdWithCache } from "./lib/non-Admin-Cached/getCachedUser";
+import { getUserByIdWithCache } from "./lib/cachedHelpers/non-Admin-Cached/getCachedUser";
 
 type AuthUser = NextAuthUser;
 export const { handlers, signIn, signOut, auth } = NextAuth({

@@ -1,10 +1,10 @@
 import HomePage from "../components/home/Homepage";
 import { JSX } from "react/jsx-runtime";
-import { getCoursesWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
-import { getReviewsWithCache } from "@/lib/non-Admin-Cached/getCachedReviews";
-import { getCategoriesWithCache } from "@/lib/non-Admin-Cached/getCachedCategory";
+import { getCoursesWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
+import { getReviewsWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedReviews";
+import { getCategoriesWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCategory";
 import { logger } from "@repo/shared/server";
-import { getAllUserCourseByIdWithCache } from "@/lib/non-Admin-Cached/getCachedUserCourse";
+import { getAllUserCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserCourse";
 import { auth } from "@/auth";
 
 export default async function Home(): Promise<JSX.Element> {

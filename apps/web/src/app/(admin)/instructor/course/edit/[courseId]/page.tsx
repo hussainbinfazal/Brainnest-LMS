@@ -1,6 +1,6 @@
 import EditCourseComp from "@/app/components/AdminComp/AdminCourseComp/EditCourse/EditCourseComp";
 import { auth } from "@/auth";
-import { getInstructorCourseWithCache } from "@/lib/adminCached/getAdminCachedCourse";
+import { getInstructorCourseWithCache } from "@/lib/cachedHelpers/adminCached/getAdminCachedCourse";
 import { logger, validateMongooseId } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { redirect } from "next/navigation";

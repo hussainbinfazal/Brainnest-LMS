@@ -447,6 +447,44 @@ export const EMAIL_OTP_LOCK = {
 };
 
 // ============================================================================
+// WALLET CACHE KEYS
+// ============================================================================
+
+/**
+ * namespace: "wallet"
+ * id: userId (MongoDB ObjectId)
+ * ttl: MEDIUM (15min)
+ * Usage: User's wallet balance and details
+ * Set by: apps/web/src/lib/cachedHelpers/auth-session-cached/getCachedWallet.ts
+ * Used by: Wallet page, dashboard
+ * Full Key: wallet:userId
+ */
+export const USER_WALLET = {
+  namespace: 'wallet',
+  id: 'userId',
+  ttl: 'MEDIUM',
+  description: "User's wallet balance and details",
+  usedIn: ['Wallet Page', 'Dashboard'],
+};
+
+/**
+ * namespace: "wallet:transactions"
+ * id: page:limit:skip:userId (composite key)
+ * ttl: MEDIUM (15min)
+ * Usage: User's wallet transaction history (paginated)
+ * Set by: apps/web/src/lib/cachedHelpers/auth-session-cached/getCachedWallet.ts
+ * Used by: Wallet page, transaction history
+ * Full Key: wallet:transactions:page:limit:skip:userId
+ */
+export const USER_WALLET_TRANSACTIONS = {
+  namespace: 'wallet:transactions',
+  id: 'page:limit:skip:userId',
+  ttl: 'MEDIUM',
+  description: "User's wallet transaction history (paginated)",
+  usedIn: ['Wallet Page', 'Transaction History'],
+};
+
+// ============================================================================
 // USER SESSION CACHE KEYS
 // ============================================================================
 
@@ -632,6 +670,8 @@ export const ALL_CACHE_KEYS = [
   CART_BY_USER,
   UPLOAD_SESSION,
   COURSES_FACETS,
+  USER_WALLET,
+  USER_WALLET_TRANSACTIONS,
 ];
 
 // ============================================================================

@@ -18,8 +18,8 @@ export { default as userCourse } from './User/userCourse';
 export { default as UserToken } from './User/userToken';
 
 // Wallet Models
-export { default as Wallet } from './Wallet/wallet';
-export { default as WalletTransaction } from './Wallet/walletTransaction';
+export { default as Wallet } from './Wallet/walletModel';
+export { default as WalletTransaction } from './Wallet/walletTransactionModel';
 
 // Doubt Thread Models
 export { default as DoubtThread } from './doubtThread/doubtThread';

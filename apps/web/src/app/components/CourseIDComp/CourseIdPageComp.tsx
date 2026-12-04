@@ -67,9 +67,9 @@ import {
   CUserCourse,
 } from "@/types/client";
 import { cn } from "@/lib/utils";
-import { CCategoryWithChildren } from "@/lib/non-Admin-Cached/getCachedCategory";
+import { CCategoryWithChildren } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCategory";
 import CourseIdPageSkeleton from "./CourseId-Page-Skeleton";
-import { IInstructorStats } from "@/lib/non-Admin-Cached/getCachedCourse";
+import { IInstructorStats } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import {
   CCreateReview,
   zodReviewSchema,

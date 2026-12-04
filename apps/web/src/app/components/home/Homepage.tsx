@@ -44,7 +44,7 @@ import {
 import { formatRelativeDate } from "@/utils/date";
 import { ReviewSortOption, sortedReviews } from "@/lib/helpers/sortReviews";
 import { convertToTotalHours, formatRatingNumber } from "@/utils/timeFormat";
-import { CCategoryWithChildren } from "@/lib/non-Admin-Cached/getCachedCategory";
+import { CCategoryWithChildren } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCategory";
 import {
   getCategoryCourses,
   getRandomCourses,

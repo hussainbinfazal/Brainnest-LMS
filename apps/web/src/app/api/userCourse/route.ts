@@ -3,7 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { auth } from "@/auth";
-import { getAllUserCourseByIdWithCache } from "@/lib/non-Admin-Cached/getCachedUserCourse";
+import { getAllUserCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserCourse";
 import { CUserCourse } from "@/types/client";
 import { CustomNextRequest } from "@/types/server";
 import {

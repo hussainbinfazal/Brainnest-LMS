@@ -1,7 +1,7 @@
 import { auth } from "@/auth";
 import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
-import { getUserCourseWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
+import { getUserCourseWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { serializeCourses } from "@/utils/serializer/course.Serializer";
 import { checkIp, connectDB, ENROLLED_USER_COURSES_IP_KEY, ISessionUser, logger } from "@repo/shared/server";
 import { Session } from "next-auth";

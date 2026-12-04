@@ -2,8 +2,8 @@ import { JSX } from "react/jsx-runtime";
 import MyProfilePageComp from "../components/MyProfileComp/MyProfileComp";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
-import { getAllUserCourseByIdWithCache } from "@/lib/non-Admin-Cached/getCachedUserCourse";
-import { getCourseByIdWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
+import { getAllUserCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserCourse";
+import { getCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { CCourse } from "@/types/client";
 
 async function MyProfilePage(): Promise<JSX.Element> {

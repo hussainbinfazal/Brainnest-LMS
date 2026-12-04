@@ -4,9 +4,9 @@ import { auth } from "@/auth";
 import { Session } from "next-auth";
 import { redirect } from "next/navigation";
 import { logger, validateMongooseId } from "@repo/shared/server";
-import { getCourseByIdWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
-import { getLessonsByIdWithCache } from "@/lib/non-Admin-Cached/getCachedLessons";
-import { getUserProgressByIdWithCache } from "@/lib/non-Admin-Cached/getCachedUserProgress";
+import { getCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
+import { getLessonsByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedLessons";
+import { getUserProgressByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserProgress";
 
 // Render a YouTube video player
 export async function LessonPage({

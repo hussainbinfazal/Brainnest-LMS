@@ -255,6 +255,8 @@ export interface ICreditPack {
 export interface IWallet {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
+  credits: number,
+  walletAddress: string;
   balance: number;
   createdAt: Date;
   updatedAt: Date;

@@ -4,9 +4,9 @@ import { logger, COURSES_ALL } from "@repo/shared/server";
 import {
   getCourseByParamsWithCache,
   getCoursesWithCache,
-} from "@/lib/non-Admin-Cached/getCachedCourse";
+} from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import CoursesPageComp from "../components/CoursesComp/CoursesPageComp";
-import { getCategoriesWithCache } from "@/lib/non-Admin-Cached/getCachedCategory";
+import { getCategoriesWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCategory";
 import { getSidebarFacets } from "@/lib/actions/getSidebarFacets";
 import { auth } from "@/auth";
 

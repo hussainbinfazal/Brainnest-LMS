@@ -2,7 +2,7 @@ import React, { ReactNode } from "react";
 import { ICourse, IUser } from "./model";
 import { LucideIcon } from "lucide-react";
 import mongoose from "mongoose";
-import { CCategoryWithChildren } from "@/lib/non-Admin-Cached/getCachedCategory";
+import { CCategoryWithChildren } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCategory";
 import { RESOURCE_TYPE } from "@repo/shared/server";
 import { CourseLevel } from "@/locales/locales";
 
@@ -31,6 +31,25 @@ export interface CAuthUser {
   isVerified: boolean;
   createdAt?: Date;
   updatedAt?: Date;
+}
+export interface CWallet {
+  userId: string,
+  balance: number,
+  credits: number,
+  walletAddress: string,
+}
+export interface CWalletTx {
+  userId: string,
+  type: 'purchase' | 'spend' | 'refund',
+  amount: number,
+  refId: Types.ObjectId,
+  refType: 'purchase_order' | 'credit_pack_purchase' | 'course_purchase' | 'chat_payment' | 'refund',
+  balanceAfter: number,
+  balanceBefore: number,
+  description: string,
+  metadata: Record<string, any>,
+  credits: number,
+  walletAddress: string,
 }
 
 export interface CChatMessage {
@@ -569,7 +588,7 @@ export interface CCourseStore {
   cachedUserEnrolledHasNextPage: boolean;
   cachedUserEnrolledHasPrevPage: boolean;
   cachedUserEnrolledTotalCourses: number;
-  cachedUserEnrolledCurrentPageNumber:number;
+  cachedUserEnrolledCurrentPageNumber: number;
   reviews: CReview[];
   categories: CCategoryWithChildren[];
   isLoading: boolean;

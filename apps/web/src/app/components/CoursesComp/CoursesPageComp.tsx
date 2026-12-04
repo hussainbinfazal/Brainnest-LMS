@@ -27,7 +27,7 @@ import { BiSolidCategoryAlt } from "react-icons/bi";
 import { CAuthUser, CCourse, CFacets } from "@/types/client";
 import LoadingBarLoader from "../shared/LoadingBarLoader";
 import { cn } from "@/lib/utils";
-import { CCategoryWithChildren } from "@/lib/non-Admin-Cached/getCachedCategory";
+import { CCategoryWithChildren } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCategory";
 import { useCourseStore } from "@/lib/store/usersStore/useCourseStore";
 import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import { convertToTotalHours, formatRatingNumber } from "@/utils/timeFormat";

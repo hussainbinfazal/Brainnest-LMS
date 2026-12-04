@@ -1,6 +1,6 @@
 import LikedCoursesPageComp from "@/app/components/LikedCourseComp/LikedCourseComp";
 import { auth } from "@/auth";
-import { getUserLikedCoursesWithCache } from "@/lib/non-Admin-Cached/getCachedCourse";
+import { getUserLikedCoursesWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { CCourse } from "@/types/client";
 import { IGetLikedCourseByParamsResponse } from "@/types/server";
 import { logger } from "@repo/shared/server";

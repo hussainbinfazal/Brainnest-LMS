@@ -4,7 +4,7 @@ import { logger, validateMongooseId } from "@repo/shared/server";
 import { JSX } from "react/jsx-runtime";
 import { notFound, redirect } from "next/navigation";
 import { Session } from "next-auth";
-import { getInstructorCoursesWithCache } from "@/lib/adminCached/getAdminCachedCourse";
+import { getInstructorCoursesWithCache } from "@/lib/cachedHelpers/adminCached/getAdminCachedCourse";
 import { auth } from "@/auth";
 import { USER_ROLE } from "@repo/shared";
 

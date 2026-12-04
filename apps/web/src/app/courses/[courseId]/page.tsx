@@ -8,20 +8,20 @@ import {
   getInstructorOtherCoursesWithCache,
   getInstructorStatsWithCache,
   getReleatedCoursesWithCache,
-} from "@/lib/non-Admin-Cached/getCachedCourse";
-import { getCourseReviewsWithCache } from "@/lib/non-Admin-Cached/getCachedReviews";
+} from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
+import { getCourseReviewsWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedReviews";
 import {
   buildCategoryTree,
   buildCourseCategoryTree,
   CCategoryWithChildren,
   getCategoriesWithCache,
-} from "@/lib/non-Admin-Cached/getCachedCategory";
-import { getUserProgressByIdWithCache } from "@/lib/non-Admin-Cached/getCachedUserProgress";
+} from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCategory";
+import { getUserProgressByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserProgress";
 import { auth } from "@/auth";
-import { getUserCourseByIdWithCache } from "@/lib/non-Admin-Cached/getCachedUserCourse";
-import { getCachedTopic } from "@/lib/non-Admin-Cached/getCachedTopic";
-import { getLessonsByIdWithCache } from "@/lib/non-Admin-Cached/getCachedLessons";
-import { getSectionsByIdWithCache } from "@/lib/non-Admin-Cached/getCachedSections";
+import { getUserCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserCourse";
+import { getCachedTopic } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedTopic";
+import { getLessonsByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedLessons";
+import { getSectionsByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedSections";
 import { serializeCourse } from "@/utils/serializer/course.Serializer";
 
 async function CoursePage({

@@ -7,7 +7,7 @@ import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
 import { useCourseStore } from "@/lib/store/usersStore/useCourseStore";
 import { toast } from "sonner";
 import type { CCourse, CCategory, CReview } from "@/types/client";
-import { CCategoryWithChildren } from "@/lib/non-Admin-Cached/getCachedCategory";
+import { CCategoryWithChildren } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCategory";
 import "@testing-library/jest-dom";
 import axios from "axios";
 import CourseIdPageComp from "./CourseIdPageComp";
