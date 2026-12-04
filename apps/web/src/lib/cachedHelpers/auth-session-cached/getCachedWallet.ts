@@ -22,24 +22,17 @@ import { Session } from "next-auth";
 
 export async function getCachedWallet(
     userId: string,
-): Promise<{
-    userWallet: CWallet;
-}> {
+): Promise<CWallet> {
     const session: Session | null = await auth();
 
     if (!session?.user) {
         logger.warn("Unauthorized", { user: session?.user });
-        return {
-            userWallet: {} as CWallet,
-
-        };
+        return {} as CWallet;
     }
     const user: ISessionUser | null = session?.user;
     if (!validateMongooseId({ userId })) {
         logger.error("Invalid user id", { userId });
-        return {
-            userWallet: {} as CWallet,
-        };
+        return {} as CWallet;
     }
 
     const walletCacheKey = userId;
@@ -50,36 +43,34 @@ export async function getCachedWallet(
 
     if (cachedUserWallet) {
         logger.info("Wallet fetched successfully from Cache");
-        return {
-            userWallet: cachedUserWallet,
-        };
+        return cachedUserWallet
     }
 
     await connectDB(process.env.MONGODB_URI!);
     try {
         const userWallet: IWallet | null = await Wallet.findOne({ userId: userId }).lean().exec();
+        if (!userWallet) {
+            logger.warn("Wallet not found", { userId });
+            return {} as CWallet;
+        }
+
+        const wallet: CWallet = {
+            userId: userWallet.userId.toString(),
+            balance: userWallet.balance,
+            credits: userWallet.credits,
+            walletAddress: userWallet.walletAddress,
+        };
         logger.info("Wallet and WalletTransactions fetched successfully from DB");
 
-        const response: { userWallet: CWallet } = {
-            userWallet: userWallet
-                ? {
-                    userId: userWallet.userId.toString(),
-                    balance: userWallet.balance,
-                    credits: userWallet.credits,
-                    walletAddress: userWallet.walletAddress,
-                }
-                : {} as CWallet,
-        };
-
-        const serializedResponse = serializeDocument(response);
-
-        // Cache both wallet and transactions
         await setCached(
-            USER_WALLET.namespace, walletCacheKey, serializedResponse, CACHE_TTL.MEDIUM
-        )
+            USER_WALLET.namespace,
+            walletCacheKey,
+            serializeDocument(wallet),
+            CACHE_TTL.MEDIUM
+        );
 
         logger.info("Wallet cached successfully", { userId });
-        return response;
+        return wallet;
     } catch (error: unknown) {
         const message =
             error instanceof Error
@@ -89,9 +80,8 @@ export async function getCachedWallet(
             message,
             error,
         });
-        return {
-            userWallet: {} as CWallet,
-        };
+        return {} as CWallet;
+        
     }
 }
 export async function getCachedWalletTransactions(

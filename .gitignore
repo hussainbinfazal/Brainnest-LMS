@@ -37,3 +37,19 @@ docker-data
 
 # pnpm
 .pnpm-store
+
+# Impeccable
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/critique/snapshots/
+.claude/skills/impeccable/scripts/impeccable
+.claude/skills/impeccable/scripts/impeccable.cmd
+.claude/skills/impeccable/scripts/*.umd.js
+.claude/skills/impeccable/scripts/live-browser*.js
+.claude/skills/impeccable/scripts/modern-screenshot.umd.js
+.claude/skills/impeccable/scripts/engine-checksums.txt
+.claude/skills/impeccable/scripts/data/
+.claude/skills/impeccable/scripts/VERSION
+.claude/skills/impeccable/scripts/command-metadata.json
