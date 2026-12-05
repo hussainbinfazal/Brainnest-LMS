@@ -462,6 +462,23 @@ export const VERIFY_CREDITS_PAYMENT_USER_KEY = {
   description: 'Rate limits verify credits payment attempt by userId',
   usedIn: ['Verify Credits Payment API'],
 } as const;
+export const GET_CREDIT_TRANSACTION_IP_KEY = {
+  namespace: 'limit-get-credits-transaction:ip',
+  id: 'ip',
+  max: 10,
+  windowSec: 5 * 60,
+  description: 'Rate limits get credit transaction attempt by client IP',
+  usedIn: ['Verify Credits Payment API'],
+} as const;
+
+export const GET_CREDIT_TRANSACTION_USER_KEY = {
+  namespace: 'limit-get-credits-transaction:user',
+  id: 'user',
+  max: 10,
+  windowSec: 5 * 60,
+  description: 'Rate limits get credit transaction attempt by userId',
+  usedIn: ['Verify Credits Payment API'],
+} as const;
 
 // ============================================================================
 // UPLOADS (Cloudinary)

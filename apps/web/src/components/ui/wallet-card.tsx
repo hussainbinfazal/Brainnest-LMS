@@ -1,17 +1,17 @@
 "use client";
 
 import { ChevronDown, ChevronUp, Bell, Search, Plus, ArrowRightLeft, Wallet, Coins } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { CWalletTx } from "@/types/client";
+import { CWallet, CWalletTx } from "@/types/client";
 import { Card } from "./card";
-import { Button } from "./button";
 import PaginationSection from "@/app/components/sections/PaginationSection";
 import { Badge } from "./badge";
-import { Input } from "./input";
+import { usePaginationHook } from "@/hooks/usePaginationHook";
 
+/////Walllet transaction in page.tsx of wallet
 interface Account {
   id: string;
   name: string;
@@ -19,29 +19,22 @@ interface Account {
 }
 
 interface WalletCardProps {
-  accounts: Account[];
-  balance: number;
-  defaultChange?: number;
-  searchRecent: string[];
-  hasNotifications?: boolean;
+  wallet: CWallet;
+  className?: string;
 }
 interface WalletTransactionProps {
   transactions: CWalletTx[];
 };
 export function WalletCard({
-  accounts,
-  balance,
-  defaultChange = 0,
-  searchRecent,
-  hasNotifications = false,
+  wallet,
+  className,
 }: WalletCardProps) {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const [selectedAccount, setSelectedAccount] = useState(accounts[0]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [balanceChange, setBalanceChange] = useState(defaultChange);
+  const [balanceChange, setBalanceChange] = useState(wallet?.balanceChange ?? 0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -82,9 +75,8 @@ export function WalletCard({
   const changeSign = balanceChange >= 0 ? "+" : "";
 
   return (
-    <div className="w-full max-w-md min-h-screen flex flex-row " >
-
-      <div className="rounded-2xl border bg-card p-6 shadow-sm">
+    <section className={cn("w-full max-w-5xl mx-auto ", className)} >
+      <div className="rounded-2xl border bg-card p-6 shadow-sm w-full">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-primary/10 p-3">
@@ -157,7 +149,7 @@ export function WalletCard({
         <div className="mb-6">
           <p className="flex items-center gap-2 text-4xl font-bold text-foreground tabular-nums">
             <Coins aria-hidden="true" className="h-7 w-7 shrink-0 text-primary" />
-            <span>{formatBalance(balance)}</span>
+            <span>{formatBalance(wallet.credits ?? 0)}</span>
           </p>
           <p className={cn("mt-1 text-sm font-medium tabular-nums", changeColor)}>
             {changeSign}{formatBalance(balanceChange)} (24h)
@@ -189,7 +181,7 @@ export function WalletCard({
               className="w-full rounded-lg border border-input bg-background pl-10 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20 transition-colors"
             />
           </div>
-          {showSearch && (searchQuery || searchRecent.length > 0) && (
+          {/* {showSearch && (searchQuery || searchRecent.length > 0) && (
             <div className="absolute top-full left-0 right-0 z-10 mt-1 rounded-md border bg-popover py-1 shadow-lg">
               {searchQuery && (
                 <div className="px-3 py-2 text-sm text-foreground">
@@ -210,19 +202,16 @@ export function WalletCard({
                 </button>
               ))}
             </div>
-          )}
+          )} */}
         </div>
 
         <div className="mt-6 pt-6 border-t">
           <p className="text-xs text-muted-foreground text-center">
-            Last updated: {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            Last updated: {wallet.updatedAt ? new Date(wallet.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </p>
         </div>
       </div>
-      <div className='flex-1'>
-
-      </div>
-    </div>
+    </section>
   );
 }
 
@@ -230,45 +219,50 @@ interface WalletCardTransactionsProps {
   wallet: CWallet;
   walletTx: CWalletTx[];
   totalTransactions: number;
-  currentPage: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-  page: number;
-  limit: number;
-  onPageChange: (page: number) => void;
+  className?: string;
+  // onPageChange: (page: number) => void;
 }
-
-const ACCOUNTS: { id: string; name: string; address: string }[] = [
-  { id: "main", name: "Main Wallet", address: "0x8f3Cb1a29e4D7c6F1B2a3E9d0C4b5A6f7D8e9C0b" },
-  { id: "trading", name: "Trading", address: "0x1a2B3c4D5e6F7a8B9c0D1e2F3a4B5c6D7e8F9a0B" },
-  { id: "cold", name: "Cold Storage", address: "0x9F8e7D6c5B4a3E2d1C0b9A8f7E6d5C4b3A2e1F0d" },
-];
-
-const RECENT_SEARCHES = ["vitalik.eth", "0xA0b8-6EB4", "Uniswap", "Send to Trading"];
 
 export function WalletCardTransactions({
   wallet,
   walletTx,
   totalTransactions,
-  currentPage,
-  totalPages,
-  hasNextPage,
-  hasPrevPage,
-  page,
-  limit,
-  onPageChange,
+  className,
 }: WalletCardTransactionsProps) {
   const router = useRouter();
   const { data: session, status } = useSession();
-  const [selectedAccount, setSelectedAccount] = useState(ACCOUNTS[0]);
+  // const [selectedAccount, setSelectedAccount] = useState(ACCOUNTS[0]);
   const [userWallet, setUserWallet] = useState(wallet)
   const [showDropdown, setShowDropdown] = useState(false);
+  const [transactions, setTransactions] = useState<CWalletTx[]>(walletTx)
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+  const [hasMore, setHasMore] = useState<boolean>(walletTx.length < totalTransactions)
+  const {
+    itemsPerPage,
+    maxVisiblePages,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    setTotalPages,
+    setTotalItems: setTotalInstructorCourses,
+    hasNextPage,
+    setHasNextPage,
+    hasPrevPage,
+    setHasPrevPage,
+    handlePageChange,
+  } = usePaginationHook();
+  const loadMoreTransactions = useCallback(async () => {
+    const nextPage = page+1
+    const result = await fetchNextTransactionPage({
+      page: nextPage,
+      limit,
+    });
+    setTransactions((current))
 
+  }, [])
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
@@ -348,9 +342,9 @@ export function WalletCardTransactions({
     : walletTx;
 
   return (
-    <div className="w-full min-h-screen flex flex-row">
+    <div className={cn("w-full min-h-screen flex flex-col gap-1 justify-center", className)}>
       {/* Wallet Balance Card */}
-      <div className="w-full max-w-4xl mx-auto mb-6">
+      {/* <div className="w-full max-w-4xl mx-auto mb-6">
         <Card className="rounded-2xl border bg-card p-6 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
@@ -375,7 +369,7 @@ export function WalletCardTransactions({
           <div className="mb-6">
             <p className="flex items-center gap-2 text-4xl font-bold text-foreground tabular-nums">
               <Coins aria-hidden="true" className="h-7 w-7 shrink-0 text-primary" />
-              <span>{formatBalance(wallet?.balance ?? 0)}</span>
+              <span>{formatBalance(wallet?.balanceChange ?? 0)}</span>
             </p>
           </div>
 
@@ -429,11 +423,12 @@ export function WalletCardTransactions({
             </p>
           </div>
         </Card>
-      </div>
-
+      </div> */}
+      <WalletCard wallet={wallet} />
       {/* Transactions List */}
-      <div className="w-full max-w-4xl mx-auto flex-1">
-        <Card className="rounded-2xl border bg-card shadow-sm overflow-hidden">
+      <div className="w-full max-w-5xl mx-auto flex-1">
+        <h2 className="mx-auto my-6 text-3xl">Your Transactions</h2>
+        <Card className="rounded-2xl border bg-card shadow-sm overflow-hidden flex flex-col">
           <div className="p-4 border-b">
             <h3 className="text-lg font-semibold text-foreground">Transaction History</h3>
             <p className="text-sm text-muted-foreground">
@@ -508,7 +503,7 @@ export function WalletCardTransactions({
                 hasNextPage={hasNextPage}
                 hasPrevPage={hasPrevPage}
                 maxVisiblePages={4}
-                handlePageChange={onPageChange}
+                handlePageChange={handlePageChange}
               />
             </div>
           )}

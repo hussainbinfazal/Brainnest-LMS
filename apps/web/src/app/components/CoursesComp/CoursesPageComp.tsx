@@ -14,15 +14,6 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { IoSearch } from "react-icons/io5";
 import { Input } from "@/components/ui/input";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { BiSolidCategoryAlt } from "react-icons/bi";
 import { CAuthUser, CCourse, CFacets } from "@/types/client";
 import LoadingBarLoader from "../shared/LoadingBarLoader";
@@ -32,8 +23,9 @@ import { useCourseStore } from "@/lib/store/usersStore/useCourseStore";
 import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import { convertToTotalHours, formatRatingNumber } from "@/utils/timeFormat";
 import { useUserCourseStore } from "@/lib/store/usersStore/useUserCourseStore";
-import { getVisiblePages } from "@/lib/helpers/pagesCalculationHelper";
 import CoursesPageSkeleton from "./CoursesPage-skeleton";
+import PaginationSection from "../sections/PaginationSection";
+import { usePaginationHook } from "@/hooks/usePaginationHook";
 
 interface CoursesPageCompProps {
   initialCourses?: CCourse[];
@@ -89,7 +81,20 @@ const CoursesPageComp = ({
 
   // const [filteredCourses, setFilteredCourses] = useState<CCourse[]>([]);
   const [closeSidebar, setCloseSidebar] = useState<boolean>(false);
-  const itemsPerPage: number = 6; //This is limit;
+  const {
+    itemsPerPage,
+    maxVisiblePages,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    setTotalPages,
+    setTotalItems: setTotalCourses,
+    hasNextPage,
+    setHasNextPage,
+    hasPrevPage,
+    setHasPrevPage,
+    handlePageChange,
+  } = usePaginationHook();
   const user = useAuthStore((state) => state.authUser);
   const setAuthUser = useAuthStore((state) => state.setAuthUser);
   const cachedPaginatedCourses = useCourseStore(
@@ -129,13 +134,6 @@ const CoursesPageComp = ({
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] =
     useState<string>(searchTerm);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [page, setPage] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(0);
-  const [totalCourses, setTotalCourses] = useState<number>(0);
-  const [hasNextPage, setHasNextPage] = useState<boolean>(false);
-  const [hasPrevPage, setHasPrevPage] = useState<boolean>(false);
-  const maxVisiblePages = 4; // Number of visible page buttons
   const [sidebarItems, setSidebarItems] = [
     {
       title: "Categories",
@@ -277,7 +275,7 @@ const CoursesPageComp = ({
       // console.log("3. This is the try block of the like course function")
       // console.log("This is the should Like state",shouldLike)
       const params = new URLSearchParams({
-        page: page.toString(),
+        page: currentPage.toString(),
         limit: itemsPerPage.toString(),
       });
       const response = shouldLike
@@ -338,12 +336,6 @@ const CoursesPageComp = ({
         });
 
   //Pagination
-  const handlePageChange = (page: number): void => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-    }
-  };
-
   //Fetch All Courses as soon as the component mounts
   useEffect(() => {
     fetchAllCourses();
@@ -623,53 +615,14 @@ const CoursesPageComp = ({
                 )}
               </div>
             </div>
-            <div className="py-4">
-              {
-                <Pagination className="">
-                  <PaginationContent className="">
-                    <PaginationItem>
-                      <PaginationPrevious
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        isActive={hasPrevPage}
-                        className={
-                          !hasPrevPage ? "opacity-50 cursor-not-allowed" : ""
-                        }
-                      />
-                    </PaginationItem>
-
-                    {getVisiblePages({
-                      currentPage,
-                      totalPages,
-                      maxVisiblePages,
-                    }).map((page) => (
-                      <PaginationItem key={page}>
-                        <PaginationLink
-                          className=""
-                          onClick={() => handlePageChange(page)}
-                          isActive={page === currentPage}
-                        >
-                          {page}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ))}
-
-                    <PaginationItem>
-                      <PaginationEllipsis className="" />
-                    </PaginationItem>
-
-                    <PaginationItem>
-                      <PaginationNext
-                        onClick={() => handlePageChange(currentPage + 1)}
-                        isActive={hasNextPage}
-                        className={
-                          !hasNextPage ? "opacity-50 cursor-not-allowed" : ""
-                        }
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              }
-            </div>
+            <PaginationSection
+              totalPages={totalPages}
+              currentPage={currentPage}
+              hasNextPage={hasNextPage}
+              hasPrevPage={hasPrevPage}
+              maxVisiblePages={maxVisiblePages}
+              handlePageChange={handlePageChange}
+            />
           </div>
         }
       </div>

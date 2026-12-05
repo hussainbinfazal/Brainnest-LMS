@@ -13,9 +13,8 @@ import { useSession } from "next-auth/react";
 import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
 import { convertToTotalHours, formatRatingNumber } from "@/utils/timeFormat";
 import { LessonProgress } from "@repo/shared/server";
-import { getVisiblePages } from "@/lib/helpers/pagesCalculationHelper";
-import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
-import { usePageState } from "@/hooks/usePageState";
+import PaginationSection from "../sections/PaginationSection";
+import { usePaginationHook } from "@/hooks/usePaginationHook";
 import { useRouter } from "next/navigation";
 import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import { useCourseStore } from "@/lib/store/usersStore/useCourseStore";
@@ -28,15 +27,20 @@ type MyCoursesPageProps = {
 
 export function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCoursesPageProps) {
     const router = useRouter()
-    const [page, setPage] = useState<number>(1);
-    const itemsPerPage: number = 6; //This is limit;
-    const [hasNextPage, setHasNextPage] = useState<boolean>(false);
-    const [hasPrevPage, setHasPrevPage] = useState<boolean>(false);
-    const maxVisiblePages = 4; // Number of visible page buttons
-    const [totalPages, setTotalPages] = useState<number>(0);
-    const { currentPage, setCurrentPage, handlePageChange } =
-        usePageState(totalPages);
-    const [totalCourses, setTotalCourses] = useState<number>(0)
+    const {
+        itemsPerPage,
+        maxVisiblePages,
+        currentPage,
+        setCurrentPage,
+        totalPages,
+        setTotalPages,
+        setTotalItems: setTotalCourses,
+        hasNextPage,
+        setHasNextPage,
+        hasPrevPage,
+        setHasPrevPage,
+        handlePageChange,
+    } = usePaginationHook();
     const [courses, setCourses] = useState<CCourse[]>(userEnrolledCourses);
     const [authUserProgresses, setAuthUserProgresses] = useState<CProgress[]>(userProgresses)
     const { data: session, status } = useSession();
@@ -56,7 +60,7 @@ export function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCourses
 
     const fetchAllEnrolledCourses = useCallback(async (): Promise<void> => {
         try {
-            await fetchUserEnrolledCourses({ userId, page, limit: itemsPerPage });
+            await fetchUserEnrolledCourses({ userId, page: currentPage, limit: itemsPerPage });
             setCourses(useCourseStore.getState().cachedUserEnrolledCourses);
             setCurrentPage(
                 useCourseStore.getState().cachedUserEnrolledCurrentPageNumber
@@ -75,7 +79,7 @@ export function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCourses
         } finally {
             setIsLoading(false);
         }
-    }, [page, itemsPerPage, authUser]);
+    }, [currentPage, itemsPerPage, authUser]);
     return (
         <div className="min-h-screen w-full flex flex-col justify-start items-center gap-7 py-5">
             <div className="w-[70%] h-full flex flex-col items-start justify-start gap-4 py-5">
@@ -158,53 +162,14 @@ export function MyCoursesComp({ userEnrolledCourses, userProgresses }: MyCourses
                     )}
                 </div>
             </div>
-            <div className="py-4">
-                {totalPages > 1 && (
-                    <Pagination className="">
-                        <PaginationContent className="">
-                            <PaginationItem>
-                                <PaginationPrevious
-                                    onClick={() => handlePageChange(currentPage - 1)}
-                                    isActive={hasPrevPage}
-                                    className={
-                                        !hasPrevPage ? "opacity-50 cursor-not-allowed" : ""
-                                    }
-                                />
-                            </PaginationItem>
-
-                            {getVisiblePages({
-                                currentPage,
-                                totalPages,
-                                maxVisiblePages,
-                            }).map((page) => (
-                                <PaginationItem key={page}>
-                                    <PaginationLink
-                                        className=""
-                                        onClick={() => handlePageChange(page)}
-                                        isActive={page === currentPage}
-                                    >
-                                        {page}
-                                    </PaginationLink>
-                                </PaginationItem>
-                            ))}
-
-                            <PaginationItem>
-                                <PaginationEllipsis className="" />
-                            </PaginationItem>
-
-                            <PaginationItem>
-                                <PaginationNext
-                                    onClick={() => handlePageChange(currentPage + 1)}
-                                    isActive={hasNextPage}
-                                    className={
-                                        !hasNextPage ? "opacity-50 cursor-not-allowed" : ""
-                                    }
-                                />
-                            </PaginationItem>
-                        </PaginationContent>
-                    </Pagination>
-                )}
-            </div>
+            <PaginationSection
+                totalPages={totalPages}
+                currentPage={currentPage}
+                hasNextPage={hasNextPage}
+                hasPrevPage={hasPrevPage}
+                maxVisiblePages={maxVisiblePages}
+                handlePageChange={handlePageChange}
+            />
         </div>
     );
 }

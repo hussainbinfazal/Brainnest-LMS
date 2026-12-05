@@ -257,7 +257,7 @@ export interface IWallet {
   userId: Types.ObjectId;
   credits: number,
   walletAddress: string;
-  balance: number;
+  balanceChange: number;
   createdAt: Date;
   updatedAt: Date;
 }

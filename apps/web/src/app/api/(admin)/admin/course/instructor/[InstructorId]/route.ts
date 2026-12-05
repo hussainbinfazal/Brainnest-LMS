@@ -42,103 +42,103 @@ export async function GET(
   const page = parseInt(searchParams?.get("page") || "1") || 1;
   const limit = parseInt(searchParams?.get("limit") || "5") || 5;
   const skip = Number(page - 1) * limit;
-  try {
-    const authSession: Session | null = await auth();
-    if (!authSession)
-      return failResponse(
-        { message: "Unauthorized", ip: ip },
-        401,
-        undefined,
-        undefined,
-        true
-      );
-    const user: ISessionUser | null = authSession?.user; //For Cache Keys
+  const authSession: Session | null = await auth();
+  if (!authSession)
+    return failResponse(
+      { message: "Unauthorized", ip: ip },
+      401,
+      undefined,
+      undefined,
+      true
+    );
+  const user: ISessionUser | null = authSession?.user; //For Cache Keys
 
-    if (!user) {
-      logger.info("Unauthorized access", { ip: ip });
-      return failResponse(
-        {
-          message: "Unauthorized",
-          data: {
-            paginatedInstructorCourses: [],
-            hasNextPage: false,
-            hasPrevPage: false,
-            currentPage: page,
-            totalPages: 1,
-            totalInstructorCourses: 0,
-          },
+  if (!user) {
+    logger.info("Unauthorized access", { ip: ip });
+    return failResponse(
+      {
+        message: "Unauthorized",
+        data: {
+          paginatedInstructorCourses: [],
+          hasNextPage: false,
+          hasPrevPage: false,
+          currentPage: page,
+          totalPages: 1,
+          totalInstructorCourses: 0,
         },
-        401,
-        undefined,
-        undefined,
-        true
-      );
-    }
-    const params = await context.params;
-    const userId: string = user.id;
-    const InstructorId = Array.isArray(params.InstructorId)
-      ? params.InstructorId[0]
-      : params.InstructorId;
-    if (!userId || !validateMongooseId({ userId })) {
-      logger.info("Invalid user id", { userId });
-      return failResponse(
-        {
-          message: "Invalid user id",
-          data: {
-            paginatedInstructorCourses: [],
-            hasNextPage: false,
-            hasPrevPage: false,
-            currentPage: page,
-            totalPages: 1,
-            totalInstructorCourses: 0,
-          },
+      },
+      401,
+      undefined,
+      undefined,
+      true
+    );
+  }
+  const params = await context.params;
+  const userId: string = user.id;
+  const InstructorId = Array.isArray(params.InstructorId)
+    ? params.InstructorId[0]
+    : params.InstructorId;
+  if (!userId || !validateMongooseId({ userId })) {
+    logger.info("Invalid user id", { userId });
+    return failResponse(
+      {
+        message: "Invalid user id",
+        data: {
+          paginatedInstructorCourses: [],
+          hasNextPage: false,
+          hasPrevPage: false,
+          currentPage: page,
+          totalPages: 1,
+          totalInstructorCourses: 0,
         },
-        400,
-        undefined,
-        undefined,
-        true
-      );
-    }
-    if (!InstructorId || !validateMongooseId({ userId: InstructorId })) {
-      logger.info("Invalid instructor id", { InstructorId, userId, ip: ip });
-      return failResponse(
-        {
-          message: "Invalid instructor id",
-          data: {
-            paginatedInstructorCourses: [],
-            hasNextPage: false,
-            hasPrevPage: false,
-            currentPage: page,
-            totalPages: 1,
-            totalInstructorCourses: 0,
-          },
+      },
+      400,
+      undefined,
+      undefined,
+      true
+    );
+  }
+  if (!InstructorId || !validateMongooseId({ userId: InstructorId })) {
+    logger.info("Invalid instructor id", { InstructorId, userId, ip: ip });
+    return failResponse(
+      {
+        message: "Invalid instructor id",
+        data: {
+          paginatedInstructorCourses: [],
+          hasNextPage: false,
+          hasPrevPage: false,
+          currentPage: page,
+          totalPages: 1,
+          totalInstructorCourses: 0,
         },
-        400,
-        undefined,
-        undefined,
-        true
-      );
-    }
-    if (user.role !== USER_ROLE.INSTRUCTOR) {
-      logger.info("Unauthorized access", { user, ip: ip });
-      return failResponse(
-        {
-          message: "Unauthorized",
-          data: {
-            paginatedInstructorCourses: [],
-            hasNextPage: false,
-            hasPrevPage: false,
-            currentPage: page,
-            totalPages: 1,
-            totalInstructorCourses: 0,
-          },
+      },
+      400,
+      undefined,
+      undefined,
+      true
+    );
+  }
+  if (user.role !== USER_ROLE.INSTRUCTOR) {
+    logger.info("Unauthorized access", { user, ip: ip });
+    return failResponse(
+      {
+        message: "Unauthorized",
+        data: {
+          paginatedInstructorCourses: [],
+          hasNextPage: false,
+          hasPrevPage: false,
+          currentPage: page,
+          totalPages: 1,
+          totalInstructorCourses: 0,
         },
-        401,
-        undefined,
-        undefined,
-        true
-      );
-    }
+      },
+      401,
+      undefined,
+      undefined,
+      true
+    );
+  }
+  try {
     const instructorCourses = await getInstructorCoursesWithCache(
       InstructorId,
       page,

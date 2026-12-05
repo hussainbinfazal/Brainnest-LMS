@@ -22,7 +22,7 @@ async function ManageInstructorsCoursesPage({
     const params = await searchParams;
     const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
     const limit = Math.max(1, Number.parseInt(params.limit ?? "5", 10) || 5);
-    const skip = (page - 1) * limit;
+    const skip = Number(page - 1) * limit;
     const user = session?.user;
     if (!user) return redirect("/login");
     if (user?.role !== USER_ROLE.INSTRUCTOR) {

@@ -35,7 +35,7 @@ export interface CAuthUser {
 export interface CWallet {
   _id:string,
   userId: string,
-  balance: number,
+  balanceChange: number,
   credits: number,
   walletAddress: string,
   createdAt?: Date;

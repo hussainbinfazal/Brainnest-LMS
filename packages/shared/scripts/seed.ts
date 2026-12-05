@@ -3,7 +3,8 @@
  * ---------------------------------
  * Seeds sample documents for: User, Category, Topic, Course, Section, Lesson,
  * Enrollment, Certificate, Progress, Review, UserToken, UserCourse, Payment,
- * Coupon, CouponUsage.
+ * Coupon, CouponUsage, Wallet, WalletTransaction, DoubtThread, DoubtMessage,
+ * CreditPack, Order, Cart, Chat, Message.
  *
  * ⚠️  KNOWN BUG IN YOUR SOURCE MODEL — fix before running this script:
  *   couponUsageModel.ts currently has:
@@ -24,9 +25,6 @@
  * SAFETY
  *   This script WIPES the collections it seeds before inserting fresh data.
  *   Do not point this at a production database. Set SEED_CONFIRM=yes to run.
- *
- * NOT SEEDED (no model shared / no obvious sample data yet):
- *   `Order` — CouponUsage.order is left unset since no Order model exists yet.
  */
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
@@ -48,6 +46,15 @@ import {
   User,
   userCourse as UserCourse,
   UserToken,
+  Wallet,
+  WalletTransaction,
+  DoubtThread,
+  DoubtMessage,
+  CreditPack,
+  Order,
+  Cart,
+  Chat,
+  Message,
 } from '../src/server';
 
 const SEED_CONFIRM = 'yes';
@@ -90,6 +97,15 @@ async function seed() {
     Payment.deleteMany({}),
     Coupon.deleteMany({}),
     CouponUsage.deleteMany({}),
+    Wallet.deleteMany({}),
+    WalletTransaction.deleteMany({}),
+    CreditPack.deleteMany({}),
+    Order.deleteMany({}),
+    Cart.deleteMany({}),
+    Chat.deleteMany({}),
+    Message.deleteMany({}),
+    DoubtThread.deleteMany({}),
+    DoubtMessage.deleteMany({}),
   ]);
 
   // ---------------------------------------------------------------------
@@ -428,13 +444,17 @@ async function seed() {
   console.log('Seeding payments...');
   const [payment1, payment2] = await Payment.create([
     {
-      amount: course1.totalPrice,
+      amount: course1.price,
       paymentId: 'pay_sample_0001',
       paymentAt: new Date(),
       paymentBy: student1._id,
       paymentOf: course1._id,
+      purpose: 'Course',
+      paymentMethod: 'Razorpay',
       paymentOnModel: 'Course',
       paymentStatus: 'Completed',
+      reconcileCheckedAt: new Date(),
+      razorpayOrderId: 'order_sample_0001',
     },
     {
       amount: course2.price,
@@ -442,8 +462,12 @@ async function seed() {
       paymentAt: new Date(),
       paymentBy: student2._id,
       paymentOf: course2._id,
+      purpose: 'Course',
+      paymentMethod: 'Razorpay',
       paymentOnModel: 'Course',
       paymentStatus: 'Completed',
+      reconcileCheckedAt: new Date(),
+      razorpayOrderId: 'order_sample_0002',
     },
   ]);
 
@@ -621,8 +645,272 @@ async function seed() {
       coupon: welcomeCoupon._id,
       user: student1._id,
       usedAt: new Date(),
-      // `order` is left unset — no Order model was provided/seeded.
-      // Add an `order` reference here once that model exists.
+    },
+  ]);
+
+  // ---------------------------------------------------------------------
+  // 15. Credit Packs
+  // ---------------------------------------------------------------------
+  console.log('Seeding credit packs...');
+  const [starterPack, proPack, enterprisePack] = await CreditPack.create([
+    {
+      name: 'Starter Pack',
+      credits: 100,
+      priceInr: 999,
+      active: true,
+    },
+    {
+      name: 'Pro Pack',
+      credits: 500,
+      priceInr: 3999,
+      active: true,
+    },
+    {
+      name: 'Enterprise Pack',
+      credits: 2000,
+      priceInr: 12999,
+      active: true,
+    },
+  ]);
+
+  // ---------------------------------------------------------------------
+  // 16. Wallets
+  // ---------------------------------------------------------------------
+  console.log('Seeding wallets...');
+  const [wallet1, wallet2] = await Wallet.create([
+    {
+      userId: student1._id,
+      credits: 100,
+      walletAddress: '0x' + 'a'.repeat(40),
+      balanceChange: 100,
+    },
+    {
+      userId: student2._id,
+      credits: 50,
+      walletAddress: '0x' + 'b'.repeat(40),
+      balanceChange: 50,
+    },
+  ]);
+
+  // ---------------------------------------------------------------------
+  // 17. Wallet Transactions
+  // ---------------------------------------------------------------------
+  console.log('Seeding wallet transactions...');
+  await WalletTransaction.create([
+    {
+      userId: student1._id,
+      type: 'purchase',
+      amount: 100,
+      refId: starterPack._id,
+      refType: 'credit_pack_purchase',
+      balanceBefore: 0,
+      balanceAfter: 100,
+      description: `Credit pack purchase: ${starterPack.name}`,
+    },
+    {
+      userId: student2._id,
+      type: 'purchase',
+      amount: 50,
+      refId: proPack._id,
+      refType: 'credit_pack_purchase',
+      balanceBefore: 0,
+      balanceAfter: 50,
+      description: `Credit pack purchase: ${proPack.name}`,
+    },
+    {
+      userId: student1._id,
+      type: 'spend',
+      amount: 30,
+      refId: course1._id,
+      refType: 'course_purchase',
+      balanceBefore: 100,
+      balanceAfter: 70,
+      description: `Course purchase: ${course1.title}`,
+    },
+  ]);
+
+  // ---------------------------------------------------------------------
+  // 18. Orders
+  // ---------------------------------------------------------------------
+  console.log('Seeding orders...');
+  const order1 = await Order.create({
+      user: student1._id,
+      orderItems: [
+        { itemType: 'course', item: course1._id, price: course1.price },
+      ],
+      paymentMethod: 'Razorpay',
+      razorpayOrderId: 'order_sample_0001',
+      paymentResult: {
+        id: payment1.paymentId,
+        status: 'completed',
+        update_time: new Date().toISOString(),
+      },
+      totalPrice: course1.price,
+      isPaid: true,
+      status: 'completed',
+      paidAt: new Date(),
+    });
+
+  const order2 = await Order.create({
+      user: student1._id,
+      orderItems: [
+        { itemType: 'creditPack', item: starterPack._id, price: starterPack.priceInr },
+      ],
+      paymentMethod: 'Razorpay',
+      razorpayOrderId: 'order_sample_0002',
+      paymentResult: {
+        id: 'pay_creditpack_0001',
+        status: 'completed',
+        update_time: new Date().toISOString(),
+      },
+      totalPrice: starterPack.priceInr,
+      isPaid: true,
+      status: 'completed',
+      paidAt: new Date(),
+    });
+
+  // ---------------------------------------------------------------------
+  // 19. Carts
+  // ---------------------------------------------------------------------
+  console.log('Seeding carts...');
+  await Cart.create([
+    {
+      user: student1._id,
+      courses: [course2._id],
+      subTotal: course2.price,
+      discount: 0,
+      tax: course2.price * 0.18,
+      total: course2.price * 1.18,
+    },
+    {
+      user: student2._id,
+      courses: [course1._id],
+      subTotal: course1.price,
+      discount: course1.discount,
+      tax: (course1.price - course1.discount) * 0.18,
+      total: (course1.price - course1.discount) * 1.18,
+    },
+  ]);
+
+  // ---------------------------------------------------------------------
+  // 20. Chats
+  // ---------------------------------------------------------------------
+  console.log('Seeding chats...');
+  const chat1 = await Chat.create({
+      isPaid: true,
+      isLimitExceeded: false,
+      isRenewed: false,
+      isActive: true,
+      allMessages: [],
+      sender: student1._id,
+      receiver: instructor1._id,
+      isFromAdmin: false,
+      messageLimit: 50,
+      messageCount: 0,
+      messageRemaining: 50,
+      totalInterval: 0,
+      totalSessions: 0,
+      userId: student1._id,
+      paymentMethod: 'Razorpay',
+      razorpayChatId: 'chat_sample_0001',
+      paidAt: new Date(),
+      paymentResult: {
+        id: 'pay_chat_0001',
+        status: 'completed',
+        update_time: new Date().toISOString(),
+        email_address: student1.email,
+      },
+      paymentsByUser: [
+        {
+          _id: new mongoose.Types.ObjectId(),
+          amount: 499,
+          paymentId: 'pay_chat_0001',
+          paymentAt: new Date(),
+          paymentBy: student1._id,
+          paymentOf: new mongoose.Types.ObjectId(), // Will be set to chat1._id after creation
+          paymentOnModel: 'Chat',
+          paymentStatus: 'completed',
+        },
+      ],
+      lastMessage: '',
+      lastMessageAt: new Date(),
+      unreadCount: 0,
+      instructorUnreadCount: 0,
+      studentUnreadCount: 0,
+    });
+
+  // ---------------------------------------------------------------------
+  // 21. Messages
+  // ---------------------------------------------------------------------
+  console.log('Seeding messages...');
+  await Message.create([
+    {
+      sender: student1._id,
+      receiver: instructor1._id,
+      message: 'Hi, I have a question about the course material.',
+      messageofTheLimit: 'Question about lesson 3',
+      isReadByInstructor: false,
+      isReadByStudent: true,
+      senderType: 'student',
+      isDeleted: false,
+      isDeletedByReceiver: false,
+      isDeletedBySender: false,
+    },
+    {
+      sender: instructor1._id,
+      receiver: student1._id,
+      message: 'Sure! What would you like to know?',
+      messageofTheLimit: 'Answer to question',
+      isReadByInstructor: true,
+      isReadByStudent: false,
+      senderType: 'instructor',
+      isDeleted: false,
+      isDeletedByReceiver: false,
+      isDeletedBySender: false,
+    },
+  ]);
+
+  // ---------------------------------------------------------------------
+  // 22. Doubt Threads
+  // ---------------------------------------------------------------------
+  console.log('Seeding doubt threads...');
+  const [doubtThread1] = await DoubtThread.create([
+    {
+      studentId: student1._id,
+      instructorId: instructor1._id,
+      courseId: course1._id,
+      lessonId: c1s1Lesson1._id,
+      title: 'Question about async/await syntax',
+      videoTimestamp: 300,
+      status: 'awaiting_instructor',
+      unansweredCount: 1,
+      studentMsgCount: 1,
+      firstReplyAt: null,
+      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7), // +7 days
+      aiContext: JSON.stringify({ lessonName: c1s1Lesson1.name, timestamp: 300 }),
+    },
+  ]);
+
+  // ---------------------------------------------------------------------
+  // 23. Doubt Messages
+  // ---------------------------------------------------------------------
+  console.log('Seeding doubt messages...');
+  await DoubtMessage.create([
+    {
+      threadId: doubtThread1._id,
+      senderId: student1._id,
+      senderRole: 'student',
+      text: 'I\'m confused about when to use await vs .then()',
+      isRead: false,
+      isDeletedBySender: false,
+    },
+    {
+      threadId: doubtThread1._id,
+      senderId: instructor1._id,
+      senderRole: 'instructor',
+      text: 'Use await for sequential operations, .then() for chaining...',
+      isRead: false,
+      isDeletedBySender: false,
     },
   ]);
 
@@ -643,6 +931,15 @@ async function seed() {
     userTokens: 2,
     coupons: 1,
     couponUsages: 1,
+    creditPacks: 3,
+    wallets: 2,
+    walletTransactions: 3,
+    orders: 2,
+    carts: 2,
+    chats: 1,
+    messages: 2,
+    doubtThreads: 1,
+    doubtMessages: 2,
   });
 
   await mongoose.disconnect();

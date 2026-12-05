@@ -55,8 +55,9 @@ export async function getCachedWallet(
         }
 
         const wallet: CWallet = {
+            _id: userWallet._id.toString(),
             userId: userWallet.userId.toString(),
-            balance: userWallet.balance,
+            balanceChange: userWallet.balanceChange,
             credits: userWallet.credits,
             walletAddress: userWallet.walletAddress,
         };
@@ -81,32 +82,31 @@ export async function getCachedWallet(
             error,
         });
         return {} as CWallet;
-        
+
     }
 }
 export async function getCachedWalletTransactions(
     userId: string,
     page: number,
     limit: number = 10,
-    skip: number
 ): Promise<{
     paginatedWalletTx: CWalletTx[];
-    hasNextPage: boolean;
-    hasPrevPage: boolean;
+    // hasNextPage: boolean;
+    // hasPrevPage: boolean;
     currentPage: number;
-    totalPages: number;
+    // totalPages: number;
     totalTransactions: number;
 }> {
     const session: Session | null = await auth();
-
+    const skip = Number(page - 1) * limit;
     if (!session?.user) {
         logger.warn("Unauthorized", { user: session?.user });
         return {
             paginatedWalletTx: [] as CWalletTx[],
-            hasNextPage: false,
-            hasPrevPage: false,
+            // hasNextPage: false,
+            // hasPrevPage: false,
             currentPage: page,
-            totalPages: 1,
+            // totalPages: 1,
             totalTransactions: 0,
         };
     }
@@ -115,15 +115,13 @@ export async function getCachedWalletTransactions(
         logger.error("Invalid user id", { userId });
         return {
             paginatedWalletTx: [] as CWalletTx[],
-            hasNextPage: false,
-            hasPrevPage: false,
+            // hasNextPage: false,
+            // hasPrevPage: false,
             currentPage: page,
-            totalPages: 1,
+            // totalPages: 1,
             totalTransactions: 0,
         };
     }
-
-    const walletCacheKey = userId;
     const txCacheKey = `${page}-${limit}-${skip}-${userId}`;
 
     // Try to fetch both from cache
@@ -137,10 +135,10 @@ export async function getCachedWalletTransactions(
         });
         return {
             paginatedWalletTx: cachedWalletTx,
-            hasNextPage: false,
-            hasPrevPage: false,
+            // hasNextPage: false,
+            // hasPrevPage: false,
             currentPage: page,
-            totalPages: 1,
+            // totalPages: 1,
             totalTransactions: cachedWalletTx.length,
         };
     }
@@ -174,10 +172,7 @@ export async function getCachedWalletTransactions(
 
         const response = {
             paginatedWalletTx: userWalletTx,
-            hasNextPage,
-            hasPrevPage,
             currentPage: page,
-            totalPages,
             totalTransactions: totalTxCount,
         };
         const serializedResponse = serializeDocument(response);
@@ -185,7 +180,7 @@ export async function getCachedWalletTransactions(
         await setCached(
             USER_WALLET_TRANSACTIONS.namespace,
             txCacheKey,
-            userWalletTx,
+            serializedResponse,
             CACHE_TTL.MEDIUM
         );
         logger.info("Wallet Transactions successfully", { userId, page, limit });
@@ -201,10 +196,10 @@ export async function getCachedWalletTransactions(
         });
         return {
             paginatedWalletTx: [] as CWalletTx[],
-            hasNextPage: false,
-            hasPrevPage: false,
+            // hasNextPage: false,
+            // hasPrevPage: false,
             currentPage: page,
-            totalPages: 1,
+            // totalPages: 1,
             totalTransactions: 0,
         };
     }

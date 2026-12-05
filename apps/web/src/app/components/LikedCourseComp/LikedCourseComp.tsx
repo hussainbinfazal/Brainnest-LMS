@@ -16,16 +16,8 @@ import { CCourse, CCart } from "@/types/client";
 import { useUserCourseStore } from "@/lib/store/usersStore/useUserCourseStore";
 import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import LikeCoursesPageSkeleton from "./LikedCoursesPage-skeleton";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import { getVisiblePages } from "@/lib/helpers/pagesCalculationHelper";
+import PaginationSection from "../sections/PaginationSection";
+import { usePaginationHook } from "@/hooks/usePaginationHook";
 
 type CLikedCoursesPageCompProps = {
   userLikedCourses: CCourse[];
@@ -141,14 +133,20 @@ const LikedCoursesPageComp = ({
     __v: 0,
   });
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const itemsPerPage: number = 6; //This is limit;
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [page, setPage] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(0);
-  const [totalCourses, setTotalCourses] = useState<number>(0);
-  const [hasNextPage, setHasNextPage] = useState<boolean>(false);
-  const [hasPrevPage, setHasPrevPage] = useState<boolean>(false);
-  const maxVisiblePages = 4; // Number of visible page buttons
+  const {
+    itemsPerPage,
+    maxVisiblePages,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    setTotalPages,
+    setTotalItems: setTotalCourses,
+    hasNextPage,
+    setHasNextPage,
+    hasPrevPage,
+    setHasPrevPage,
+    handlePageChange,
+  } = usePaginationHook();
   const router = useRouter();
   const toggleLikeCourse = async (courseId: string): Promise<void> => {
     if (!user) {
@@ -183,7 +181,7 @@ const LikedCoursesPageComp = ({
     try {
       // console.log("This is the should Like state",shouldLike)
       const params = new URLSearchParams({
-        page: page.toString(),
+        page: currentPage.toString(),
         limit: itemsPerPage.toString(),
       });
       const response = await axios.delete(
@@ -236,7 +234,7 @@ const LikedCoursesPageComp = ({
   };
   const fetchAllLikedCourses = useCallback(async (): Promise<void> => {
     try {
-      await fetchUserLikedCourses({ page, itemsPerPage });
+      await fetchUserLikedCourses({ page: currentPage, itemsPerPage });
       setLikedCourses(useUserCourseStore.getState().cachedLikedCourses);
       setCurrentPage(
         useUserCourseStore.getState().cachedLikedCurrentPageNumber
@@ -255,7 +253,7 @@ const LikedCoursesPageComp = ({
     } finally {
       setIsLoading(false);
     }
-  }, [page, itemsPerPage, toggleLikeCourse, user]);
+  }, [currentPage, itemsPerPage, toggleLikeCourse, user]);
 
   const addToCart = (courseId: string) => {
     try {
@@ -266,12 +264,6 @@ const LikedCoursesPageComp = ({
     }
     router.push("/checkout");
   };
-  const handlePageChange = (page: number): void => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-    }
-  };
-
   //Fetch All Liked Courses as soon as the component mounts
   // useEffect(() => {
   //   fetchAllLikedCourses();
@@ -389,53 +381,14 @@ const LikedCoursesPageComp = ({
           </div>
         )} */}
       </div>
-      <div className="py-4">
-        {totalPages > 1 && (
-          <Pagination className="">
-            <PaginationContent className="">
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  isActive={hasPrevPage}
-                  className={
-                    !hasPrevPage ? "opacity-50 cursor-not-allowed" : ""
-                  }
-                />
-              </PaginationItem>
-
-              {getVisiblePages({
-                currentPage,
-                totalPages,
-                maxVisiblePages,
-              }).map((page) => (
-                <PaginationItem key={page}>
-                  <PaginationLink
-                    className=""
-                    onClick={() => handlePageChange(page)}
-                    isActive={page === currentPage}
-                  >
-                    {page}
-                  </PaginationLink>
-                </PaginationItem>
-              ))}
-
-              <PaginationItem>
-                <PaginationEllipsis className="" />
-              </PaginationItem>
-
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  isActive={hasNextPage}
-                  className={
-                    !hasNextPage ? "opacity-50 cursor-not-allowed" : ""
-                  }
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        )}
-      </div>
+      <PaginationSection
+        totalPages={totalPages}
+        currentPage={currentPage}
+        hasNextPage={hasNextPage}
+        hasPrevPage={hasPrevPage}
+        maxVisiblePages={maxVisiblePages}
+        handlePageChange={handlePageChange}
+      />
     </div>
   );
 };

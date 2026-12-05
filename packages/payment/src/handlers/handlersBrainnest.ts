@@ -210,7 +210,7 @@ export const brainnestHandlers: PaymentHandlers = {
                 // Add credits to user's wallet
                 const wallet = await Wallet.findOneAndUpdate(
                     { userId: payment.paymentBy },
-                    { $inc: { balance: item.price } }, // price here represents credits amount
+                    { $inc: { balanceChange: item.price } }, // price here represents credits amount
                     { upsert: true, new: true, session }
                 );
 
@@ -221,8 +221,8 @@ export const brainnestHandlers: PaymentHandlers = {
                     amount: item.price,
                     refId: item.item,
                     refType: 'credit_pack_purchase',
-                    balanceBefore: wallet.balance - item.price,
-                    balanceAfter: wallet.balance,
+                    balanceBefore: wallet.balanceChange - item.price,
+                    balanceAfter: wallet.balanceChange,
                     description: `Credit pack purchase: ${item.price} credits`,
                 }], { session });
             }

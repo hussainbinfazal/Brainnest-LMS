@@ -23,7 +23,7 @@ import ManageCoursePageSkeleton from "./ManageCoursePage-Skeleton";
 import { convertToTotalHours } from "@/utils/timeFormat";
 import { formatRatingNumber } from "@/utils/timeFormat";
 import PaginationSection from "../../sections/PaginationSection";
-import { usePageState } from "@/hooks/usePageState";
+import { usePaginationHook } from "@/hooks/usePaginationHook";
 import { useSession } from "next-auth/react";
 import { Session } from "next-auth";
 import { USER_ROLE } from "@repo/shared";
@@ -56,18 +56,22 @@ const ManageCoursePageComponent = ({
   //Component States
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const itemsPerPage: number = 6; //This is limit;
+  const {
+    itemsPerPage,
+    maxVisiblePages,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    setTotalPages,
+    setTotalItems: setTotalInstructorCourses,
+    hasNextPage,
+    setHasNextPage,
+    hasPrevPage,
+    setHasPrevPage,
+    handlePageChange,
+  } = usePaginationHook();
   const [debouncedSearchTerm, setDebouncedSearchTerm] =
     useState<string>(searchTerm);
-  const [totalPages, setTotalPages] = useState<number>(0);
-  const { currentPage, setCurrentPage, handlePageChange } =
-    usePageState(totalPages);
-  const [page, setPage] = useState<number>(1);
-  const [totalInstructorCourses, setTotalInstructorCourses] =
-    useState<number>(0);
-  const [hasNextPage, setHasNextPage] = useState<boolean>(false);
-  const [hasPrevPage, setHasPrevPage] = useState<boolean>(false);
-  const maxVisiblePages = 4; // Number of visible page buttons
   // const params = new URLSearchParams({ //URL search params
   //     page: page.toString(),
   //     limit: itemsPerPage.toString(),
@@ -133,7 +137,7 @@ const ManageCoursePageComponent = ({
     try {
       setIsLoading(true);
       await deleteInstructorCourse({
-        page,
+        page: currentPage,
         itemsPerPage,
         courseId,
         instructorId,

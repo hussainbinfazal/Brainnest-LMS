@@ -168,7 +168,7 @@ export default function HomePage({
         className
       )}
     >
-      <section className="w-full max-w-4/5 min-w-0  flex flex-col justify-center items-center gap-6 overflow-hidden">
+      <section className="w-full min-w-0  flex flex-col justify-center items-center gap-6 overflow-hidden">
         <div className="inline-block py-8 ">
           <h1 className="text-4xl font-bold text-center ">
             {" "}
