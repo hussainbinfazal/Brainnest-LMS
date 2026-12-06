@@ -252,7 +252,7 @@ export const createMp3UrlFromId = (
   // Start from the final video URL
   `${process.env.CLOUDINARY_CLIENT_URL}/${cloudName}/${process.env.CLOUDINARY_MP3_PATH}/${pendingId}.${process.env.CLOUDINARY_MP3_EXTENSION}`;
 export type AssetKind = "image" | "video";
-export interface MovedAsset {
+export interface IMovedAsset {
   //original pending pubilc_id (used as the look up key)
   from: string;
   //New public_id

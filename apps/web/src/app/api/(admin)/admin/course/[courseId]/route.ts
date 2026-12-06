@@ -37,6 +37,7 @@ import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { updateCourseSchema } from "@/utils/fieldsValidation/Client/courseSchemaValidation";
 import { checkIp } from "@repo/shared/server";
 import {
+  IMovedAsset,
   PENDING_LECTURES_SUBFOLDER,
   PENDING_PREVIEW_LECTURES_SUBFOLDER,
   PENDING_PREVIEW_VIDEO_SUBFOLDER,
@@ -51,7 +52,6 @@ import {
 import {
   AssetError,
   moveAssets,
-  MovedAsset,
   PendingAsset,
   rollbackMoves,
   verifyAssets,
@@ -449,7 +449,7 @@ export async function PATCH(
 
   await connectDB(process.env.MONGODB_URI!);
   const session = await mongoose.startSession();
-  let moved: Map<string, MovedAsset> = new Map();
+  let moved: Map<string, IMovedAsset> = new Map();
   try {
     let dbSession: ClientSession = session;
     const course = (await Course.findOne({
