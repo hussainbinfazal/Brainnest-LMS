@@ -9,7 +9,6 @@ import {
 import { JWT } from "next-auth/jwt";
 import type { User as NextAuthUser, Account, Profile } from "next-auth";
 import {
-  AuthenticatedUser,
   connectDB,
   logger,
   User,

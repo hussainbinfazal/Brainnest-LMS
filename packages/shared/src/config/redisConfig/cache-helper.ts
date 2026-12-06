@@ -13,10 +13,10 @@ import {
 } from './inmemory-cache-helper';
 
 export const CACHE_TTL = {
-  SHORT: 60, //1 min - volatile data (session type data)
-  MEDIUM: 60 * 15, // 15 min -  semi-stable (course listing like this )
-  LONG: 60 * 60, // 1 hour
-  VERY_LONG: 24 * 60 * 60, //24 hour - rarely changes(static config)
+  SHORT: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 : 60 * 3, //1 min - volatile data (session type data)
+  MEDIUM: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 : 60 * 15, // 15 min -  semi-stable (course listing like this )
+  LONG: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 : 60 * 60, // 1 hour
+  VERY_LONG: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 : 24 * 60 * 60, //24 hour - rarely changes(static config)
 } as const;
 
 export function buildKey(namespace: string, id: string | number): string {
