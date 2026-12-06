@@ -16,7 +16,7 @@ export type UseScrollPaginationOptions<T> = {
 };
 
 export function usePaginationHook({
-    itemsPerPage = 6,
+    itemsPerPage = 10,
     maxVisiblePages = 4,
     initialPage = 1,
 }: UsePaginationOptions = {}) {

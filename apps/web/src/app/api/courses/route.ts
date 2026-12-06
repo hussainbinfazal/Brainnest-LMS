@@ -170,3 +170,6 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     );
   }
 }
+
+
+///api sync karna hai 

@@ -10,6 +10,7 @@ import { Card } from "./card";
 import PaginationSection from "@/app/components/sections/PaginationSection";
 import { Badge } from "./badge";
 import { usePaginationHook } from "@/hooks/usePaginationHook";
+import { useTranscationStore } from "@/lib/store/usersStore/useWalletStore";
 
 /////Walllet transaction in page.tsx of wallet
 interface Account {
@@ -239,9 +240,10 @@ export function WalletCardTransactions({
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
-  const [hasMore, setHasMore] = useState<boolean>(walletTx.length < totalTransactions)
+  const [hasMore, setHasMore] = useState<boolean>(walletTx.length < totalTransactions);
+  const fetchPaginatedTransactions = useTranscationStore((state) => state.fetchPaginatedTransactions)
   const {
-    itemsPerPage,
+    itemsPerPage: limit,
     maxVisiblePages,
     currentPage,
     setCurrentPage,
@@ -255,14 +257,17 @@ export function WalletCardTransactions({
     handlePageChange,
   } = usePaginationHook();
   const loadMoreTransactions = useCallback(async () => {
-    const nextPage = page+1
-    const result = await fetchNextTransactionPage({
+    const nextPage = currentPage + 1;
+    const result = await fetchPaginatedTransactions({
       page: nextPage,
       limit,
     });
-    setTransactions((current))
-
-  }, [])
+    setTransactions((current) => [
+      ...current,
+      ...result.paginatedTransactions,
+    ]);
+    setCurrentPage(result.currentPage);
+  }, [currentPage, fetchPaginatedTransactions, limit, setCurrentPage]);
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
@@ -333,13 +338,13 @@ export function WalletCardTransactions({
   };
 
   const filteredTransactions = searchQuery
-    ? walletTx.filter(
+    ? transactions.filter(
       (tx) =>
         tx.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tx.refType?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tx.amount.toString().includes(searchQuery)
     )
-    : walletTx;
+    : transactions;
 
   return (
     <div className={cn("w-full min-h-screen flex flex-col gap-1 justify-center", className)}>
@@ -512,3 +517,7 @@ export function WalletCardTransactions({
     </div>
   );
 }
+function useWalletStore(arg0: (state: any) => any) {
+  throw new Error("Function not implemented.");
+}
+

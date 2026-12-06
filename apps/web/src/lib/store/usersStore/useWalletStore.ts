@@ -16,21 +16,21 @@ export interface CTransactionStore {
     isLoading: boolean;
 
 
-    fetchPaginatedCourse: (options: {
+    fetchPaginatedTransactions: (options: {
         page: number;
-        itemsPerPage: number;
+        limit: number;
     }) => Promise<{
         paginatedTransactions: CWalletTx[];
         currentPage: number;
         totalTransactions: number;
     }>;
 
-    setPaginatedCourses: (
+    setPaginatedTransactions: (
         paginatedTransactions: CWalletTx[],
         totalTransactions: number
     ) => void;
 
-    clearPaginatedCourses: () => void;
+    clearPaginatedTransactions: () => void;
 
 }
 export const useTranscationStore = create<CTransactionStore>((set, get) => ({
@@ -40,18 +40,18 @@ export const useTranscationStore = create<CTransactionStore>((set, get) => ({
     cachedTransactionsLimit: 20,
     cachedTotalTransactions: 0,
     isLoading: false,
-    fetchPaginatedCourse: async ({
+    fetchPaginatedTransactions: async ({
         page,
-        itemsPerPage,
+        limit,
     }: {
         page: number;
-        itemsPerPage: number;
+        limit: number;
     }) => {
         set({ isLoading: true });
         try {
             const params = new URLSearchParams({
                 page: page.toString(),
-                limit: itemsPerPage.toString(),
+                limit: limit.toString(),
             });
             const response = await axios.get(`/api/users/transactions?${params.toString()}`);
             const {
@@ -60,7 +60,7 @@ export const useTranscationStore = create<CTransactionStore>((set, get) => ({
                 totalTransactions,
             } = response.data;
             const paginatedTransactions = data;
-            get().setPaginatedCourses(
+            get().setPaginatedTransactions(
                 paginatedTransactions,
                 totalTransactions,
             );
@@ -91,17 +91,21 @@ export const useTranscationStore = create<CTransactionStore>((set, get) => ({
         }
     },
 
-    setPaginatedCourses: (
+    setPaginatedTransactions: (
         newPaginatedTransactions,
         newTotalTransactions,
     ) =>
-        set({
-            transactions: newPaginatedTransactions,
+        set((state) => ({
+            transactions: [
+                ...state.transactions,
+                ...newPaginatedTransactions,
+            ],
             cachedTotalTransactions: newTotalTransactions,
-        }),
+        })),
 
 
-    clearPaginatedCourses: () =>
+
+    clearPaginatedTransactions: () =>
         set({
             userWallet: undefined,
             transactions: [],
