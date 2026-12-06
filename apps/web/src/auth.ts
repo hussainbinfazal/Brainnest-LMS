@@ -2,7 +2,10 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import GitHub from "next-auth/providers/github";
 import Credentials from "next-auth/providers/credentials";
-import { authenticateUser } from "./utils/checkAuthenticationStatus";
+import {
+  authenticateUser,
+  generateUserWallet,
+} from "./utils/checkAuthenticationStatus";
 import { JWT } from "next-auth/jwt";
 import type { User as NextAuthUser, Account, Profile } from "next-auth";
 import {
@@ -10,11 +13,11 @@ import {
   connectDB,
   logger,
   User,
-  UserDocument,
 } from "@repo/shared/server";
 import { IUser } from "@repo/shared/server";
 import { generateUniqueUsername } from "./utils/generateRandomUsername";
 import { getUserByIdWithCache } from "./lib/cachedHelpers/non-Admin-Cached/getCachedUser";
+import mongoose from "mongoose";
 
 type AuthUser = NextAuthUser;
 export const { handlers, signIn, signOut, auth } = NextAuth({
@@ -82,19 +85,51 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           });
 
           if (!existingUser) {
-            const newUser: UserDocument = new User({
+            const userId = new mongoose.Types.ObjectId();
+            const newUser = await User.findOneAndUpdate(
+              { email: user.email },
+              {
+                $setOnInsert: {
+                  _id: userId,
+                  email: user.email,
+                  name: user.name,
+                  username: await generateUniqueUsername(user.name, user.email),
+                  role: "student",
+                  profileImage: user.image ?? "",
+                  phoneNumber: user.phoneNumber ?? "",
+                },
+              },
+              { upsert: true, returnDocument: "after" }
+            );
+            if (!newUser) {
+              logger.error("OAuth user could not be created", {
+                email: user.email,
+              });
+              return false;
+            }
+
+            existingUser = newUser;
+
+            const walletResult = await generateUserWallet(
+              newUser._id.toString()
+            );
+            if (!walletResult.ok) {
+              logger.error("Wallet could not be created for OAuth user", {
+                userId: newUser._id,
+              });
+              return false;
+            }
+          }
+
+          if (!existingUser) {
+            logger.error("OAuth user could not be loaded or created", {
               email: user.email,
-              name: user.name,
-              username: await generateUniqueUsername(user.name, user.email),
-              role: "student",
-              profile: user.image ?? '',
-              phoneNumber: user.phoneNumber ?? "",
             });
-            existingUser = await newUser.save();
+            return false;
           }
 
           // Add user data to the user object for JWT
-          user.id = existingUser?._id?.toString() as string;
+          user.id = existingUser._id.toString();
           user.role = existingUser.role;
           user.phoneNumber = existingUser.phoneNumber;
           user.profileImage = existingUser.profileImage;

@@ -29,7 +29,7 @@ const walletSchema: Schema<IWallet> = new mongoose.Schema({
 });
 
 // Compound index for efficient queries
-walletSchema.index({ userId: 1 });
+// walletSchema.index({ userId: 1 });
 
 export const Wallet: Model<IWallet> =
     mongoose.models.Wallet || mongoose.model<IWallet>('Wallet', walletSchema);

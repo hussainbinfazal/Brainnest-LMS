@@ -58,7 +58,8 @@ import {
 } from '../src/server';
 
 const SEED_CONFIRM = 'yes';
-const MONGODB_URI = 'mongodb://localhost:27017/LMS';
+// const MONGODB_URI = 'mongodb://localhost:27017/LMS';
+const MONGODB_URI = 'mongodb://localhost:27018/LMS?directConnection=true';
 
 async function seed() {
   if (!MONGODB_URI) {
@@ -118,6 +119,7 @@ async function seed() {
     await User.create([
       {
         name: 'Ayesha Khan',
+        username: 'ayesha_khan',
         email: 'admin@brainnest.dev',
         password: passwordHash,
         role: 'admin',
@@ -126,6 +128,7 @@ async function seed() {
       },
       {
         name: 'Rohan Mehta',
+        username: 'rohan_mehta',
         email: 'rohan.instructor@brainnest.dev',
         password: passwordHash,
         role: 'instructor',
@@ -134,6 +137,7 @@ async function seed() {
       },
       {
         name: 'Priya Nair',
+        username: 'priya_nair',
         email: 'priya.instructor@brainnest.dev',
         password: passwordHash,
         role: 'instructor',
@@ -142,6 +146,7 @@ async function seed() {
       },
       {
         name: 'Aman Verma',
+        username: 'aman_verma',
         email: 'aman.student@brainnest.dev',
         password: passwordHash,
         role: 'student',
@@ -150,6 +155,7 @@ async function seed() {
       },
       {
         name: 'Sara Iyer',
+        username: 'sara_iyer',
         email: 'sara.student@brainnest.dev',
         password: passwordHash,
         role: 'student',

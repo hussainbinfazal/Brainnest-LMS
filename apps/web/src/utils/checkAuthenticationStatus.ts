@@ -1,7 +1,8 @@
 import bcrypt from "bcryptjs";
 import { AuthenticatedUser, Credentials } from "@/types/auth";
-import { logger } from "@repo/shared/server";
+import { logger, validateMongooseId, Wallet } from "@repo/shared/server";
 import { connectDB, IUser, User } from "@repo/shared/server";
+import { randomUUID } from "node:crypto";
 
 export async function authenticateUser(
   credentials: Credentials
@@ -31,11 +32,55 @@ export async function authenticateUser(
       email: user.email,
       phoneNumber: user.phoneNumber,
       role: user.role,
-      username:user.username,
+      username: user.username,
       profileImage: user.profileImage,
     };
   } catch (error: unknown) {
     logger.error("Auth error:", { error });
     return null;
+  }
+}
+type WalletUserResult<T> =
+  | { ok: true; data: T }
+  | { ok: false };
+
+export async function generateUserWallet(
+  userId: string
+): Promise<WalletUserResult<string>> {
+  try {
+    if (!userId || !validateMongooseId({ userId })) {
+      return { ok: false }
+    }
+    await connectDB(process.env.MONGODB_URI!);
+
+    const user: IUser | null = await User.findOne({
+      _id: userId,
+    }).select("-password").lean().exec();
+    if (!user) {
+      logger.warn("No user found with this email");
+      return { ok: false };
+    }
+    logger.info("User found", {
+      user: user._id,
+    });
+    await Wallet.findOneAndUpdate(
+      { userId },
+      {
+        $setOnInsert: {
+          userId,
+          balanceChange: 0,
+          credits: 0,
+          walletAddress: randomUUID(),
+        },
+      },
+      { upsert: true, new: true }
+    );
+    return {
+      ok: true,
+      data: "Wallet Created"
+    };
+  } catch (error: unknown) {
+    logger.error("wallet creation error:", { error });
+    return { ok: false };
   }
 }

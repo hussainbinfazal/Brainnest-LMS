@@ -4,7 +4,7 @@ export { logger } from './logger/logger';
 export {
   nodeLogger,
   loggerInstance as nodeLoggerInstance,
-} from './logger/logger.node';
+} from './logger/nodeLogger';
 export * from './validators';
 export * from './bodyValidator/bodyValidator';
 export * from './timeFormat';
