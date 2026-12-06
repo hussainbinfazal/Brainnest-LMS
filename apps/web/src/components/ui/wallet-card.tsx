@@ -9,7 +9,7 @@ import { CWallet, CWalletTx } from "@/types/client";
 import { Card } from "./card";
 import PaginationSection from "@/app/components/sections/PaginationSection";
 import { Badge } from "./badge";
-import { usePaginationHook } from "@/hooks/usePaginationHook";
+import { usePaginationHook, useScrollPaginationHook } from "@/hooks/usePaginationHook";
 import { useTranscationStore } from "@/lib/store/usersStore/useWalletStore";
 
 /////Walllet transaction in page.tsx of wallet
@@ -236,11 +236,12 @@ export function WalletCardTransactions({
   const [userWallet, setUserWallet] = useState(wallet)
   const [showDropdown, setShowDropdown] = useState(false);
   const [transactions, setTransactions] = useState<CWalletTx[]>(walletTx)
+  const [totalUserTransactions, setTotalUserTransactions] = useState<number>(0)
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
-  const [hasMore, setHasMore] = useState<boolean>(walletTx.length < totalTransactions);
+  const [hasMoreTransactions, setHasMoreTransactions] = useState<boolean>(walletTx.length < totalTransactions);
   const fetchPaginatedTransactions = useTranscationStore((state) => state.fetchPaginatedTransactions)
   const {
     itemsPerPage: limit,
@@ -268,6 +269,12 @@ export function WalletCardTransactions({
     ]);
     setCurrentPage(result.currentPage);
   }, [currentPage, fetchPaginatedTransactions, limit, setCurrentPage]);
+  const { observerRef, hasMore, isLoading, error } = useScrollPaginationHook<CWalletTx>({
+    docs: transactions,
+    totalDocs: totalUserTransactions,
+    loadMore: loadMoreTransactions,
+    rootMargin: "0px 0px 200px 0px"
+  })
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
@@ -497,6 +504,7 @@ export function WalletCardTransactions({
                 </div>
               ))
             )}
+            <div ref={observerRef} />
           </div>
 
           {/* Pagination */}

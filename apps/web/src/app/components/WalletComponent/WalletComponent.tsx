@@ -64,13 +64,6 @@ export default function WalletCardComponent({ wallet, walletTx }: WalletCardPrev
                     wallet={walletData}
                     walletTx={walletTx}
                     totalTransactions={walletTx.length}
-                    currentPage={1}
-                    totalPages={1}
-                    hasNextPage={false}
-                    hasPrevPage={false}
-                    page={1}
-                    limit={10}
-                    onPageChange={() => {}}
                 />
                 <button
                     type="button"
