@@ -3,7 +3,7 @@ import { getCachedWalletTransactions } from "@/lib/cachedHelpers/auth-session-ca
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { checkIp, GET_CREDIT_TRANSACTION_IP_KEY, GET_CREDIT_TRANSACTION_USER_KEY, logger } from "@repo/shared/server";
 import { Session } from "next-auth";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
     const authSession: Session | null = await auth();
