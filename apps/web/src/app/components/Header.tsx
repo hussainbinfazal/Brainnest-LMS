@@ -198,7 +198,7 @@ export default function Header({
                   href="/about"
                   className="px-4 hover:underline underline-offset-4"
                 >
-                  Profile
+                  My Profile
                 </Link>
               )}
               {sessionUser
@@ -270,15 +270,34 @@ export default function Header({
                   </Avatar>
                 )}
                 {isMenuOpen && (
-                  <div ref={menuRef}>
+                  <div ref={menuRef} className='relative'>
                     <Card
-                      className={`menu absolute top-2 right-5 ${chatAlreadyExists
+                      className={`menu absolute top-1 right-5 ${chatAlreadyExists
                         ? "min-h-45"
                         : sessionUser
                           ? "min-h-38"
                           : " min-h-10"
-                        }  w-40 z-70`}
+                        }  w-40 z-70 gap-2!`}
                     >
+                      {sessionUser && (
+                        <Avatar
+                          className="ml-4 aboslute right-0 top-0 cursor-pointer"
+                          onClick={() => {
+                            setIsMenuOpen((prev) => !prev);
+                          }}
+                        >
+                          <AvatarImage
+                            src={
+                              sessionUser.profileImage || "/assets/default-avatar.svg"
+                            }
+                            alt="User Avatar"
+                            className="cursor-pointer"
+                          />
+                          <AvatarFallback className="cursor-pointer dark:bg-neutral-400 dark:text-neutral-200">
+                            {sessionUser?.name?.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
                       <CardContent className="flex flex-col gap-3 items-center justify-center">
                         {session?.user && (
                           <Link href={`/course/manage`} className="mt-4">
@@ -298,12 +317,17 @@ export default function Header({
 
                         {sessionUser && enrolledCourses.size > 0 ? (
                           <Link href={`/mycourses`}>
-                            <p>My courses</p>
+                            <p>My Courses</p>
                           </Link>
                         ) : null}
                         {sessionUser && (
                           <Link href="/myprofile">
-                            <p>Profile</p>
+                            <p>My Account</p>
+                          </Link>
+                        )}
+                        {sessionUser && (
+                          <Link href="/wallet">
+                            <p>My Wallet</p>
                           </Link>
                         )}
                         {sessionUser && chatAlreadyExists && (
