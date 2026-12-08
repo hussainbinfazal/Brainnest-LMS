@@ -259,11 +259,12 @@ export default function Header({
                   >
                     <AvatarImage
                       src={
-                        sessionUser.profileImage || "/assets/default-avatar.svg"
+                        sessionUser.profileImage
                       }
                       alt="User Avatar"
                       className="cursor-pointer"
                     />
+                    {/* || "/assets/default-avatar.svg" */}
                     <AvatarFallback className="cursor-pointer dark:bg-neutral-400 dark:text-neutral-200">
                       {sessionUser?.name?.charAt(0).toUpperCase()}
                     </AvatarFallback>
@@ -288,11 +289,12 @@ export default function Header({
                         >
                           <AvatarImage
                             src={
-                              sessionUser.profileImage || "/assets/default-avatar.svg"
+                              sessionUser.profileImage
                             }
                             alt="User Avatar"
                             className="cursor-pointer"
                           />
+                          {/* || "/assets/default-avatar.svg" */}
                           <AvatarFallback className="cursor-pointer dark:bg-neutral-400 dark:text-neutral-200">
                             {sessionUser?.name?.charAt(0).toUpperCase()}
                           </AvatarFallback>

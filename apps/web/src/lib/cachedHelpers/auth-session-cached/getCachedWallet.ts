@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { CWallet, CWalletTx } from "@/types/client";
+import { CCreditPack, CWallet, CWalletTx } from "@/types/client";
 import { serializeDocument } from "@/utils/serializer/serializeDocument";
 import {
     connectDB,
@@ -17,6 +17,9 @@ import {
     CACHE_TTL,
     setCachedMany,
     IWallet,
+    CreditPack,
+    CREDIT_PACK_ALL,
+    ICreditPack,
 } from "@repo/shared/server";
 import { Session } from "next-auth";
 
@@ -85,6 +88,65 @@ export async function getCachedWallet(
 
     }
 }
+///Get All Current Credit Packs
+export async function getCachedCreditPacks(): Promise<CCreditPack[]> {
+    const session: Session | null = await auth();
+
+    if (!session?.user) {
+        logger.warn("Unauthorized", { user: session?.user });
+        return [];
+    }
+
+    const cachedCreditPacks = await getCached<CCreditPack[]>(
+        CREDIT_PACK_ALL.namespace,
+        CREDIT_PACK_ALL.id,
+    );
+
+    if (cachedCreditPacks) {
+        logger.info("Credit packs fetched successfully from cache");
+        return cachedCreditPacks;
+    }
+
+    try {
+        await connectDB(process.env.MONGODB_URI!);
+        const allActiveCreditPacks: ICreditPack[] = await CreditPack.find({
+            active: { $ne: false },
+        }).lean().exec();
+
+        const creditPacks: CCreditPack[] = allActiveCreditPacks.map((creditPack) => ({
+            _id: creditPack._id.toString(),
+            name: creditPack.name,
+            credits: creditPack.credits,
+            priceInr: creditPack.priceInr,
+            active: creditPack.active,
+            createdAt: creditPack.createdAt?.toISOString(),
+            updatedAt: creditPack.updatedAt?.toISOString(),
+        }));
+
+        await setCached<CCreditPack[]>(
+            CREDIT_PACK_ALL.namespace,
+            CREDIT_PACK_ALL.id,
+            creditPacks,
+            CACHE_TTL.MEDIUM,
+        );
+
+        logger.info("Credit packs fetched successfully from DB", {
+            count: creditPacks.length,
+        });
+        return creditPacks;
+    } catch (error: unknown) {
+        const message =
+            error instanceof Error
+                ? error.message
+                : "Something went wrong while fetching credit packs";
+        logger.error("Error fetching credit packs", {
+            message,
+            error,
+        });
+        return [];
+    }
+}
+//Transactions Paginated Based
 export async function getCachedWalletTransactions(
     userId: string,
     page: number,

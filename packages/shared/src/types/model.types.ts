@@ -248,8 +248,8 @@ export interface ICreditPack {
   credits: number;
   priceInr: number;
   active: boolean;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export interface IWallet {

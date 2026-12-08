@@ -22,7 +22,7 @@ const creditPackSchema: Schema<ICreditPack> = new mongoose.Schema({
         default: true,
         index: true
     }
-});
+}, { timestamps: true });
 
 // Compound index for efficient queries
 creditPackSchema.index({ active: 1, priceInr: 1 });

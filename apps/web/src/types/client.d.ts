@@ -391,8 +391,8 @@ export interface CReview {
   user: CReviewUser;
   ipAdress: string;
   score: number;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 interface CCart {
   _id?: string;
@@ -821,6 +821,16 @@ export interface CFeatureSection {
   title: string;
   description: string;
   color: string;
+}
+
+export interface CCreditPack {
+  _id: string;
+  name: string;
+  credits: number;
+  priceInr: number;
+  active: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type CuploadType = (typeof RESOURCE_TYPE)[UploadPurpose];

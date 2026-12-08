@@ -13,18 +13,15 @@ import {
 } from './inmemory-cache-helper';
 
 export const CACHE_TTL = {
-  SHORT: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 : 60 * 3, //1 min - volatile data (session type data)
-  MEDIUM: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 : 60 * 15, // 15 min -  semi-stable (course listing like this )
-  LONG: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 : 60 * 60, // 1 hour
-  VERY_LONG: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 : 24 * 60 * 60, //24 hour - rarely changes(static config)
+  SHORT: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 * 30: 60 * 3, //1 min - volatile data (session type data)
+  MEDIUM: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 * 30   : 60 * 15, // 15 min -  semi-stable (course listing like this )
+  LONG: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 * 30  : 60 * 60, // 1 hour
+  VERY_LONG: process.env.NODE_ENV === 'development' ? 60 * 60 * 24 * 30 : 24 * 60 * 60, //24 hour - rarely changes(static config)
 } as const;
-
 export function buildKey(namespace: string, id: string | number): string {
   return `${namespace}:{${id}}`; //Redis Cluster hashes only what's inside the first {}. Same content inside braces → same slot → same node → safe to use together in MULTI/EXEC or Lua. (Hash tags in Redis Cluster: force related keys onto the same node.)
-}
-
+};
 export const USE_MEMORY = process.env.NODE_ENV !== 'production';
-
 export async function getCached<T>(
   namespace: string,
   id: string | number,

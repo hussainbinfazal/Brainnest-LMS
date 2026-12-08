@@ -11,6 +11,7 @@ import PaginationSection from "@/app/components/sections/PaginationSection";
 import { Badge } from "./badge";
 import { usePaginationHook, useScrollPaginationHook } from "@/hooks/usePaginationHook";
 import { useTranscationStore } from "@/lib/store/usersStore/useWalletStore";
+import CreditPackComponent from "@/app/components/WalletPageComp/CreditPackComponent";
 
 /////Walllet transaction in page.tsx of wallet
 interface Account {
@@ -21,13 +22,16 @@ interface Account {
 
 interface WalletCardProps {
   wallet: CWallet;
+  creditPacks: CCreditPack[];
   className?: string;
+
 }
 interface WalletTransactionProps {
   transactions: CWalletTx[];
 };
 export function WalletCard({
   wallet,
+  creditPacks,
   className,
 }: WalletCardProps) {
   const router = useRouter();
@@ -35,10 +39,11 @@ export function WalletCard({
   const [showDropdown, setShowDropdown] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [allCreditPacks, setAllCreditPacks] = useState<CCreditPack[]>(creditPacks)
   const [balanceChange, setBalanceChange] = useState(wallet?.balanceChange ?? 0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
-
+  const [isCreditMenuOpen, setIsCreditMenuOpen] = useState(false)
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
@@ -77,7 +82,7 @@ export function WalletCard({
 
   return (
     <section className={cn("w-full max-w-5xl mx-auto ", className)} >
-      <div className="rounded-2xl border bg-card p-6 shadow-sm w-full">
+      <div className="rounded-2xl border bg-card p-6 shadow-sm w-full relative">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-primary/10 p-3">
@@ -158,7 +163,7 @@ export function WalletCard({
         </div>
 
         <div className="flex gap-2 mb-6">
-          <button className="flex-1 flex items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent transition-colors">
+          <button className="flex-1 flex items-center justify-center gap-2 rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent transition-colors" onClick={() => setIsCreditMenuOpen(true)}>
             {/* <ArrowRightLeft className="h-4 w-4" /> */}
             <Plus className="h-4 w-4" />
             Add
@@ -168,6 +173,7 @@ export function WalletCard({
             Receive
           </button> */}
         </div>
+        {isCreditMenuOpen && <CreditPackComponent isCreditMenuOpen={isCreditMenuOpen} setIsCreditMenuOpen={setIsCreditMenuOpen} creditPlans={allCreditPacks} />}
 
         <div className="relative" ref={searchRef}>
           <div className="relative">
@@ -241,6 +247,7 @@ export function WalletCardTransactions({
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+
   const [hasMoreTransactions, setHasMoreTransactions] = useState<boolean>(walletTx.length < totalTransactions);
   const fetchPaginatedTransactions = useTranscationStore((state) => state.fetchPaginatedTransactions)
   const {

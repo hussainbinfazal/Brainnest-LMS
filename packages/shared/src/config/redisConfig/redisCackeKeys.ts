@@ -484,6 +484,21 @@ export const USER_WALLET_TRANSACTIONS = {
   usedIn: ['Wallet Page', 'Transaction History'],
 };
 
+/**
+ * namespace: "credit-packs"
+ * id: "all"
+ * ttl: MEDIUM (15min)
+ * Usage: All active credit packs for the wallet
+ * Full Key: credit-packs:all
+ */
+export const CREDIT_PACK_ALL = {
+  namespace: 'credit-packs',
+  id: 'all',
+  ttl: 'MEDIUM',
+  description: 'All active credit packs',
+  usedIn: ['Wallet Page'],
+};
+
 // ============================================================================
 // USER SESSION CACHE KEYS
 // ============================================================================
@@ -672,6 +687,7 @@ export const ALL_CACHE_KEYS = [
   COURSES_FACETS,
   USER_WALLET,
   USER_WALLET_TRANSACTIONS,
+  CREDIT_PACK_ALL,
 ];
 
 // ============================================================================
@@ -717,6 +733,7 @@ auth:{userId}                                      | SMALL*    | Authentication 
 UPLOADS AND EMAIL VERIFICATION
 upload:{uploadId}                                  | LONG      | Upload session data
 upload:active:{userId}                             | LONG      | Active upload session
+credit-packs:{all}                                 | MEDIUM    | All active credit packs
 email-otp-lock:{email}                             | MEDIUM    | Email verification attempt lock
 email-otp-cooldown:{email}                         | SHORT     | Email OTP cooldown
 email-verified:{email}                             | SHORT     | Email verified flag
