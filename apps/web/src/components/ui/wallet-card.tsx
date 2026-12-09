@@ -5,7 +5,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { CWallet, CWalletTx } from "@/types/client";
+import { CCreditPack, CWallet, CWalletTx } from "@/types/client";
 import { Card } from "./card";
 import PaginationSection from "@/app/components/sections/PaginationSection";
 import { Badge } from "./badge";
@@ -225,6 +225,7 @@ export function WalletCard({
 interface WalletCardTransactionsProps {
   wallet: CWallet;
   walletTx: CWalletTx[];
+  allCreditPacks: CCreditPack[]
   totalTransactions: number;
   className?: string;
   // onPageChange: (page: number) => void;
@@ -233,6 +234,7 @@ interface WalletCardTransactionsProps {
 export function WalletCardTransactions({
   wallet,
   walletTx,
+  allCreditPacks,
   totalTransactions,
   className,
 }: WalletCardTransactionsProps) {
@@ -443,7 +445,7 @@ export function WalletCardTransactions({
           </div>
         </Card>
       </div> */}
-      <WalletCard wallet={wallet} />
+      <WalletCard wallet={wallet} creditPacks={allCreditPacks} />
       {/* Transactions List */}
       <div className="w-full max-w-5xl mx-auto flex-1">
         <h2 className="mx-auto my-6 text-3xl">Your Transactions</h2>

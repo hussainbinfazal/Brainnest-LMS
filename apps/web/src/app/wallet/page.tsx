@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { Session } from "next-auth";
 import { logger } from "@repo/shared/server";
 import { redirect } from "next/navigation";
-import { getCachedWallet, getCachedWalletTransactions } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
+import { getCachedCreditPacks, getCachedWallet, getCachedWalletTransactions } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
 import WalletPageComp from "../components/WalletPageComp/WalletPageComp";
 
 type WalletPageProps = {
@@ -26,9 +26,10 @@ export default async function walletPage({
     const limit: number = Math.max(1, Number.parseInt(params.limit ?? "10", 10) || 10);
     const skip: number = (page - 1) * limit;
 
-    const [userWallet, userWalletTransactions] = await Promise.all([
+    const [userWallet, userWalletTransactions, allCreditPacks] = await Promise.all([
         getCachedWallet(userId),
-        getCachedWalletTransactions(userId, page, limit, skip)
+        getCachedWalletTransactions(userId, page, limit),
+        getCachedCreditPacks()
     ])
 
     // return <WalletCardTransactions
@@ -45,12 +46,7 @@ export default async function walletPage({
     return <WalletPageComp
         wallet={userWallet}
         walletTx={userWalletTransactions.paginatedWalletTx}
+        allCreditPacks={allCreditPacks}
         totalTransactions={userWalletTransactions.totalTransactions}
-        currentPage={userWalletTransactions.currentPage}
-        totalPages={userWalletTransactions.totalPages}
-        hasNextPage={userWalletTransactions.hasNextPage}
-        hasPrevPage={userWalletTransactions.hasPrevPage}
-        page={page}
-        limit={limit}
     />
 }
