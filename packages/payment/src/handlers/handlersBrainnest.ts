@@ -1,5 +1,5 @@
 import { EnrollmentStatus } from '@repo/shared/models/Course/Enums';
-import { Chat, Enrollment, Order, userCourse, Wallet, WalletTransaction } from '@repo/shared/server';
+import { Chat, CreditPack, Enrollment, Order, userCourse, Wallet, WalletTransaction } from '@repo/shared/server';
 import type { OrderDocument } from '@repo/shared/server';
 
 import { ORDER_STATUS, PAYMENT_STATUS } from '../payment.constant';
@@ -207,23 +207,44 @@ export const brainnestHandlers: PaymentHandlers = {
             );
 
             for (const item of creditPackItems) {
-                // Add credits to user's wallet
+                const creditPack = await CreditPack.findById(item.item)
+                    .session(session)
+                    .lean()
+                    .exec();
+                if (!creditPack)
+                    throw new Error(`Credit pack ${item.item} not found`);
+
+                const creditsToAdd = creditPack.credits;
                 const wallet = await Wallet.findOneAndUpdate(
                     { userId: payment.paymentBy },
-                    { $inc: { balanceChange: item.price } }, // price here represents credits amount
-                    { upsert: true, new: true, session }
+                    { $inc: { credits: creditsToAdd } },
+                    { new: true, session },
+                );
+                if (!wallet)
+                    throw new Error(
+                        `Wallet for user ${payment.paymentBy} not found`,
+                    );
+
+                const creditsBefore = wallet.credits - creditsToAdd;
+                const balanceChange = creditsBefore === 0
+                    ? 0
+                    : Number(((creditsToAdd / creditsBefore) * 100).toFixed(2));
+                await Wallet.updateOne(
+                    { _id: wallet._id },
+                    { $set: { balanceChange } },
+                    { session },
                 );
 
                 // Record wallet transaction
                 await WalletTransaction.create([{
                     userId: payment.paymentBy,
                     type: 'purchase',
-                    amount: item.price,
+                    amount: creditsToAdd,
                     refId: item.item,
                     refType: 'credit_pack_purchase',
-                    balanceBefore: wallet.balanceChange - item.price,
-                    balanceAfter: wallet.balanceChange,
-                    description: `Credit pack purchase: ${item.price} credits`,
+                    balanceBefore: creditsBefore,
+                    balanceAfter: wallet.credits,
+                    description: `Credit pack purchase: ${creditsToAdd} credits`,
                 }], { session });
             }
         },

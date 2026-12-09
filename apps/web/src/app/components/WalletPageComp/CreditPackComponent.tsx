@@ -14,9 +14,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { useRazorpayCheckout } from "@/hooks/Userazorpaycheckout";
 import { toast } from "sonner";
-import { Router } from "next/router";
 import { useSession } from "next-auth/react";
 import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
+import { useTranscationStore } from "@/lib/store/usersStore/useWalletStore";
 import { useRouter } from "next/navigation";
 
 export interface CreditPackComponentProps {
@@ -48,6 +48,9 @@ export default function CreditPackComponent({
   const [idealPlanName, setIdealPlanName] = useState<string | undefined>(
     () => creditPlans[0]?.name,
   );
+  const fetchWalletWithTransactions = useTranscationStore(
+    (state) => state.fetchWalletWithTransactions,
+  );
   const firstPackRef = useRef<HTMLButtonElement>(null);
   const { checkout, isBusy } = useRazorpayCheckout({
     createOrderUrl: '/api/credits/payment/init',
@@ -55,7 +58,7 @@ export default function CreditPackComponent({
     statusUrl: 'api/order/status',
     onSuccess: () => {
       toast.success('Credits has been successfully credited in your wallet!')
-      void fetchUserWallet();
+      fetchWalletWithTransactions();
       // if ()
     }
   })
@@ -185,6 +188,7 @@ export default function CreditPackComponent({
           <Button
             variant="outline"
             className="h-11 w-full rounded-2xl border-border/70 bg-background text-foreground shadow-none hover:border-primary/40 hover:bg-muted/40 hover:text-foreground"
+            onClick={handleBuyNow}
           >
             Buy Credit
           </Button>
@@ -193,3 +197,4 @@ export default function CreditPackComponent({
     </Dialog >
   );
 }
+

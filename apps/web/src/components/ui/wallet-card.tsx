@@ -40,7 +40,9 @@ export function WalletCard({
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [allCreditPacks, setAllCreditPacks] = useState<CCreditPack[]>(creditPacks)
-  const [balanceChange, setBalanceChange] = useState(wallet?.balanceChange ?? 0);
+  const updatedWallet = useTranscationStore((state) => state.userWallet);
+  const walletForDisplay = updatedWallet?._id ? updatedWallet : wallet;
+  const balanceChange = walletForDisplay?.balanceChange ?? 0;
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const [isCreditMenuOpen, setIsCreditMenuOpen] = useState(false)
@@ -155,10 +157,10 @@ export function WalletCard({
         <div className="mb-6">
           <p className="flex items-center gap-2 text-4xl font-bold text-foreground tabular-nums">
             <Coins aria-hidden="true" className="h-7 w-7 shrink-0 text-primary" />
-            <span>{formatBalance(wallet.credits ?? 0)}</span>
+            <span>{formatBalance(walletForDisplay.credits ?? 0)}</span>
           </p>
           <p className={cn("mt-1 text-sm font-medium tabular-nums", changeColor)}>
-            {changeSign}{formatBalance(balanceChange)} (24h)
+            {changeSign}{formatBalance(balanceChange)}% change
           </p>
         </div>
 
@@ -214,7 +216,7 @@ export function WalletCard({
 
         <div className="mt-6 pt-6 border-t">
           <p className="text-xs text-muted-foreground text-center">
-            Last updated: {wallet.updatedAt ? new Date(wallet.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+            Last updated: {walletForDisplay.updatedAt ? new Date(walletForDisplay.updatedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
           </p>
         </div>
       </div>
@@ -440,7 +442,7 @@ export function WalletCardTransactions({
 
           <div className="mt-6 pt-6 border-t">
             <p className="text-xs text-muted-foreground text-center">
-              Last updated: {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              Last updated: {new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
             </p>
           </div>
         </Card>

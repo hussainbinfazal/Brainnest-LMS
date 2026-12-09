@@ -468,17 +468,17 @@ export const USER_WALLET = {
 };
 
 /**
- * namespace: "wallet:transactions"
- * id: page:limit:skip:userId (composite key)
+ * namespace: "wallet:transactions:userId"
+ * id: page:limit:skip (composite key)
  * ttl: MEDIUM (15min)
  * Usage: User's wallet transaction history (paginated)
  * Set by: apps/web/src/lib/cachedHelpers/auth-session-cached/getCachedWallet.ts
  * Used by: Wallet page, transaction history
- * Full Key: wallet:transactions:page:limit:skip:userId
+ * Full Key: wallet:transactions:userId:page:limit:skip
  */
 export const USER_WALLET_TRANSACTIONS = {
   namespace: 'wallet:transactions',
-  id: 'page:limit:skip:userId',
+  id: 'page:limit:skip',
   ttl: 'MEDIUM',
   description: "User's wallet transaction history (paginated)",
   usedIn: ['Wallet Page', 'Transaction History'],

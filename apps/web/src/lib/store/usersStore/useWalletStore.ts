@@ -44,7 +44,6 @@ export const useTranscationStore = create<CTransactionStore>((set, get) => ({
 
   fetchPaginatedTransactions: async ({ page, limit }) => {
     set({ isLoading: true });
-
     try {
       const params = new URLSearchParams({
         page: page.toString(),
@@ -116,7 +115,6 @@ export const useTranscationStore = create<CTransactionStore>((set, get) => ({
         cachedCurrentPageNumber: currentPage,
         cachedTotalTransactions: totalTransactions,
       });
-
       return {
         paginatedTransactions,
         currentPage,

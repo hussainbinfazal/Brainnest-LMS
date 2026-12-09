@@ -184,11 +184,13 @@ export async function getCachedWalletTransactions(
             totalTransactions: 0,
         };
     }
-    const txCacheKey = `${page}-${limit}-${skip}-${userId}`;
+    const txCacheNamespace = `${USER_WALLET_TRANSACTIONS.namespace}:${userId}`;
+    const txCacheKey = `${page}-${limit}-${skip}`;
 
     // Try to fetch both from cache
     const cachedWalletTx = await getCached(
-        USER_WALLET_TRANSACTIONS.namespace, txCacheKey
+        txCacheNamespace,
+        txCacheKey,
     );
 
     if (cachedWalletTx && Array.isArray(cachedWalletTx)) {
@@ -196,7 +198,7 @@ export async function getCachedWalletTransactions(
             walletTxCount: cachedWalletTx.length,
         });
         return {
-            paginatedWalletTx: cachedWalletTx,
+            paginatedWalletTx: serializeDocument(cachedWalletTx),
             // hasNextPage: false,
             // hasPrevPage: false,
             currentPage: page,
@@ -240,13 +242,13 @@ export async function getCachedWalletTransactions(
         const serializedResponse = serializeDocument(response);
         // Cache both wallet and transactions
         await setCached(
-            USER_WALLET_TRANSACTIONS.namespace,
+            txCacheNamespace,
             txCacheKey,
             serializedResponse,
             CACHE_TTL.MEDIUM
         );
         logger.info("Wallet Transactions successfully", { userId, page, limit });
-        return response;
+        return serializedResponse;
     } catch (error: unknown) {
         const message =
             error instanceof Error
