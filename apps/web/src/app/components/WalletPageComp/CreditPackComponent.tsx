@@ -62,17 +62,26 @@ export default function CreditPackComponent({
       // if ()
     }
   })
+  const selectedPlan = creditPlans.find((pack) => pack._id === idealPlan);
+
   function handleBuyNow() {
-    if (status === 'unauthenticated' || !user) {
-      toast.error("Please login First");
-      return router.push('/login')
+    if (status === "loading") return;
+
+    if (status === "unauthenticated") {
+      toast.error("Please log in first.");
+      router.push("/login");
+      return;
     }
-    checkout({
-      payload: {
-        creditPackId: idealPlan,
-      },
-      description: `Purchase creditPack: ${idealPlanName}`
-    })
+
+    if (!selectedPlan) {
+      toast.error("Choose a credit pack first.");
+      return;
+    }
+
+    void checkout({
+      payload: { creditPackId: selectedPlan._id },
+      description: `Purchase credit pack: ${selectedPlan.name}`,
+    });
   }
   useEffect(() => {
     if (status === 'unauthenticated' || !user) {
