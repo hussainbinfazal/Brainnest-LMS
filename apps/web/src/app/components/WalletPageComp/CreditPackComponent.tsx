@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import type { Dispatch, JSX, SetStateAction } from "react";
 import { useEffect, useRef, useState } from "react";
-import type { CAuthUser, CCreditPack } from "@/types/client";
+import type { CCreditPack } from "@/types/client";
 import { Check, Coins } from "lucide-react";
 import {
   Dialog,
@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { useRazorpayCheckout } from "@/hooks/Userazorpaycheckout";
 import { toast } from "sonner";
 import { useSession } from "next-auth/react";
-import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
 import { useTranscationStore } from "@/lib/store/usersStore/useWalletStore";
 import { useRouter } from "next/navigation";
 
@@ -39,29 +38,25 @@ export default function CreditPackComponent({
   className,
   creditPlans,
 }: CreditPackComponentProps): JSX.Element {
-  const { data: session, status } = useSession()
-  const user: CAuthUser | null = useAuthStore((state) => state.authUser);
-  const router = useRouter()
+  const { status } = useSession();
+  const router = useRouter();
   const [idealPlan, setIdealPlan] = useState<string | undefined>(
     () => creditPlans[0]?._id,
-  );
-  const [idealPlanName, setIdealPlanName] = useState<string | undefined>(
-    () => creditPlans[0]?.name,
   );
   const fetchWalletWithTransactions = useTranscationStore(
     (state) => state.fetchWalletWithTransactions,
   );
   const firstPackRef = useRef<HTMLButtonElement>(null);
   const { checkout, isBusy } = useRazorpayCheckout({
-    createOrderUrl: '/api/credits/payment/init',
-    verifyUrl: '/api/credits/payment/verify',
-    statusUrl: 'api/order/status',
+    createOrderUrl: "/api/credits/payment/init",
+    verifyUrl: "/api/credits/payment/verify",
+    statusUrl: "/api/order/status",
+    brandName: 'Brainnest-LMS',
     onSuccess: () => {
-      toast.success('Credits has been successfully credited in your wallet!')
-      fetchWalletWithTransactions();
-      // if ()
-    }
-  })
+      toast.success("Credits have been successfully added to your wallet.");
+      void fetchWalletWithTransactions();
+    },
+  });
   const selectedPlan = creditPlans.find((pack) => pack._id === idealPlan);
 
   function handleBuyNow() {
@@ -84,10 +79,10 @@ export default function CreditPackComponent({
     });
   }
   useEffect(() => {
-    if (status === 'unauthenticated' || !user) {
-      setIsCreditMenuOpen(false)
+    if (status === "unauthenticated") {
+      setIsCreditMenuOpen(false);
     }
-  }, [status])
+  }, [setIsCreditMenuOpen, status]);
   return (
     <Dialog open={isCreditMenuOpen} onOpenChange={setIsCreditMenuOpen}>
       <DialogContent
@@ -158,7 +153,6 @@ export default function CreditPackComponent({
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="block text-base font-semibold tabular-nums text-foreground">
-                        {/* {inrFormatter.format(pack.priceInr * pack.credits)} */}
                         {inrFormatter.format(pack.priceInr)}
                       </span>
                       <span className="mt-1 block text-xs text-muted-foreground">
@@ -197,9 +191,10 @@ export default function CreditPackComponent({
           <Button
             variant="outline"
             className="h-11 w-full rounded-2xl border-border/70 bg-background text-foreground shadow-none hover:border-primary/40 hover:bg-muted/40 hover:text-foreground"
+            disabled={isBusy || status === "loading" || !selectedPlan}
             onClick={handleBuyNow}
           >
-            Buy Credit
+            {isBusy ? "Processing..." : "Buy Credit"}
           </Button>
         </div>
       </DialogContent>

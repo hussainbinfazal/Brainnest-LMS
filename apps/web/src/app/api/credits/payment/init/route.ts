@@ -10,9 +10,7 @@ import z from "zod";
 
 const createBuyCreditOrderBodySchema = z.object({
     creditPackId: z.string().min(1),
-
 })
-
 export async function POST(request: NextRequest): Promise<NextResponse> {
     const { allowed, retryAfterSec, ip } = await checkIp(request, INIT_CREDITS_PAYMENT_IP_KEY.namespace, INIT_CREDITS_PAYMENT_IP_KEY.max, INIT_CREDITS_PAYMENT_IP_KEY.windowSec);
     if (!allowed) {
@@ -76,7 +74,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             );
         }
 
-        const price: number = Number(creditPack.priceInr * creditPack.credits);
+        const price: number = Number(creditPack.priceInr);
         if (!Number.isFinite(price) || price <= 0) {
             console.log("Invalid Course Price", price);
             return failResponse({
@@ -120,7 +118,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                         paymentOf: creditPack._id,
                         paymentMethod: "Razorpay",
                         paymentOnModel: "CreditPack",
-                        razorpayOrder: razorpayOrder,
+                        razorpayOrderId: razorpayOrder.id,
                         paymentStatus: PAYMENT_STATUS.PENDING,
                     }
                 ], { session });
