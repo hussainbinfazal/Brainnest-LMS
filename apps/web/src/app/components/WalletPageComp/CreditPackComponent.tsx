@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import type { Dispatch, JSX, SetStateAction } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { CCreditPack } from "@/types/client";
 import { Check, Coins } from "lucide-react";
 import {
@@ -11,6 +11,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 export interface CreditPackComponentProps {
   isCreditMenuOpen: boolean;
@@ -32,11 +33,20 @@ export default function CreditPackComponent({
   className,
   creditPlans,
 }: CreditPackComponentProps): JSX.Element {
-  const [idealPlan, setIdealPlan] = useState<string>();
+  const [idealPlan, setIdealPlan] = useState<string | undefined>(
+    () => creditPlans[0]?._id,
+  );
+  const firstPackRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Dialog open={isCreditMenuOpen} onOpenChange={setIsCreditMenuOpen}>
       <DialogContent
+        onOpenAutoFocus={(event) => {
+          if (firstPackRef.current) {
+            event.preventDefault();
+            firstPackRef.current.focus();
+          }
+        }}
         className={cn(
           "max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden rounded-3xl border-border/70 bg-card p-0 shadow-2xl sm:max-w-lg",
           className,
@@ -65,6 +75,7 @@ export default function CreditPackComponent({
               return (
                 <button
                   key={pack._id}
+                  ref={creditPlans[0]?._id === pack._id ? firstPackRef : undefined}
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setIdealPlan(pack._id)}
@@ -97,7 +108,8 @@ export default function CreditPackComponent({
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="block text-base font-semibold tabular-nums text-foreground">
-                        {inrFormatter.format(pack.priceInr * pack.credits)}
+                        {/* {inrFormatter.format(pack.priceInr * pack.credits)} */}
+                        {inrFormatter.format(pack.priceInr)}
                       </span>
                       <span className="mt-1 block text-xs text-muted-foreground">
                         per pack
@@ -131,7 +143,15 @@ export default function CreditPackComponent({
             </p>
           </div>
         )}
+        <div className="border-t border-border/70 bg-muted/20 p-5 sm:px-6">
+          <Button
+            variant="outline"
+            className="h-11 w-full rounded-2xl border-border/70 bg-background text-foreground shadow-none hover:border-primary/40 hover:bg-muted/40 hover:text-foreground"
+          >
+            Buy Credit
+          </Button>
+        </div>
       </DialogContent>
-    </Dialog>
+    </Dialog >
   );
 }

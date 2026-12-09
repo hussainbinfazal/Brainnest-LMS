@@ -111,7 +111,7 @@ export async function getCachedCreditPacks(): Promise<CCreditPack[]> {
         await connectDB(process.env.MONGODB_URI!);
         const allActiveCreditPacks: ICreditPack[] = await CreditPack.find({
             active: { $ne: false },
-        }).lean().exec();
+        }).sort({ credits: 1 }).lean().exec();
 
         const creditPacks: CCreditPack[] = allActiveCreditPacks.map((creditPack) => ({
             _id: creditPack._id.toString(),
