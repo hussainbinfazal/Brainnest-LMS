@@ -2,8 +2,8 @@
 
 import { cn } from "@/lib/utils";
 import type { Dispatch, JSX, SetStateAction } from "react";
-import { useRef, useState } from "react";
-import type { CCreditPack } from "@/types/client";
+import { useEffect, useRef, useState } from "react";
+import type { CAuthUser, CCreditPack } from "@/types/client";
 import { Check, Coins } from "lucide-react";
 import {
   Dialog,
@@ -12,6 +12,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useRazorpayCheckout } from "@/hooks/Userazorpaycheckout";
+import { toast } from "sonner";
+import { Router } from "next/router";
+import { useSession } from "next-auth/react";
+import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
+import { useRouter } from "next/navigation";
 
 export interface CreditPackComponentProps {
   isCreditMenuOpen: boolean;
@@ -33,11 +39,43 @@ export default function CreditPackComponent({
   className,
   creditPlans,
 }: CreditPackComponentProps): JSX.Element {
+  const { data: session, status } = useSession()
+  const user: CAuthUser | null = useAuthStore((state) => state.authUser);
+  const router = useRouter()
   const [idealPlan, setIdealPlan] = useState<string | undefined>(
     () => creditPlans[0]?._id,
   );
+  const [idealPlanName, setIdealPlanName] = useState<string | undefined>(
+    () => creditPlans[0]?.name,
+  );
   const firstPackRef = useRef<HTMLButtonElement>(null);
-
+  const { checkout, isBusy } = useRazorpayCheckout({
+    createOrderUrl: '/api/credits/payment/init',
+    verifyUrl: '/api/credits/payment/verify',
+    statusUrl: 'api/order/status',
+    onSuccess: () => {
+      toast.success('Credits has been successfully credited in your wallet!')
+      void fetchUserWallet();
+      // if ()
+    }
+  })
+  function handleBuyNow() {
+    if (status === 'unauthenticated' || !user) {
+      toast.error("Please login First");
+      return router.push('/login')
+    }
+    checkout({
+      payload: {
+        creditPackId: idealPlan,
+      },
+      description: `Purchase creditPack: ${idealPlanName}`
+    })
+  }
+  useEffect(() => {
+    if (status === 'unauthenticated' || !user) {
+      setIsCreditMenuOpen(false)
+    }
+  }, [status])
   return (
     <Dialog open={isCreditMenuOpen} onOpenChange={setIsCreditMenuOpen}>
       <DialogContent

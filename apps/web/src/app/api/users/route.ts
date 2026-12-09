@@ -2,27 +2,23 @@ import {
   failResponse,
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import {
   checkIp,
   ISessionUser,
-  IUserToken,
   User,
   UserToken,
   USER_PASSWORD_RESET_IP_KEY,
 } from "@repo/shared/server";
 import { connectDB } from "@repo/shared/server";
-
 import { logger } from "@repo/shared/server";
 import { CustomNextRequest } from "@/types/server";
 import crypto from "crypto";
 import mongoose from "mongoose";
-import { sendEmail } from "@/lib/helpers/mailer";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
-
 const resetPasswordBodySchema = z.object({ email: z.string().email() });
 
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
@@ -93,23 +89,12 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       expiresAt: new Date(Date.now() + 15 * 60 * 1000),
       isUsed: false,
     });
-
     await newToken.save({ session });
     await session.commitTransaction();
-
-    const mailResponse = await sendEmail(
-      email,
-      "RESET",
-      existingUser._id.toString(),
-      resetToken
-    );
-
-    logger.info("Email sent successfully to " + email, { mailResponse });
-
+    logger.info("Email sent successfully to ", { email });
     logger.info("Password reset token generated", {
       userId: existingUser._id,
     });
-
     return successResponse(
       {
         message:

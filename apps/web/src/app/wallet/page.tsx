@@ -24,7 +24,7 @@ export default async function walletPage({
     const params = await searchParams;
     const page: number = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
     const limit: number = Math.max(1, Number.parseInt(params.limit ?? "10", 10) || 10);
-    const skip: number = (page - 1) * limit;
+    // const skip: number = (page - 1) * limit;
 
     const [userWallet, userWalletTransactions, allCreditPacks] = await Promise.all([
         getCachedWallet(userId),
