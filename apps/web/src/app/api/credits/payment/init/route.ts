@@ -90,7 +90,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         // Razorpay
 
         const amountInPaise: number = Math.round(price * 100);
-        const chargedPrice: number = amountInPaise
+        const chargedPrice: number = amountInPaise / 100; 
         const orderId: Types.ObjectId = new mongoose.Types.ObjectId()
         const paymentDbId: Types.ObjectId = new mongoose.Types.ObjectId();
         const shortReceipt: string = `ord-credit-${orderId.toString()}`;

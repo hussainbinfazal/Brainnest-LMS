@@ -215,6 +215,7 @@ export function useRazorpayCheckout(options: UseRazorpayCheckoutOptions,) {
                 verifyError.response.status < 500
               ) {
                 clientLogger.error("Payment Verify Error", verifyError);
+                console.log("This is the error in verify route",verifyError)
                 return fail(
                   getErrorMessage(verifyError, "Payment verification failed.")
                 );

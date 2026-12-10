@@ -81,7 +81,7 @@ export default function CreditPackComponent({
   useEffect(() => {
     if (status === "unauthenticated") {
       setIsCreditMenuOpen(false);
-    }
+    };
   }, [setIsCreditMenuOpen, status]);
   return (
     <Dialog open={isCreditMenuOpen} onOpenChange={setIsCreditMenuOpen}>
@@ -127,7 +127,7 @@ export default function CreditPackComponent({
                   className={cn(
                     "group flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                     isSelected
-                      ? "border-primary/60 bg-primary/[0.06] shadow-sm"
+                      ? "border-primary/60 bg-primary/6 shadow-sm"
                       : "border-border/70 bg-background hover:border-primary/40 hover:bg-muted/40",
                   )}
                 >

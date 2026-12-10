@@ -52,6 +52,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (!body.ok) return body.response;
     const { orderId, paymentId, signature } = body.data;
     let signatureVerified: boolean = false;
+    console.log("Signature verified status", signatureVerified)
     try {
         if (!verifyCheckoutSignature(orderId, paymentId, signature)) {
             logger.warn("Invalid payment Signature", { orderId, paymentId, userId });
@@ -67,6 +68,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             );
         }
         signatureVerified = true;
+        console.log("Signature verified status", signatureVerified)
         const razorpayPayment = await getRazorpay().fetchPayment(paymentId);
         if (razorpayPayment.order_id !== orderId) {
             return failResponse(
@@ -109,6 +111,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
         return successResponse({ outcome }, 200, undefined, undefined, true);
     } catch (verifyError: unknown) {
+        console.log("This is verify credits payment error ")
         if (verifyError instanceof PaymentError) {
             logger.warn("Payment verify rejected", { error: verifyError });
             return failResponse(
