@@ -31,6 +31,11 @@ const walletTransactionSchema: Schema<IWalletTransaction> = new mongoose.Schema(
         required: false,
         index: true
     },
+    paymentId:{
+        type:String,
+        required:false,
+        index:true
+    },
     balanceAfter: {
         type: Number,
         required: true,
@@ -54,7 +59,7 @@ const walletTransactionSchema: Schema<IWalletTransaction> = new mongoose.Schema(
 });
 
 // Compound unique index to prevent duplicate transactions/spends
-walletTransactionSchema.index({ type: 1, refId: 1, }, { unique: true });
+walletTransactionSchema.index({ type: 1, refId: 1, userId: 1, paymentId: 1 }, { unique: true });
 
 // Additional indexes for common queries
 walletTransactionSchema.index({ userId: 1, createdAt: -1 }); // Get user's transaction history

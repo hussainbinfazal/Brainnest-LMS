@@ -77,6 +77,11 @@ export function AppSidebar() {
               </Link>
             )}
             {isAuth && (
+              <Link href="/wallet" className="px-4 text-xl font-semibold">
+                My Wallet
+              </Link>
+            )}
+            {isAuth && (
               <Link
                 href="/myprofile/mycertificates"
                 className="px-4 text-xl font-semibold"

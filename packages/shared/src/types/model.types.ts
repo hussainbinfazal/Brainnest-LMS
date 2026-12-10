@@ -269,6 +269,7 @@ export interface IWalletTransaction {
   amount: number; // Positive for credit, negative for debit
   refId?: Types.ObjectId; // Reference to related document (purchase, pack, etc.)
   refType?: string; // Reference type (e.g., 'purchase_order', 'credit_pack_purchase')
+  paymentId?:string;
   balanceAfter: number;
   balanceBefore: number;
   description?: string;

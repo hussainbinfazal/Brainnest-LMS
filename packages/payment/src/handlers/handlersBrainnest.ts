@@ -218,7 +218,7 @@ export const brainnestHandlers: PaymentHandlers = {
                 const wallet = await Wallet.findOneAndUpdate(
                     { userId: payment.paymentBy },
                     { $inc: { credits: creditsToAdd } },
-                    { new: true, session },
+                    { returnDocument: "after", session },
                 );
                 if (!wallet)
                     throw new Error(
@@ -241,6 +241,7 @@ export const brainnestHandlers: PaymentHandlers = {
                     type: 'purchase',
                     amount: creditsToAdd,
                     refId: item.item,
+                    paymentId: payment.paymentId,
                     refType: 'credit_pack_purchase',
                     balanceBefore: creditsBefore,
                     balanceAfter: wallet.credits,
@@ -278,7 +279,7 @@ export const brainnestHandlers: PaymentHandlers = {
             const chat = await Chat.findOneAndUpdate(
                 { _id: payment.paymentOf },
                 { $set: { isActive: true } },
-                { new: true, session },
+                { returnDocument: 'after', session },
             );
             // Throw so the transaction aborts if the chat is missing
             if (!chat) throw new Error(`Chat ${payment.paymentOf} not found`);
