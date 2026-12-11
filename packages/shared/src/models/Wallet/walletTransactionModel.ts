@@ -31,10 +31,10 @@ const walletTransactionSchema: Schema<IWalletTransaction> = new mongoose.Schema(
         required: false,
         index: true
     },
-    paymentId:{
-        type:String,
-        required:false,
-        index:true
+    paymentId: {
+        type: String,
+        required: false,
+        index: true
     },
     balanceAfter: {
         type: Number,
@@ -55,7 +55,7 @@ const walletTransactionSchema: Schema<IWalletTransaction> = new mongoose.Schema(
         required: false
     }
 }, {
-    timestamps: false // Use manual createdAt if needed, or rely on default
+    timestamps: true // Use manual createdAt if needed, or rely on default
 });
 
 // Compound unique index to prevent duplicate transactions/spends
