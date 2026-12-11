@@ -246,7 +246,7 @@ export function WalletCardTransactions({
   const [userWallet, setUserWallet] = useState(wallet)
   const [showDropdown, setShowDropdown] = useState(false);
   const [transactions, setTransactions] = useState<CWalletTx[]>(walletTx)
-  const [totalUserTransactions, setTotalUserTransactions] = useState<number>(0)
+  const [totalUserTransactions, setTotalUserTransactions] = useState<number>(totalTransactions)
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -279,6 +279,7 @@ export function WalletCardTransactions({
       ...result.paginatedTransactions,
     ]);
     setCurrentPage(result.currentPage);
+    setTotalUserTransactions(result.totalTransactions);
   }, [currentPage, fetchPaginatedTransactions, limit, setCurrentPage]);
   const { observerRef, hasMore, isLoading, error } = useScrollPaginationHook<CWalletTx>({
     docs: transactions,
@@ -365,7 +366,7 @@ export function WalletCardTransactions({
     : transactions;
 
   return (
-    <div className={cn("w-full min-h-screen flex flex-col gap-1 justify-center", className)}>
+    <div className={cn("w-full min-h-screen flex flex-col gap-1 justify-center overflow-scroll", className)}>
       {/* Wallet Balance Card */}
       {/* <div className="w-full max-w-4xl mx-auto mb-6">
         <Card className="rounded-2xl border bg-card p-6 shadow-sm">

@@ -229,7 +229,7 @@ export async function getCachedWalletTransactions(
             limit,
         });
 
-        const totalTxCount = userWalletTx.length;
+        const totalTxCount = await WalletTransaction.countDocuments({ userId: userId });
         const totalPages: number = Math.ceil(totalTxCount / limit);
         const hasNextPage: boolean = page < totalPages;
         const hasPrevPage: boolean = page > 1;
