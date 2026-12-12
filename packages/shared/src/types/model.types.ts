@@ -19,7 +19,7 @@ export interface ICourse {
   discount: number;
   totalDurationInSeconds: number;
   language: string;
-  level: 'beginner' | 'intermediate' | 'advanced';
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
   certificate: boolean;
   faq: {
     question: string;

@@ -105,11 +105,11 @@ export const CreateCourseComp: React.FC<{ className?: string }> = ({
       price: 999,
       discount: 10,
       tags: ["javascript", "react", "nextjs"],
-      level: "beginner",
+      level: "Beginner",
       whatYouWillLearn: ["Variables", "Functions", "Loops"],
       requirements: ["HTML", "CSS"],
       language: "english",
-      dripType: "free",
+      dripType: "Free",
       topics: [
         {
           name: "JavaScript Basics",
@@ -754,9 +754,9 @@ export const CreateCourseComp: React.FC<{ className?: string }> = ({
                         <SelectValue placeholder="Select a release schedule" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="free">Free</SelectItem>
-                        <SelectItem value="sequential">Sequential</SelectItem>
-                        <SelectItem value="drip-by-date">
+                        <SelectItem value="Free">Free</SelectItem>
+                        <SelectItem value="Sequential">Sequential</SelectItem>
+                        <SelectItem value="Drip-by-date">
                           Drip by date
                         </SelectItem>
                       </SelectContent>
@@ -931,7 +931,7 @@ export const CreateCourseComp: React.FC<{ className?: string }> = ({
                       {
                         ...EMPTY_LESSON,
                         order:
-                          form.getValues("dripType") === "free"
+                          form.getValues("dripType") === "Free"
                             ? getNextCourseLessonOrder(
                               form.getValues("sections")
                             )
@@ -1206,7 +1206,9 @@ export const CreateCourseComp: React.FC<{ className?: string }> = ({
             <Button
               type="submit"
               form="create-course-form"
-              disabled={isSubmitting}
+              disabled={
+                isSubmitting || previewVideo.isUploading || cover.isUploading
+              }
               className="active:scale-90 hover:scale-120 ease-in-out duration-600"
             >
               {isSubmitting ? "Creating..." : "Create Course"}

@@ -357,7 +357,7 @@ export function LessonItem({
   ///preview video: upload, the store the url and duration
   const handlePreview = async (file: File) => {
     //uplaod and get url
-    const result = await preview.upload(file, "preview-video");
+    const result = await preview.upload(file, "lecture_preview-video");
     if (!result) return;
     ///Field in schema, value and validation
     setValue(

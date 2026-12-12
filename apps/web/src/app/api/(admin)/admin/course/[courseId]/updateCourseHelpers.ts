@@ -36,14 +36,12 @@ export async function resolveCategory(
     const subName =
       subRaw.trim().charAt(0).toUpperCase() +
       subRaw.trim().slice(1).toLowerCase();
+    const parentSlug = toSlug(parentName);
+    const subSlug = toSlug(subName);
     const parent = await Category.findOneAndUpdate(
+      { slug: parentSlug },
       {
-        name: parentName,
-        parent: null,
-      },
-      {
-        $setOnInsert: { name: parentName, slug: toSlug(parentName) },
-        parent: null,
+        $setOnInsert: { name: parentName, slug: parentSlug, parent: null },
       },
       {
         upsert: true,
@@ -52,12 +50,16 @@ export async function resolveCategory(
         session,
       }
     );
+    if (parent.parent != null) {
+      throw new Error(`Category slug "${parentSlug}" is already a subcategory`);
+    }
+
     const sub = await Category.findOneAndUpdate(
-      { name: subName, parent: parent._id },
+      { slug: subSlug },
       {
         $setOnInsert: {
           name: subName,
-          slug: toSlug(subName),
+          slug: subSlug,
           parent: parent._id,
         },
       },
@@ -67,6 +69,11 @@ export async function resolveCategory(
         session,
       }
     );
+    if (String(sub.parent) !== String(parent._id)) {
+      throw new Error(
+        `Category slug "${subSlug}" already belongs to another category`
+      );
+    }
     return sub._id;
   } catch (resolveCategoryError: any) {
     logger.error("This is the error in resolve Category", {

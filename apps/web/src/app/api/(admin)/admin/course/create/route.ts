@@ -43,8 +43,8 @@ import {
   toMp3Url,
   uploadFolder,
   uploadTargetPublicId,
-  MovedAsset,
-} from "@repo/shared";
+  IMovedAsset,
+}from "@repo/shared";
 import { createCourseSchema } from "@/utils/fieldsValidation/Client/courseSchemaValidation";
 import {
   AssetError,
@@ -222,7 +222,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   await connectDB(process.env.MONGODB_URI!);
 
   ///Move files from pending to final
-  let moved: Map<string, MovedAsset>;
+  let moved: Map<string, IMovedAsset>;
   try {
     moved = await moveAssets(pendingAssets); ///Move all the pending assets
   } catch (err: unknown) {
@@ -266,56 +266,42 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       ///Normailze names once
       const parentName: string = body.category.name.trim().toLowerCase();
       const subName: string = body.subCategory.trim().toLowerCase();
+      const parentSlug = toSlug(parentName);
+      const subSlug = toSlug(subName);
       console.log("🏷️ Parent category name:", parentName);
-      console.log("🔗 Parent category slug:", toSlug(parentName));
+      console.log("🔗 Parent category slug:", parentSlug);
 
       //Upsert Parent cateogry
       const parentCategory: ICategory = await Category.findOneAndUpdate(
-        { name: parentName, parent: null },
+        { slug: parentSlug },
         {
-          $setOnInsert: { name: parentName, slug: toSlug(parentName) },
-          parent: null,
+          $setOnInsert: { name: parentName, slug: parentSlug, parent: null },
         },
         { upsert: true, returnDocument: "after", session }
       );
+      if (parentCategory.parent != null) {
+        throw new Error(
+          `Category slug "${parentSlug}" is already a subcategory`
+        );
+      }
 
-      // let parentCategory = await Category.findOne({
-      //   slug: toSlug(parentName),
-      //   parent: null
-      // });
-
-      // if (!parentCategory) {
-      //   parentCategory = await Category.create({  // ❌ Crashes if slug exists
-      //     // name: parentName,
-      //     slug: toSlug(parentName),
-      //     parent: null,
-      //   });
-      // }
       ////Upsert the subcategory under the same parent
       const subCategory: ICategory = await Category.findOneAndUpdate(
-        { name: subName, parent: parentCategory._id },
+        { slug: subSlug },
         {
           $setOnInsert: {
             name: subName,
-            slug: toSlug(subName),
+            slug: subSlug,
             parent: parentCategory._id,
           },
         },
         { upsert: true, returnDocument: "after", session }
       );
-
-      // let subCategory = await Category.findOne({
-      //   slug: toSlug(subName),
-      //   parent: parentCategory._id
-      // });
-
-      // if (!subCategory) {
-      //   subCategory = await Category.create({  // ❌ Crashes if slug exists
-      //     // name: subName,
-      //     slug: toSlug(subName),
-      //     parent: parentCategory._id,
-      //   });
-      // }
+      if (String(subCategory.parent) !== String(parentCategory._id)) {
+        throw new Error(
+          `Category slug "${subSlug}" already belongs to another category`
+        );
+      }
 
       ///Duplicate Topics under normalized name
       const topicMap: Map<string, { name: string; description: string }> =

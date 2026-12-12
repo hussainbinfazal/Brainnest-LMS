@@ -47,7 +47,7 @@ const courseBase = z.object({
       isActive: z.boolean(),
     })
   ),
-  dripType: z.enum(["free", "sequential", "drip-by-date"]),
+  dripType: z.enum(["Free", "Sequential", "Drip-by-date"]),
   coverImage: z.string().min(1, "Upload a course cover image"),
   coverPublicId: z.string().min(1, "Upload a course cover image"),
   previewVideo: z.string().min(3, "Upload a course preview video"),
@@ -168,7 +168,7 @@ export const createCourseSchema = courseBase
     requirements: courseBase.shape.requirements.default([]),
     whatYouWillLearn: courseBase.shape.whatYouWillLearn.default([]),
     status: courseBase.shape.status.default("draft"),
-    level: courseBase.shape.level.default("beginner"),
+    level: courseBase.shape.level.default(LEVELS[0]),
     certificate: courseBase.shape.certificate.default(false),
     tags: courseBase.shape.tags.default([]),
     topics: courseBase.shape.topics.default([]),

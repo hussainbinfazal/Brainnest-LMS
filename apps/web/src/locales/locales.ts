@@ -73,6 +73,6 @@ export const uiLanguages: string[] = [
   "Latvian",
   "Lithuanian",
 ] as const;
-export const LEVELS = ["beginner", "intermediate", "advanced"] as const;
+export const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
 
 export type CourseLevel = (typeof LEVELS)[number];

@@ -4,15 +4,15 @@ export enum CourseStatus {
 }
 
 export enum CourseLevel {
-  Beginner = 'beginner',
-  Intermediate = 'intermediate',
-  Advanced = 'advanced',
+  Beginner = 'Beginner',
+  Intermediate = 'Intermediate',
+  Advanced = 'Advanced',
 }
 
 export enum CourseDripType {
-  Free = 'free',
-  Sequential = 'sequential',
-  DripByDate = 'drip-by-date',
+  Free = 'Free',
+  Sequential = 'Sequential',
+  DripByDate = 'Drip-by-date',
 }
 
 export enum EnrollmentStatus {

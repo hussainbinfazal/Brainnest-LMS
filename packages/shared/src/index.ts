@@ -264,7 +264,7 @@ export interface IMovedAsset {
   // Tag that was removed, so rollback can put it back
   tag: string;
 }
-export let moved: Map<string, MovedAsset> = new Map();
+export let moved: Map<string, IMovedAsset> = new Map();
 export const urlOf = (pendingId: string): string => {
   // Get the entry from the move results
   const asset = moved.get(pendingId);
