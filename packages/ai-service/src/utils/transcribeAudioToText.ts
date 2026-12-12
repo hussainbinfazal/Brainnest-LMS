@@ -22,12 +22,10 @@ function isTranscriptionSegment(value: unknown): value is TranscriptionSegment {
 }
 
 export async function transcribeVideoToText({
-  userId,
   courseId,
   lessonId,
   mp3Url,
 }: {
-  userId: string;
   courseId?: string;
   lessonId?: string;
   mp3Url: string;

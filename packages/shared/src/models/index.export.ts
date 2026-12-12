@@ -11,6 +11,7 @@ export { default as Section } from './Course/sectionModel';
 export { default as Topic } from './Course/topicModel';
 export { default as Review } from './Course/reviewModel';
 export { default as LessonProgress } from './Course/lessonProgressModel';
+export { default as LessonTranscript } from './Course/LessonTranscript';
 
 // User Models
 export { default as User } from './User/userModel';

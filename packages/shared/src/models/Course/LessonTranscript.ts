@@ -64,6 +64,7 @@ LessonTranscriptSchema.index(
     { unique: true }  // One transcript per lesson per course
 );
 
-export const LessonTranscript: Model<ILessonTranscript> =
+const LessonTranscript: Model<ILessonTranscript> =
     models.CourseTranscript ||
     model<ILessonTranscript>('LessonTranscript', LessonTranscriptSchema);
+export default LessonTranscript;
