@@ -41,6 +41,7 @@ export async function LessonPage({
     logger.warn("Lesson not found", { courseId, lessonId });
     return redirect("/");
   }
+  console.log("This is lesson and Video URL",lesson)
   const lessonProgress =
     userProgress?.lessons.find((progress) => progress.lessonId === lessonId) ??
     null;

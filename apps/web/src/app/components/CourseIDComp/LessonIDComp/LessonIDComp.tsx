@@ -118,14 +118,6 @@ export const LeesonIdPageComp = ({
       </div>
     );
   }
-  // Derived values, not state
-  if (isLoading) {
-    // logger.info({ video }, "video");
-    <div className="h-screen flex items-center justify-center bg-gray-900">
-      <div className="text-white text-xl">Loading lesson...</div>
-    </div>;
-  }
-
   return (
     <div className={cn("min-h-screen bg-gray-900 py-8", className)}>
       <div className="max-w-6xl mx-auto px-4">
@@ -159,7 +151,8 @@ export const LeesonIdPageComp = ({
               onPause={saveProgress}
               onTimeUpdate={handleTimeUpdate}
               onComplete={(duration) => void saveProgress(duration, duration)}
-
+              isLoading={isLoading}
+              setIsLoading={setIsLoading}
               playbackRates={[0.5, 0.75, 1, 1.25, 1.5, 2]}
               analytics={true}
               watermark={{
@@ -185,8 +178,12 @@ export const LeesonIdPageComp = ({
           <div className="bg-gray-800 p-4 rounded-lg">
             <h3 className="text-white font-semibold mb-2">Watch Progress</h3>
             <div className="bg-gray-700 rounded-full h-2 mb-2">
-              <div
+              {/* <div
                 className="bg-linear-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all duration-300"
+                style={{ width: `${progressPercent || 0}%` }}
+              ></div> */}
+              <div
+                className="bg-[#0077b6] dark:bg-[#ffff3f] h-2 rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent || 0}%` }}
               ></div>
             </div>

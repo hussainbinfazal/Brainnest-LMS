@@ -280,32 +280,52 @@ export default function CourseIdPageComp({
   }, [course?.updatedAt, course?.createdAt]);
 
   const totalCourseDuration: string = useMemo((): string => {
-    if (!course || !Array.isArray(allLessons)) return "0 mins";
+    if (!Array.isArray(allLessons) || allLessons.length === 0) return "0 min";
 
-    const totalMinutes: number = allLessons.reduce((total, lesson) => {
-      return total + (lesson.durationInSeconds / 60 || 0);
+    const totalSeconds: number = allLessons.reduce((total, lesson) => {
+      const duration = lesson.durationInSeconds;
+      return total + (Number.isFinite(duration) && duration > 0 ? duration : 0);
     }, 0);
 
-    const hours: number = Math.floor(totalMinutes / 60);
-    const minutes: number = Number(totalMinutes) % 60;
+    if (totalSeconds === 0) return "0 min";
 
-    return hours > 0 ? `${hours} h ${minutes} m` : `${minutes} m`;
-  }, [course]);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = Math.floor(totalSeconds % 60);
+
+    if (hours > 0) {
+      return minutes > 0 ? `${hours} h ${minutes} min` : `${hours} h`;
+    }
+    if (minutes > 0) {
+      return seconds > 0 ? `${minutes} min ${seconds} sec` : `${minutes} min`;
+    }
+    return `${seconds} sec`;
+  }, [allLessons]);
 
   const totalMinutesOfLesson = (seconds: number): string => {
-    const minutes: number = seconds / 60;
-    const min: number = minutes % 60;
-    return min > 0 ? `${min} min` : `${Math.floor(minutes / 60)} h`;
+    const totalMinutes: number = seconds / 60;
+    if (totalMinutes < 1) {
+      return `${seconds} sec`;
+    }
+    const hours: number = Math.floor(totalMinutes / 60);
+    const minutes: number = Math.round(totalMinutes % 60);
+    return hours > 0 ? `${hours} h ${minutes} m` : `${minutes} min`;
   };
-  const getTotalMinutesOfSection = (sectionId: string): number => {
-    if (!allLessons) return 0;
+  const getTotalMinutesOfSection = (sectionId: string): string => {
+    if (!allLessons) return "0 min";
     const sectionLessons = allLessons.filter(
       (lesson) => lesson.sectionId === sectionId
     );
-    const totalMinutes: number = sectionLessons.reduce((total, lesson) => {
-      return total + (lesson.durationInSeconds / 60 || 0);
+    const totalSeconds: number = sectionLessons.reduce((total, lesson) => {
+      return total + (lesson.durationInSeconds || 0);
     }, 0);
-    return totalMinutes;
+    const totalMinutes: number = totalSeconds / 60;
+    if (totalMinutes < 1) {
+      return `${totalSeconds} sec`;
+    }
+    const hours: number = Math.floor(totalMinutes / 60);
+    const minutes: number = Math.round(totalMinutes % 60);
+    return hours > 0 ? `${hours} h ${minutes} m` : `${minutes} min`;
   };
   const checkCompletedLesson = async (lessonId: string): Promise<void> => {
     try {
@@ -1112,7 +1132,7 @@ export default function CourseIdPageComp({
                       <span className="w-1/2 flex justify-end items-center gap-4">
                         {/* {lesson?.description} */}
                         <GoDotFill />
-                        <p>{getTotalMinutesOfSection(section._id ?? "")} min</p>
+                        <p>{getTotalMinutesOfSection(section._id ?? "")}</p>
                       </span>
                     </div>
                     {/* put the matching lesson Id here after the view Lesson */}
@@ -1187,11 +1207,13 @@ export default function CourseIdPageComp({
           <div className="w-full flex flex-col  justify-start items-start mt-4">
             <h3 className="text-2xl font-semibold px-2">Description</h3>
             <div className="w-full min-h-25 flex flex-col gap-2 mt-4 px-2 ">
-              <p>
-                {isExpanded || !shouldTruncate
-                  ? description
-                  : `${description.slice(0, characterLimit)}...`}
-              </p>
+              <div
+                dangerouslySetInnerHTML={{
+                  __html: isExpanded || !shouldTruncate
+                    ? description
+                    : `${description.slice(0, characterLimit)}...`,
+                }}
+              />
 
               {shouldTruncate && (
                 <button

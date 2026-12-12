@@ -462,7 +462,7 @@ export function LessonItem({
       {/* lesson order */}
       <Field label="Lesson Order" error={err?.order?.message} required={true}>
         <Input
-          readOnly={watch("dripType") === "free"}
+          readOnly={watch("dripType") === "Free"}
           min={0}
           max={maxLessonOrder}
           type="number"
@@ -538,7 +538,7 @@ export const SectionItem: React.FC<{
   });
   const sectionCount = watch("sections")?.length ?? 0;
   const addLesson = () => {
-    const isFree = getValues("dripType") === "free";
+    const isFree = getValues("dripType") === "Free";
     const order = isFree
       ? getNextCourseLessonOrder(getValues("sections"))
       : EMPTY_LESSON.order;
@@ -591,7 +591,7 @@ export const SectionItem: React.FC<{
         required={true}
       >
         <Input
-          readOnly={watch("dripType") === "free"}
+          readOnly={watch("dripType") === "Free"}
           min={0}
           max={Math.max(sectionCount - 1, 0)}
           type="number"

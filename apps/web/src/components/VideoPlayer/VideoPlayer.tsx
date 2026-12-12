@@ -523,7 +523,7 @@
 "use client";
 
 // React hooks used by this component
-import React, { useEffect, useRef, useState } from "react";
+import React, { Dispatch, SetStateAction, useEffect, useRef, useState } from "react";
 // video.js core library
 import videojs from "video.js";
 // Default video.js styles
@@ -561,6 +561,8 @@ type VideoPlayerProps = {
   analytics?: boolean;
   // Extra classes for the wrapper
   className?: string;
+  isLoading: boolean;
+  setIsLoading: Dispatch<SetStateAction<boolean>>
 };
 
 // Pick the MIME type from the URL; hard-coding "video/mp4" breaks HLS streams
@@ -616,6 +618,8 @@ const VideoPlayer = ({
   watermark = null,
   analytics = true,
   className = "",
+  isLoading,
+  setIsLoading,
 }: VideoPlayerProps): React.JSX.Element => {
   // React owns this empty div; video.js owns everything inside it
   const containerRef = useRef<HTMLDivElement>(null);
@@ -631,7 +635,7 @@ const VideoPlayer = ({
   startTimeRef.current = startTime;
   // console.log("This is the video in videoPlayer component",src)
   // True until video.js is ready
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  // const [isLoading, setIsLoading] = useState<boolean>(true);
   // Error text if the video fails to load
   const [error, setError] = useState<string | null>(null);
   // Whole seconds only, so React re-renders once per second, not 4x per second
@@ -647,134 +651,145 @@ const VideoPlayer = ({
     const container = containerRef.current;
     // Bail out if it does not
     if (!container) return;
+    // Ensure the container is actually in the DOM before initializing Video.js
+    if (!document.contains(container)) return;
 
-    // Create the <video> ourselves so React never owns it (dispose() removes it from the DOM)
-    const videoEl = document.createElement("video");
-    // video.js base class plus your theme
-    videoEl.classList.add("video-js", "vjs-theme-brainnest", "vjs-big-play-centered");
-    // Mount it inside the container
-    container.appendChild(videoEl);
+    // Defer initialization to next frame to ensure DOM is fully ready
+    const rafId = requestAnimationFrame(() => {
+      // Re-check after frame
+      if (!document.contains(container)) return;
 
-    // Initialise video.js
-    const player = videojs(
-      // The element we just created
-      videoEl,
-      // Options
-      {
-        // Show native controls
-        controls: true,
-        // Scale with the parent width
-        fluid: true,
-        // Adapt controls to width
-        responsive: true,
-        // Keep 16:9
-        aspectRatio: "16:9",
-        // Speed menu
-        playbackRates,
-        // Poster image
-        poster,
-        // Load only metadata until the user presses play
-        preload: "metadata",
-        // Built-in skip buttons (needs video.js 8.4+), replaces ~90 lines of custom Button classes
-        controlBar: { skipButtons: { forward: 10, backward: 10 } },
-        // Use video.js HLS engine instead of native
-        html5: { vhs: { overrideNative: true } },
-      },
-      // Ready callback
-      () => setIsLoading(false)
-    );
-    // Save the instance
-    playerRef.current = player;
+      // Create the <video> ourselves so React never owns it (dispose() removes it from the DOM)
+      const videoEl = document.createElement("video");
+      // video.js base class plus your theme
+      videoEl.classList.add("video-js", "vjs-theme-brainnest", "vjs-big-play-centered");
+      // Mount it inside the container
+      container.appendChild(videoEl);
 
-    // Metadata is known: set duration and resume
-    player.on("loadedmetadata", () => {
-      // Total length
-      const total = player.duration() ?? 0;
-      // Store it for the stats bar
-      setDuration(total);
-      // Resume only if there is a saved position and it is not the last 5 seconds
-      if (startTimeRef.current > 0 && startTimeRef.current < total - 5) {
-        // Jump to the saved position
-        player.currentTime(startTimeRef.current);
-      }
-    });
-
-    // Fires about 4 times per second while playing
-    player.on("timeupdate", () => {
-      // Current position
-      const current = player.currentTime() ?? 0;
-      // Total length
-      const total = player.duration() ?? 0;
-      // Same value = React skips the re-render
-      setDisplayTime(Math.floor(current));
-      // Call the latest parent callback
-      callbacksRef.current.onTimeUpdate?.(current, total);
-    });
-
-    // User paused: parent can save the position
-    player.on("pause", () => {
-      // Ignore the pause that fires right before "ended"
-      if (player.ended()) return;
-      // Report position
-      callbacksRef.current.onPause?.(player.currentTime() ?? 0, player.duration() ?? 0);
-    });
-
-    // Video finished
-    player.on("ended", () => {
-      // Report completion with the real duration
-      callbacksRef.current.onComplete?.(player.duration() ?? 0);
-    });
-
-    // Speed changed
-    player.on("ratechange", () => {
-      // Update the stats bar
-      setPlaybackRate(player.playbackRate() ?? 1);
-    });
-
-    // Network or decode errors
-    player.on("error", () => {
-      // Show a readable message
-      setError(player.error()?.message ?? "Video failed to load");
-    });
-
-    // Add subtitle tracks
-    subtitles.forEach((subtitle) => {
-      // Remote track so video.js lists it in the CC menu
-      player.addRemoteTextTrack(
+      // Initialise video.js
+      const player = videojs(
+        // The element we just created
+        videoEl,
+        // Options
         {
-          // Subtitle track type
-          kind: "subtitles",
-          // Track file URL
-          src: subtitle.src,
-          // Language code
-          srclang: subtitle.lang,
-          // Menu label
-          label: subtitle.label,
-          // Default track
-          default: subtitle.default || false,
+          // Show native controls
+          controls: true,
+          // Scale with the parent width
+          fluid: true,
+          // Adapt controls to width
+          responsive: true,
+          // Keep 16:9
+          aspectRatio: "16:9",
+          // Speed menu
+          playbackRates,
+          // Poster image
+          poster,
+          // Load only metadata until the user presses play
+          preload: "metadata",
+          // Built-in skip buttons (needs video.js 8.4+), replaces ~90 lines of custom Button classes
+          controlBar: { skipButtons: { forward: 10, backward: 10 } },
+          // Use video.js HLS engine instead of native
+          html5: { vhs: { overrideNative: true } },
         },
-        // Let player.dispose() clean up
-        false
+        // Ready callback
+        () => setIsLoading(false)
       );
-    });
+      // Save the instance
+      playerRef.current = player;
+      if (src) player.src({ src, type: getMimeType(src) });
 
-    // Add the watermark if one was provided
-    if (watermark) {
-      // Build the overlay element
-      const watermarkEl = document.createElement("div");
-      // Position with literal Tailwind classes; pointer-events-none so clicks reach the video
-      watermarkEl.className = `absolute z-10 pointer-events-none select-none text-sm text-white/60 ${WATERMARK_POSITIONS[watermark.position ?? "top-right"] ?? WATERMARK_POSITIONS["top-right"]
-        }`;
-      // textContent (not innerHTML) so text can never inject HTML
-      watermarkEl.textContent = watermark.text || "";
-      // Optional image watermark
-      if (watermark.image) watermarkEl.style.backgroundImage = `url(${watermark.image})`;
-      // Append inside the player element so it survives fullscreen
-      player.el().appendChild(watermarkEl);
-    }
+      // Metadata is known: set duration and resume
+      player.on("loadedmetadata", () => {
+        // Total length
+        const total = player.duration() ?? 0;
+        // Store it for the stats bar
+        setDuration(total);
+        // Resume only if there is a saved position and it is not the last 5 seconds
+        if (startTimeRef.current > 0 && startTimeRef.current < total - 5) {
+          // Jump to the saved position
+          player.currentTime(startTimeRef.current);
+        }
+      });
+
+      // Fires about 4 times per second while playing
+      player.on("timeupdate", () => {
+        // Current position
+        const current = player.currentTime() ?? 0;
+        // Total length
+        const total = player.duration() ?? 0;
+        // Same value = React skips the re-render
+        setDisplayTime(Math.floor(current));
+        // Call the latest parent callback
+        callbacksRef.current.onTimeUpdate?.(current, total);
+      });
+
+      // User paused: parent can save the position
+      player.on("pause", () => {
+        // Ignore the pause that fires right before "ended"
+        if (player.ended()) return;
+        // Report position
+        callbacksRef.current.onPause?.(player.currentTime() ?? 0, player.duration() ?? 0);
+      });
+
+      // Video finished
+      player.on("ended", () => {
+        // Report completion with the real duration
+        callbacksRef.current.onComplete?.(player.duration() ?? 0);
+      });
+
+      // Speed changed
+      player.on("ratechange", () => {
+        // Update the stats bar
+        setPlaybackRate(player.playbackRate() ?? 1);
+      });
+
+      // Network or decode errors
+      player.on("error", () => {
+        // Show a readable message
+        setError(player.error()?.message ?? "Video failed to load");
+      });
+
+      // Add subtitle tracks
+      subtitles.forEach((subtitle) => {
+        // Remote track so video.js lists it in the CC menu
+        player.addRemoteTextTrack(
+          {
+            // Subtitle track type
+            kind: "subtitles",
+            // Track file URL
+            src: subtitle.src,
+            // Language code
+            srclang: subtitle.lang,
+            // Menu label
+            label: subtitle.label,
+            // Default track
+            default: subtitle.default || false,
+          },
+          // Let player.dispose() clean up
+          false
+        );
+      });
+
+      // Add the watermark if one was provided
+      if (watermark) {
+        // Build the overlay element
+        const watermarkEl = document.createElement("div");
+        // Position with literal Tailwind classes; pointer-events-none so clicks reach the video
+        watermarkEl.className = `absolute z-10 pointer-events-none select-none text-sm text-white/60 ${WATERMARK_POSITIONS[watermark.position ?? "top-right"] ?? WATERMARK_POSITIONS["top-right"]
+          }`;
+        // textContent (not innerHTML) so text can never inject HTML
+        watermarkEl.textContent = watermark.text || "";
+        // Optional image watermark
+        if (watermark.image) watermarkEl.style.backgroundImage = `url(${watermark.image})`;
+        // Append inside the player element so it survives fullscreen
+        player.el().appendChild(watermarkEl);
+      }
+
+    });
 
     // Cleanup on unmount (also runs between the two mounts in React Strict Mode)
     return () => {
+      cancelAnimationFrame(rafId);
       // Dispose only if it is still alive
       if (playerRef.current && !playerRef.current.isDisposed()) {
         // Remove listeners and DOM
@@ -787,67 +802,67 @@ const VideoPlayer = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Swap the source when the lesson changes, without rebuilding the player
-  useEffect(() => {
-    // Grab the live player
-    const player = playerRef.current;
-    // Nothing to do without a player or a source
-    if (!player || !src) return;
-    // Clear any old error
-    setError(null);
-    // Load the new video with the correct MIME type
-    player.src({ src, type: getMimeType(src) });
-  }, [src]);
+    // Swap the source when the lesson changes, without rebuilding the player
+    useEffect(() => {
+      // Grab the live player
+      const player = playerRef.current;
+      // Nothing to do without a player or a source
+      if (!player || !src) return;
+      // Clear any old error
+      setError(null);
+      // Load the new video with the correct MIME type
+      player.src({ src, type: getMimeType(src) });
+    }, [src]);
 
-  // Keep the poster in sync
-  useEffect(() => {
-    // Update only when the player exists
-    playerRef.current?.poster(poster ?? "");
-  }, [poster]);
+    // Keep the poster in sync
+    useEffect(() => {
+      // Update only when the player exists
+      playerRef.current?.poster(poster ?? "");
+    }, [poster]);
 
-  // Render
-  return (
-    // Outer card
-    <div className={`relative w-full max-w-full overflow-hidden rounded-xl bg-black shadow-2xl ${className}`}>
-      {/* Optional header bar */}
-      {title && (
-        <div className="bg-transparent px-5 py-4 text-white">
-          <h3 className="m-0 text-xl font-semibold">{title}</h3>
+    // Render
+    return (
+      // Outer card
+      <div className={`relative w-full max-w-full overflow-hidden rounded-xl bg-black shadow-2xl ${className}`}>
+        {/* Optional header bar */}
+        {title && (
+          <div className="bg-transparent px-5 py-4 text-white">
+            <h3 className="m-0 text-xl font-semibold">{title}</h3>
+          </div>
+        )}
+
+        {/* Video area */}
+        <div className="relative bg-black">
+          {/* Loading overlay (bg-black/80 replaces bg-opacity-80, which Tailwind v4 removed) */}
+          {isLoading && (
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 text-white">
+              <div className="mb-4 h-10 w-10 animate-spin rounded-full border-3 border-white/30 border-t-blue-500" />
+              <p className="text-sm opacity-80">Loading video...</p>
+            </div>
+          )}
+
+          {/* Error overlay */}
+          {error && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/90 p-6 text-center text-red-400">
+              {error}
+            </div>
+          )}
+
+          {/* video.js mounts its <video> inside this div */}
+          <div ref={containerRef} data-vjs-player />
         </div>
-      )}
 
-      {/* Video area */}
-      <div className="relative bg-black">
-        {/* Loading overlay (bg-black/80 replaces bg-opacity-80, which Tailwind v4 removed) */}
-        {isLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 text-white">
-            <div className="mb-4 h-10 w-10 animate-spin rounded-full border-3 border-white/30 border-t-blue-500" />
-            <p className="text-sm opacity-80">Loading video...</p>
+        {/* Stats bar */}
+        {analytics && (
+          <div className="flex flex-wrap gap-4 border-t border-gray-600 bg-gray-700 px-5 py-3 text-sm text-gray-200">
+            <span>Current Time: {formatTime(displayTime)}</span>
+            <span>Duration: {formatTime(duration)}</span>
+            <span>Playback Rate: {playbackRate}x</span>
           </div>
         )}
-
-        {/* Error overlay */}
-        {error && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/90 p-6 text-center text-red-400">
-            {error}
-          </div>
-        )}
-
-        {/* video.js mounts its <video> inside this div */}
-        <div ref={containerRef} data-vjs-player />
       </div>
+    );
+  };
 
-      {/* Stats bar */}
-      {analytics && (
-        <div className="flex flex-wrap gap-4 border-t border-gray-600 bg-gray-700 px-5 py-3 text-sm text-gray-200">
-          <span>Current Time: {formatTime(displayTime)}</span>
-          <span>Duration: {formatTime(duration)}</span>
-          <span>Playback Rate: {playbackRate}x</span>
-        </div>
-      )}
-    </div>
-  );
-};
-
-// Default export, same as before
-export default VideoPlayer;
+  // Default export, same as before
+  export default VideoPlayer;
