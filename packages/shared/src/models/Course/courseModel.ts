@@ -103,7 +103,7 @@ const courseSchema = new mongoose.Schema<ICourse>(
         question: String,
         answer: String,
       },
-    ],
+    ],  
     requirements: [
       {
         type: String,

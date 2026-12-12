@@ -216,7 +216,7 @@ export default function Header({
             <div className="flex items-center gap-4">
               <ModeToggle />
 
-              {sessionUser?.role === USER_ROLE.INSTRUCTOR ? (
+              {sessionUser?.role === USER_ROLE.INSTRUCTOR || sessionUser?.role === USER_ROLE.ADMIN ? (
                 <Link href="instructor/course/manage">
                   <Button className="ml-4 rounded-sm cursor-pointer">
                     Manage courses

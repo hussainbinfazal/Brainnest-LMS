@@ -32,4 +32,4 @@ aiMessageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 aiMessageSchema.index({ userId: 1, courseId: 1, lessonId: 1, createdAt: -1 });
 
 // Reuse the model if it already exists (avoids OverwriteModelError in Next.js hot reload)
-export const AiMessage = models.AiMessage || model("AiMessage", aiMessageSchema);
+export const AiMessage = models.AiMessage || model("AiMessage", aiMessageSchema);                               
