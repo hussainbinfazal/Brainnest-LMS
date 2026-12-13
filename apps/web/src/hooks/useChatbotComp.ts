@@ -3,12 +3,14 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { CAiMessage } from '@/types/client';
 import axios from 'axios';
+import { useScrollPaginationHook } from './usePaginationHook';
 
 interface UseChatbotCompOptions {
     courseId: string;
     lessonId: string;
     lessonTimestamp?: number;
     userId?: string;
+    messagesPerPage?: number;
 }
 
 interface UseChatbotCompReturn {
@@ -18,50 +20,96 @@ interface UseChatbotCompReturn {
     sendMessage: (content: string) => Promise<void>;
     clearMessages: () => void;
     retryLastMessage: () => Promise<void>;
+    // Pagination
+    loadMoreMessages: () => Promise<void>;
+    hasMoreMessages: boolean;
+    sentinelRef: React.RefObject<HTMLDivElement | null>;
+    isLoadingMore: boolean;
 }
+
+const MESSAGES_PER_PAGE = 20;
 
 export function useChatbotComp({
     courseId,
     lessonId,
     lessonTimestamp = 0,
     userId,
+    messagesPerPage = MESSAGES_PER_PAGE,
 }: UseChatbotCompOptions): UseChatbotCompReturn {
     const [messages, setMessages] = useState<CAiMessage[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    
+    // Pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalDocs, setTotalDocs] = useState(0);
 
     const pendingMessageRef = useRef<string | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
 
-    // Fetch existing messages on mount
-    useEffect(() => {
-        const fetchMessages = async () => {
-            try {
-                setIsLoading(true);
-                const params = new URLSearchParams({
-                    courseId,
-                    lessonId,
-                    ...(lessonTimestamp && { timestamp: String(lessonTimestamp) }),
-                });
+    // Fetch messages for a specific page (page 1 = newest, page 2 = older, etc.)
+    const fetchMessagesPage = useCallback(async (page: number, isInitialLoad = false) => {
+        try {
+            if (isInitialLoad) setIsLoading(true);
+            
+            const params = new URLSearchParams({
+                courseId,
+                lessonId,
+                page: String(page),
+                limit: String(messagesPerPage),
+                ...(lessonTimestamp && { timestamp: String(lessonTimestamp) }),
+            });
 
-                const response = await axios.get(`/api/chat/ai/messages?${params}`);
-                if (response.data?.messages?.length) {
-                    setMessages(response.data.messages.map((msg: any) => ({
-                        ...msg,
-                        createdAt: new Date(msg.createdAt),
-                        updatedAt: new Date(msg.updatedAt),
-                        expiresAt: new Date(msg.expiresAt),
-                    })));
-                }
-            } catch (err) {
-                setError(axios.isAxiosError(err) ? err.message : 'Failed to load messages');
-            } finally {
-                setIsLoading(false);
+            const response = await axios.get(`/api/chat/ai/messages?${params}`);
+            const data = response.data;
+            
+            const formattedMessages = (data.messages || []).map((msg: any) => ({
+                ...msg,
+                createdAt: new Date(msg.createdAt),
+                updatedAt: new Date(msg.updatedAt),
+                expiresAt: new Date(msg.expiresAt),
+            }));
+
+            if (isInitialLoad || page === 1) {
+                // First load or refresh - replace messages (newest first)
+                setMessages(formattedMessages);
+            } else {
+                // Load more - prepend older messages
+                setMessages(prev => [...formattedMessages, ...prev]);
             }
-        };
+            
+            if (data.totalDocs !== undefined) {
+                setTotalDocs(data.totalDocs);
+            }
+            
+            setCurrentPage(page);
+        } catch (err) {
+            setError(axios.isAxiosError(err) ? err.message : 'Failed to load messages');
+        } finally {
+            if (isInitialLoad) setIsLoading(false);
+        }
+    }, [courseId, lessonId, lessonTimestamp, messagesPerPage]);
 
-        fetchMessages();
-    }, [courseId, lessonId, lessonTimestamp]);
+    // Initial load
+    useEffect(() => {
+        fetchMessagesPage(1, true);
+    }, [fetchMessagesPage]);
+
+    // Load more function for pagination hook
+    const loadMoreMessages = useCallback(async () => {
+        if (isLoading) return;
+        await fetchMessagesPage(currentPage + 1);
+    }, [currentPage, fetchMessagesPage, isLoading]);
+
+    // Scroll pagination hook - triggers when user scrolls to TOP (sentinel at top)
+    const { observerRef: sentinelRef, hasMore: hasMoreMessages, isLoading: isLoadingMore } = 
+        useScrollPaginationHook<CAiMessage>({
+            docs: messages,
+            totalDocs,
+            loadMore: loadMoreMessages,
+            rootMargin: '100px',
+            threshold: 0,
+        });
 
     const sendMessage = useCallback(async (content: string) => {
         if (!content.trim()) return;
@@ -137,6 +185,8 @@ export function useChatbotComp({
 
     const clearMessages = useCallback(() => {
         setMessages([]);
+        setTotalDocs(0);
+        setCurrentPage(1);
         setError(null);
         pendingMessageRef.current = null;
     }, []);
@@ -155,5 +205,10 @@ export function useChatbotComp({
         sendMessage,
         clearMessages,
         retryLastMessage,
+        // Pagination
+        loadMoreMessages,
+        hasMoreMessages,
+        sentinelRef,
+        isLoadingMore,
     };
 }
