@@ -65,6 +65,18 @@ export interface CChatMessage {
   updatedAt?: Date;
 }
 
+export interface CAiMessage {
+  _id: string;
+  userId: string;
+  courseId: string;
+  lessonId: string;
+  role: "user" | "assistant";
+  content: string;
+  expiresAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface CPayment {
   _id?: string;
   amount: number;
