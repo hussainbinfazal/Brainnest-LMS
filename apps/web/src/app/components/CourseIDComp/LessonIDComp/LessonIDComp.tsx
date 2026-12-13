@@ -13,6 +13,7 @@ import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
 import { AIChatBotComp } from "../../AIChatbotComp/AIChatbotComp";
+import { ChevronDown, Bot } from "lucide-react";
 
 const SAVE_EVERY_SECONDS: number = 10
 // Render a YouTube video player
@@ -44,6 +45,11 @@ export const LeesonIdPageComp = ({
   const [course, setCourse] = useState<CCourse>(renderedCourse);
   const [currentLesson, setCurrentLesson] = useState<CLesson | null>(lesson);
   const playerRef = useRef<HTMLDivElement | null>(null);
+
+  // Chat state
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [isHoveringChatIcon, setIsHoveringChatIcon] = useState(false);
+  const chatIconRef = useRef<HTMLButtonElement>(null);
   const saveProgress = useCallback(
     async (currentTime: number, duration: number): Promise<void> => {
       if (!(duration > 0) || !Number.isFinite(currentTime) || !Number.isFinite(duration)) return;
@@ -214,7 +220,6 @@ export const LeesonIdPageComp = ({
             </p>
           </div>
         </div>
-
         {/* Lesson Description */}
         {currentLesson?.description && (
           <div className="bg-gray-800 p-6 rounded-lg">
@@ -224,7 +229,37 @@ export const LeesonIdPageComp = ({
             </p>
           </div>
         )}
-        <AIChatBotComp className={'absolute bottom-0 left-0'} />
+
+        {/* Chat Toggle Button - Fixed bottom right */}
+        <button
+          ref={chatIconRef}
+          onClick={() => setIsChatOpen(!isChatOpen)}
+          onMouseEnter={() => setIsHoveringChatIcon(true)}
+          onMouseLeave={() => setIsHoveringChatIcon(false)}
+          className={cn(
+            "fixed bottom-6 right-6 z-50 p-2 rounded-full shadow-lg transition-all duration-200",
+            "bg-black text-white hover:scale-110 hover:bg-gray-900",
+            "focus:outline-none focus:ring-2 focus:ring-white/50",
+            isChatOpen && "border-ring-2 border-ring-white/50"
+          )}
+          aria-label={isChatOpen ? "Minimize AI Assistant" : "Open AI Assistant"}
+        >
+          {!isChatOpen ? <Bot size={24} className="text-white" /> : <ChevronDown size={24} className={cn("text-white transition-transform duration-200 rotate-180")} />}
+          {isHoveringChatIcon && !isChatOpen && (
+            <span className="fixed bottom-5 right-[calc(100%+1rem)] px-2 py-3 bg-gray-900 text-white text-xs rounded whitespace-nowrap shadow-md z-50">
+              Ask AI Instructor
+            </span>
+          )}
+        </button>
+
+        {/* AI Chat Component - Slides up from bottom */}
+        {isChatOpen && (
+          <div className="fixed bottom-18 right-6 z-50 w-full max-w-md animate-slide-up">
+            <AIChatBotComp
+              className="shadow-2xl border border-border"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

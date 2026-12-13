@@ -28,7 +28,7 @@ export const AIChatBotComp = ({
     const [input, setInput] = useState('');
 
     return (
-        <div className={cn('flex flex-col h-[500px] w-full max-w-md bg-card border border-border rounded-xl shadow-lg overflow-hidden', className)}>
+        <div className={cn('flex flex-col h-125 w-full max-w-md bg-card border border-border rounded-xl shadow-lg overflow-hidden', className)}>
             {/* Header */}
             <div className="p-4 border-b border-border bg-accent/50 flex items-center gap-3">
                 <div className="bg-primary text-primary-foreground p-2 rounded-lg">
