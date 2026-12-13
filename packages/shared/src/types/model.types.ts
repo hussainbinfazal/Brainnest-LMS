@@ -78,6 +78,19 @@ export interface ILesson {
   isDeleted?: boolean;
   status?: 'completed' | 'incomplete';
 }
+export interface IAiMessage{
+  _id: Types.ObjectId;
+  userId: Types.ObjectId;
+  courseId: Types.ObjectId;
+  lessonId: Types.ObjectId;
+  role: 'user' | 'assistant';
+  content: string;
+  expiresAt: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type AiMessageDocument = HydratedDocument<IAiMessage>;
 export interface IReview {
   _id: Types.ObjectId;
   course: Types.ObjectId;

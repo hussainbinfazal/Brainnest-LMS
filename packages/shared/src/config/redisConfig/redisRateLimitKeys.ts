@@ -196,6 +196,28 @@ export const WORKER_SYNC_USER_COURSE_LIKE = {
   usedIn: ['Worker Like Synchronization API'],
 } as const;
 
+// ============================================================================
+// AI CHAT ROUTES
+// ============================================================================
+
+export const AI_CHAT_MESSAGE_IP_KEY = {
+  namespace: 'limit-ai-chat-message:ip',
+  id: 'ip',
+  max: 30,
+  windowSec: 60,
+  description: 'Rate limits AI chat message requests by client IP',
+  usedIn: ['AI Chat API'],
+} as const;
+
+export const AI_CHAT_MESSAGE_USER_KEY = {
+  namespace: 'limit-ai-chat-message:user',
+  id: 'user',
+  max: 50,
+  windowSec: 60,
+  description: 'Rate limits AI chat message requests by userId',
+  usedIn: ['AI Chat API'],
+} as const;
+
 export const CRON_RECONCILE_IP_KEY = {
   namespace: 'limit-cron-reconcile:ip',
   id: 'ip',

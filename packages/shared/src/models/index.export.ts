@@ -43,3 +43,6 @@ export { default as Order } from './Cart/orderModel';
 // Chat Models
 export { default as Message } from './Chat/messageModel';
 export { default as Chat } from './Chat/chatModel';
+
+// AI Models
+export { AiMessage } from './AI/AIMessageModel/AIMessageModel';

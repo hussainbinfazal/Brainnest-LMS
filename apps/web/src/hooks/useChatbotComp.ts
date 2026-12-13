@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { CAiMessage } from '@/types/client';
+import { CAiMessage, CClientToServerEvents, CServerToClientEvents } from '@/types/client';
 import axios from 'axios';
 import { useScrollPaginationHook } from './usePaginationHook';
+import { Socket } from 'socket.io-client';
 
 interface UseChatbotCompOptions {
     courseId: string;
@@ -39,7 +40,10 @@ export function useChatbotComp({
     const [messages, setMessages] = useState<CAiMessage[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    
+    const [socket, setSocket] = useState<Socket<
+        CServerToClientEvents,
+        CClientToServerEvents
+    > | null>(null);
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
     const [totalDocs, setTotalDocs] = useState(0);
@@ -51,7 +55,7 @@ export function useChatbotComp({
     const fetchMessagesPage = useCallback(async (page: number, isInitialLoad = false) => {
         try {
             if (isInitialLoad) setIsLoading(true);
-            
+
             const params = new URLSearchParams({
                 courseId,
                 lessonId,
@@ -62,7 +66,7 @@ export function useChatbotComp({
 
             const response = await axios.get(`/api/chat/ai/messages?${params}`);
             const data = response.data;
-            
+
             const formattedMessages = (data.messages || []).map((msg: any) => ({
                 ...msg,
                 createdAt: new Date(msg.createdAt),
@@ -77,11 +81,11 @@ export function useChatbotComp({
                 // Load more - prepend older messages
                 setMessages(prev => [...formattedMessages, ...prev]);
             }
-            
+
             if (data.totalDocs !== undefined) {
                 setTotalDocs(data.totalDocs);
             }
-            
+
             setCurrentPage(page);
         } catch (err) {
             setError(axios.isAxiosError(err) ? err.message : 'Failed to load messages');
@@ -102,7 +106,7 @@ export function useChatbotComp({
     }, [currentPage, fetchMessagesPage, isLoading]);
 
     // Scroll pagination hook - triggers when user scrolls to TOP (sentinel at top)
-    const { observerRef: sentinelRef, hasMore: hasMoreMessages, isLoading: isLoadingMore } = 
+    const { observerRef: sentinelRef, hasMore: hasMoreMessages, isLoading: isLoadingMore } =
         useScrollPaginationHook<CAiMessage>({
             docs: messages,
             totalDocs,
