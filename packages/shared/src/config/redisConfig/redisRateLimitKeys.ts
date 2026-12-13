@@ -169,6 +169,15 @@ export const WORKER_ENQUEUE_TRANSCRIBE = {
   usedIn: ['Worker Transcription API'],
 } as const;
 
+export const WORKER_ENQUEUE_TRANSCRIPT = {
+  namespace: 'limit-worker-enqueue-transcript',
+  id: 'ip',
+  max: 30,
+  windowSec: 15 * 60, // Protects expensive transcription work
+  description: 'Rate limits transcript job enqueue requests by client IP',
+  usedIn: ['Worker Transcript API'],
+} as const;
+
 export const WORKER_SETTLE_PAYMENT = {
   namespace: 'limit-worker-settle-payment',
   id: 'ip',
