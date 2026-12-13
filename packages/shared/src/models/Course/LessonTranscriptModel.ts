@@ -65,6 +65,6 @@ LessonTranscriptSchema.index(
 );
 
 const LessonTranscript: Model<ILessonTranscript> =
-    models.CourseTranscript ||
+    models.LessonTranscript ||
     model<ILessonTranscript>('LessonTranscript', LessonTranscriptSchema);
 export default LessonTranscript;

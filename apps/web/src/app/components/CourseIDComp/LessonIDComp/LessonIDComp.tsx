@@ -12,6 +12,7 @@ import { CCourse, CLesson, CLessonProgress } from "@/types/client";
 import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
+import { AIChatBotComp } from "../../AIChatbotComp/AIChatbotComp";
 
 const SAVE_EVERY_SECONDS: number = 10
 // Render a YouTube video player
@@ -120,7 +121,7 @@ export const LeesonIdPageComp = ({
   }
   return (
     <div className={cn("min-h-screen bg-gray-900 py-8", className)}>
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-6xl mx-auto px-4 relative">
         {/* Lesson Header */}
         <div className="mb-6">
           <Button
@@ -223,6 +224,7 @@ export const LeesonIdPageComp = ({
             </p>
           </div>
         )}
+        <AIChatBotComp className={'absolute bottom-0 left-0'} />
       </div>
     </div>
   );
