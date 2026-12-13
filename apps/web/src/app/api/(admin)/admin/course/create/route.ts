@@ -16,6 +16,7 @@ import {
   ADMIN_COURSE_CREATE_USER_KEY,
   invalidateCached,
   COURSES_ALL,
+  passJobToWorker,
 } from "@repo/shared/server";
 import {
   ICategory,
@@ -44,7 +45,7 @@ import {
   uploadFolder,
   uploadTargetPublicId,
   IMovedAsset,
-}from "@repo/shared";
+} from "@repo/shared";
 import { createCourseSchema } from "@/utils/fieldsValidation/Client/courseSchemaValidation";
 import {
   AssetError,
@@ -54,6 +55,7 @@ import {
   rollbackMoves,
   verifyAssets,
 } from "@/utils/CloudinaryAssets";
+import { workerApiLinks } from "@/utils/workerApiLinks";
 
 ///TODO
 //1) Implement pending video, lesson and coverImage functionality;
@@ -77,6 +79,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       true
     );
   let createdCourse: unknown;
+  let transcriptionQueued = false;
 
   ///Every asset that must move out of the pending folders
 
@@ -429,6 +432,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
 
       ///Keep the  result for response
       createdCourse = course;
+
     });
   } catch (error: unknown) {
     console.error(
@@ -452,13 +456,29 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     await session.endSession();
   }
 
+  try {
+    await passJobToWorker(workerApiLinks.transcription.lessonTranscript, {
+      courseId: courseId.toString(),
+    });
+    transcriptionQueued = true;
+  } catch (error: unknown) {
+    logger.error('Course was created but lesson transcription was not queued', {
+      courseId: courseId.toString(),
+      error: error instanceof Error ? error.message : 'Unknown error',
+    });
+  }
+
   logger.info("Course created successfully", {
     courseId: courseId.toString(),
     instructorId: sessionUserId,
   });
   await invalidateCached(COURSES_ALL.namespace, "all");
   return successResponse(
-    { message: "Course created successfully", course: createdCourse },
+    {
+      message: "Course created successfully",
+      course: createdCourse,
+      transcriptionQueued,
+    },
     201,
     undefined,
     undefined,

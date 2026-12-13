@@ -12,6 +12,7 @@ export const workerApiLinks = {
   },
   transcription: {
     audioToText: "transcribe/audioToText",
+    lessonTranscript: "transcript/lessons",
   },
   payment: {
     settlePayment: "payment/settle-payment",
