@@ -116,4 +116,29 @@ export async function deleteChunks(
       uploadId,
       userId
     });
-}
+};
+
+
+type ChunkIdentifiers = Partial<{
+  courseId: string;
+  lessonId: string;
+  uploadId: string;
+  userId: string;
+}>;
+
+export async function deleteChunksByIdentifiers(
+  identifiers: ChunkIdentifiers,
+): Promise<number> {
+  if (Object.keys(identifiers).length === 0) {
+    throw new Error('At least one chunk identifier is required');
+  }
+
+  await client.connect();
+
+  const result = await client
+    .db('LMS')
+    .collection('documents')
+    .deleteMany(identifiers);
+
+  return result.deletedCount;
+} ;

@@ -4,20 +4,30 @@ import { toFile } from 'groq-sdk';
 import { voiceLLM } from '../LLM/llm';
 
 const MAX_AUDIO_BYTES = 24 * 1024 * 1024;
-type TranscriptionSegment = { text: string; no_speech_prob?: number };
+type TranscriptionSegment = {
+  start?: number;
+  end?: number;
+  text: string;
+  no_speech_prob?: number;
+  avg_logprob?: number;
+};
 
 function isTranscriptionSegment(value: unknown): value is TranscriptionSegment {
   if (
     typeof value !== 'object' ||
     value === null ||
     !('text' in value) ||
-    typeof value.text !== 'string'
+    typeof value.text !== 'string' ||
+    ('start' in value && typeof value.start !== 'number') ||
+    ('end' in value && typeof value.end !== 'number')
   ) {
     return false;
   }
 
   return (
-    !('no_speech_prob' in value) || typeof value.no_speech_prob === 'number'
+    (!('no_speech_prob' in value) ||
+      typeof value.no_speech_prob === 'number') &&
+    (!('avg_logprob' in value) || typeof value.avg_logprob === 'number')
   );
 }
 

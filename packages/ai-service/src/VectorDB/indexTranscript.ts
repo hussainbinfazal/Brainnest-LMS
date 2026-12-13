@@ -1,5 +1,5 @@
 import { MongoDBAtlasVectorSearch } from "@langchain/mongodb";
-import { addChunks, deleteChunks } from "./vectorDb";
+import { addChunks, deleteChunks, deleteChunksByIdentifiers } from "./vectorDb";
 import { chunkText } from "../Scrapper/chunker";
 
 const sleep = (ms: number): Promise<void> =>
@@ -34,27 +34,63 @@ export async function waitUntilSearchable(
 }
 
 // Replace old chunks with new ones, then wait for the index
-export async function indexTranscript(
-  // Store to write into
+// export async function indexTranscript(
+//   // Store to write into
+//   vectorStore: MongoDBAtlasVectorSearch,
+//   // Clean speech text
+//   speech: string,
+//   // Metadata saved on every chunk
+//   metadata: Record<string, unknown>,
+//   // Ids used to scope the delete and the filter
+//   ids: { uploadId: string; userId: string },
+//   // Filter used to probe the index
+//   filter: Record<string, unknown>,
+// ): Promise<void> {
+//   // Delete old chunks first, so retries never duplicate
+//   await deleteChunksByIdentifiers({ uploadId: ids.uploadId, userId: ids.uploadId })
+//   // await deleteChunks(ids.uploadId, ids.userId);
+//   // Split the transcript into chunks
+//   const chunks = await chunkText(speech);
+//   // Insert chunks with their metadata
+//   await addChunks(
+//     chunks,
+//     chunks.map((_, chunkIndex) => ({ ...metadata, uploadId: ids.uploadId, chunkIndex })),
+//   );
+//   // Block until the index can actually return them
+//   await waitUntilSearchable(vectorStore, filter, chunks.length);
+// }
+
+
+
+
+// packages/ai-service/src/VectorDB/indexTranscript.ts
+
+export async function indexTranscript<T extends Record<string, unknown>>(
   vectorStore: MongoDBAtlasVectorSearch,
-  // Clean speech text
   speech: string,
-  // Metadata saved on every chunk
-  metadata: Record<string, unknown>,
-  // Ids used to scope the delete and the filter
-  ids: { uploadId: string; userId: string },
-  // Filter used to probe the index
+  baseMetadata: T,
+  // Callback to handle deletion based on specific entity keys
+  deleteAction: () => Promise<number>,
+  // Generator to add dynamic fields (like chunkIndex) to the metadata
+  metadataGenerator: (chunkIndex: number) => Record<string, unknown>,
+  // Filter for the probe query
   filter: Record<string, unknown>,
 ): Promise<void> {
-  // Delete old chunks first, so retries never duplicate
-  await deleteChunks(ids.uploadId, ids.userId);
-  // Split the transcript into chunks
+  // 1. Delete old chunks (caller defines the logic)
+  await deleteAction();
+
+  // 2. Split
   const chunks = await chunkText(speech);
-  // Insert chunks with their metadata
+
+  // 3. Insert chunks with enriched metadata
   await addChunks(
     chunks,
-    chunks.map((_, chunkIndex) => ({ ...metadata, uploadId: ids.uploadId, chunkIndex })),
+    chunks.map((_, chunkIndex) => ({
+      ...baseMetadata,
+      ...metadataGenerator(chunkIndex)
+    })),
   );
-  // Block until the index can actually return them
+
+  // 4. Wait
   await waitUntilSearchable(vectorStore, filter, chunks.length);
 }

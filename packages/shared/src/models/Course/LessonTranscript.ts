@@ -13,7 +13,7 @@ type ILessonTranscript = {
     lessonId: string;
     lessonTranscript: string;
     lessonPreviewTranscript: string;
-    lessonSegemnts: TranscriptSegment[];
+    lessonSegments: TranscriptSegment[];
     lessonPreviewSegments: TranscriptSegment[];
     status: string;
 };
@@ -35,7 +35,7 @@ const LessonTranscriptSchema = new Schema<ILessonTranscript>(
             type: String,
             required: true,
         },
-        lessonSegemnts: [
+        lessonSegments: [
             {
                 start: { type: Number, required: true },
                 end: { type: Number, required: true },
