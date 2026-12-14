@@ -31,7 +31,7 @@ import mongoose, { Types } from "mongoose";
 import { validateMongooseId } from "@/utils/fieldsValidation/idValidator/idValidator";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { ADMIN_COURSE_CREATE_IP_KEY, checkIp } from "@repo/shared/server";
 // import { uploadFolder } from "@/utils/upload/uploadSubFolderCreation";
 import {
@@ -93,7 +93,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       true
     );
   const userInSession: ISessionUser | null = authSession?.user;
-  const parsedBody = await parseBody(request, createCourseSchema);
+  const parsedBody = await parseNextRequestBody(request, createCourseSchema);
   if (!parsedBody.ok) return parsedBody.response;
   const body = parsedBody.data;
 

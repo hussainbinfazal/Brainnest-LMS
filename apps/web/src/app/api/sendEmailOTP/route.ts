@@ -24,7 +24,7 @@ import { hashOtp } from "@/lib/OtpValidators";
 import { OTP_SEND_EMAIL_IP_KEY } from "@repo/shared/config/redisConfig/redisRateLimitKeys";
 import { passJobToWorker } from "@repo/shared/server";
 import axios from "axios";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { workerApiLinks } from "@/utils/workerApiLinks";
 
 function generateOTP(): string {
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
   }
   ///If user is registering first time
-  const body = await parseBody(request, sendEmailBodySchema);
+  const body = await parseNextRequestBody(request, sendEmailBodySchema);
   if (!body.ok) {
     logger.info("Invalid Payload", { ip: ip });
     return body.response;

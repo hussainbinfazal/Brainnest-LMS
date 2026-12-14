@@ -4,7 +4,7 @@ import { CACHE_TTL, checkIp, connectDB, FORGET_PASSWORD_IP_KEY, getRedisClient, 
 import z from "zod";
 import { getErrorMessage } from "@repo/shared";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { workerApiLinks } from "@/utils/workerApiLinks";
 
 
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             );
         };
 
-        const parsedBody = await parseBody(req, forgetPasswordBodySchema);
+        const parsedBody = await parseNextRequestBody(req, forgetPasswordBodySchema);
         if (!parsedBody.ok) {
             if (!parsedBody.ok) return parsedBody.response;
         }

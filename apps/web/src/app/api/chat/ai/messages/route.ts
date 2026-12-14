@@ -118,7 +118,3 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 }
 
-
-////Chat is a complete different service and with its own database, so tommorow we have to clear how do fetch 
-// next ===>chat===>next
-///get cached ai message

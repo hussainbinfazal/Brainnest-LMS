@@ -7,7 +7,7 @@ import { connectDB, validateMongooseId } from "@repo/shared/server";
 import { Chat, Message } from "@repo/shared/server";
 import { IChat, IMessage } from "@repo/shared/server";
 import mongoose from "mongoose";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const adminMessageBodySchema = z.object({
@@ -21,7 +21,7 @@ const deleteAdminMessageBodySchema = z.object({
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     await connectDB(process.env.MONGODB_URI!);
-    const body = await parseBody(request, adminMessageBodySchema);
+    const body = await parseNextRequestBody(request, adminMessageBodySchema);
     if (!body.ok) return body.response;
     const { messageData } = body.data;
     const { chatId, message, sender, receiver } = messageData;
@@ -86,7 +86,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 export async function PUT(request: NextRequest): Promise<NextResponse> {
   try {
     await connectDB();
-    const body = await parseBody(request, adminMessageBodySchema);
+    const body = await parseNextRequestBody(request, adminMessageBodySchema);
     if (!body.ok) return body.response;
     const { messageData } = body.data;
     const { messageId, chatId, message, sender, receiver } = messageData;
@@ -123,7 +123,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
 export async function DELETE(request: NextRequest): Promise<NextResponse> {
   try {
     await connectDB();
-    const body = await parseBody(request, deleteAdminMessageBodySchema);
+    const body = await parseNextRequestBody(request, deleteAdminMessageBodySchema);
     if (!body.ok) return body.response;
     const { messageId, chatId } = body.data;
     if (!messageId)

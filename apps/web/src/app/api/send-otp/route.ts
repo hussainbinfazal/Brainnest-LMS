@@ -8,7 +8,7 @@ import twilio from "twilio";
 import { MessageInstance } from "twilio/lib/rest/api/v2010/account/message";
 import { CustomNextRequest } from "@/types/server";
 import { logger } from "@repo/shared";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const sendSmsOtpBodySchema = z.object({
@@ -21,7 +21,7 @@ const client = twilio(
 
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   try {
-    const body = await parseBody(request, sendSmsOtpBodySchema);
+    const body = await parseNextRequestBody(request, sendSmsOtpBodySchema);
     if (!body.ok) return body.response;
     const { phoneNumber } = body.data;
 

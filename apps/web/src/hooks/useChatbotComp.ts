@@ -17,6 +17,7 @@ interface UseChatbotCompOptions {
 interface UseChatbotCompReturn {
     messages: CAiMessage[];
     isLoading: boolean;
+    isSending: boolean;
     error: string | null;
     sendMessage: (content: string) => Promise<void>;
     clearMessages: () => void;
@@ -38,7 +39,8 @@ export function useChatbotComp({
     messagesPerPage = MESSAGES_PER_PAGE,
 }: UseChatbotCompOptions): UseChatbotCompReturn {
     const [messages, setMessages] = useState<CAiMessage[]>([]);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isSending, setIsSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [socket, setSocket] = useState<Socket<
         CServerToClientEvents,
@@ -76,7 +78,17 @@ export function useChatbotComp({
 
             if (isInitialLoad || page === 1) {
                 // First load or refresh - replace messages (newest first)
-                setMessages(formattedMessages);
+                setMessages(formattedMessages.length > 0 ? formattedMessages : [{
+                    _id: 'welcome',
+                    userId: '',
+                    courseId,
+                    lessonId,
+                    role: 'assistant',
+                    content: 'Hi there! I am your AI assistant. How can I help you clear your doubts today?',
+                    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                }]);
             } else {
                 // Load more - prepend older messages
                 setMessages(prev => [...formattedMessages, ...prev]);
@@ -135,7 +147,7 @@ export function useChatbotComp({
         setMessages(prev => [...prev, optimisticMessage]);
         pendingMessageRef.current = content.trim();
         setError(null);
-        setIsLoading(true);
+        setIsSending(true);
 
         try {
             abortControllerRef.current = new AbortController();
@@ -177,7 +189,7 @@ export function useChatbotComp({
             setError(axios.isAxiosError(err) ? err.message : 'Failed to send message');
             pendingMessageRef.current = content.trim();
         } finally {
-            setIsLoading(false);
+            setIsSending(false);
         }
     }, [courseId, lessonId, lessonTimestamp, userId]);
 
@@ -205,6 +217,7 @@ export function useChatbotComp({
     return {
         messages,
         isLoading,
+        isSending,
         error,
         sendMessage,
         clearMessages,

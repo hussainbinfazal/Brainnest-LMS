@@ -19,7 +19,7 @@ import {
   verifyAndSettle,
   verifyCheckoutSignature,
 } from "@repo/payment";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       true
     );
   }
-  const body = await parseBody(request, verifyPaymentBodySchema);
+  const body = await parseNextRequestBody(request, verifyPaymentBodySchema);
   if (!body.ok) return body.response;
   const { orderId, paymentId, signature } = body.data;
 

@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { workerApiLinks } from "@/utils/workerApiLinks";
 import { getRazorpay, PaymentError, verifyAndSettle, verifyCheckoutSignature } from "@repo/payment";
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             true
         );
     }
-    const body = await parseBody(request, verifyCreditPaymentBodySchema);
+    const body = await parseNextRequestBody(request, verifyCreditPaymentBodySchema);
     if (!body.ok) return body.response;
     const { orderId, paymentId, signature } = body.data;
     let signatureVerified: boolean = false;

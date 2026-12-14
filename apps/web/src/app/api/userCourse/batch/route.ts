@@ -27,7 +27,7 @@ import {
 } from "@/utils/serializer/userCourse.Serializer";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const batchUserCoursesBodySchema = z.object({
@@ -80,7 +80,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
         true
       );
 
-    const body = await parseBody(request, batchUserCoursesBodySchema);
+    const body = await parseNextRequestBody(request, batchUserCoursesBodySchema);
     if (!body.ok) return body.response;
     const { courseIds } = body.data;
     if (!Array.isArray(courseIds) || courseIds.length === 0) {

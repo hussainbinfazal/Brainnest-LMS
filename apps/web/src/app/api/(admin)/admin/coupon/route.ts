@@ -14,7 +14,7 @@ import { logger } from "@repo/shared/server";
 import { CustomNextRequest } from "../../../../../types/server";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 import { ADMIN_COUPON_IP_KEY, checkIp } from "@repo/shared/server";
 
@@ -74,7 +74,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       );
 
     const userId: string = user?.id;
-    const body = await parseBody(request, createCouponBodySchema);
+    const body = await parseNextRequestBody(request, createCouponBodySchema);
     if (!body.ok) return body.response;
     const { code, discountValue, discountType, expiresAt, maxUses } = body.data;
     const existingCoupon = await Coupon.findOne({ code: code });
@@ -210,7 +210,7 @@ export async function DELETE(
         true
       );
     const userId: string = user?.id;
-    const body = await parseBody(request, deleteCouponBodySchema);
+    const body = await parseNextRequestBody(request, deleteCouponBodySchema);
     if (!body.ok) return body.response;
     const { couponId } = body.data;
     await connectDB(process.env.MONGODB_URI!);
@@ -267,7 +267,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
       true
     );
   try {
-    const body = await parseBody(request, updateCouponBodySchema);
+    const body = await parseNextRequestBody(request, updateCouponBodySchema);
     if (!body.ok) return body.response;
     const { couponId, data } = body.data;
     const { code, discountValue, discountType, expiresAt, isActive, maxUses } =

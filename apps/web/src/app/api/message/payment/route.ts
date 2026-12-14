@@ -15,7 +15,7 @@ import Payment from "@/models/Payment/paymentModel";
 import { RazorpayCreateOrderRequest } from "@/types/server";
 import { IPaymentsByUser } from "@/types/model";
 import { logger } from "@repo/shared/server";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const initiateChatPaymentBodySchema = z.object({
@@ -33,7 +33,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
   try {
     await connectDB();
 
-    const body = await parseBody(request, initiateChatPaymentBodySchema);
+    const body = await parseNextRequestBody(request, initiateChatPaymentBodySchema);
     if (!body.ok) return body.response;
     const { amount, chatId, messageLimit, userId } = body.data;
 

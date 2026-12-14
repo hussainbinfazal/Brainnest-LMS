@@ -6,7 +6,7 @@ import { logger } from "@repo/shared/server";
 type ParseResult<T> =
   { ok: true; data: T } | { ok: false; response: NextResponse };
 
-export async function parseBody<S extends z.ZodTypeAny>(
+export async function parseNextRequestBody<S extends z.ZodTypeAny>(
   request: Request,
   schema: S
 ): Promise<ParseResult<z.infer<S>>> {

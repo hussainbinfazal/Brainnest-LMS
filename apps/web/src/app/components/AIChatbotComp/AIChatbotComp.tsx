@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { Send, Bot, User, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useChatbotComp } from '@/hooks/useChatbotComp';
 import { useAuthStore } from '@/lib/store/usersStore/useAuthStore';
 import { useSession } from 'next-auth/react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type Message = {
     id: string;
@@ -20,6 +21,16 @@ type AiChatCompProps = {
     lessonTranscript?: any[];
     className?: string;
 };
+
+const ChatMessageSkeleton = ({ isUser = false }: { isUser?: boolean }) => (
+    <div aria-hidden="true" className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''}`}>
+        <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+        <div className={`max-w-[80%] space-y-2 rounded-2xl p-3 ${isUser ? 'bg-primary/10' : 'bg-muted'}`}>
+            <Skeleton className="h-3 w-36 max-w-full" />
+            <Skeleton className="h-3 w-24 max-w-full" />
+        </div>
+    </div>
+);
 
 export const AIChatBotComp = ({
     aiChat = [
@@ -38,13 +49,23 @@ export const AIChatBotComp = ({
     const [lessonCurrentTimestamp, setLessonCurrentTimestamp] = useState<number>(0)
     let messagesPerPageLimit: number = 10
     const userId = session?.user ? session?.user?.id : authUser?._id
-    const { messages, isLoading, error, sendMessage, clearMessages, retryLastMessage, loadMoreMessages, hasMoreMessages, sentinelRef, isLoadingMore } = useChatbotComp({
+    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore } = useChatbotComp({
         courseId: courseId,
         lessonId: lessonId,
         lessonTimestamp: lessonCurrentTimestamp,
         userId: userId,
         messagesPerPage: messagesPerPageLimit
     })
+
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const content = input.trim();
+        if (!content || isLoading || isSending) return;
+
+        setInput('');
+        void sendMessage(content);
+    };
+
     return (
         <div className={cn('flex flex-col h-125 w-full max-w-md bg-card border border-border rounded-xl shadow-lg overflow-hidden', className)}>
             {/* Header */}
@@ -61,7 +82,21 @@ export const AIChatBotComp = ({
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4" aria-busy={isLoading || isLoadingMore || isSending}>
+                <div ref={sentinelRef} aria-hidden="true" className="h-px" />
+                {isLoadingMore && (
+                    <div role="status" aria-label="Loading earlier messages" className="space-y-4">
+                        <ChatMessageSkeleton />
+                        <ChatMessageSkeleton isUser />
+                    </div>
+                )}
+                {isLoading && messages.length === 0 && (
+                    <div role="status" aria-label="Loading conversation" className="space-y-4">
+                        <ChatMessageSkeleton />
+                        <ChatMessageSkeleton isUser />
+                        <ChatMessageSkeleton />
+                    </div>
+                )}
                 {messages.map((msg) => (
                     <div key={msg._id} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${msg.role === 'assistant' ? 'bg-primary/10 text-primary' : 'bg-secondary text-secondary-foreground'
@@ -76,21 +111,32 @@ export const AIChatBotComp = ({
                         </div>
                     </div>
                 ))}
+                {isSending && (
+                    <div role="status" aria-label="AI assistant is responding">
+                        <ChatMessageSkeleton />
+                    </div>
+                )}
             </div>
 
             {/* Input */}
             <div className="p-4 border-t border-border bg-card">
-                <div className="relative flex items-center">
+                <form onSubmit={handleSubmit} className="relative flex items-center">
                     <input
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         placeholder="Ask a question..."
+                        aria-label="Ask the AI assistant a question"
                         className="w-full pl-4 pr-12 py-3 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                     />
-                    <button className="absolute right-2 p-2 bg-primary text-primary-foreground rounded-md hover:opacity-90 transition-opacity">
+                    <button
+                        type="submit"
+                        disabled={!input.trim() || isLoading || isSending}
+                        aria-label="Send message"
+                        className="absolute right-2 p-2 bg-primary text-primary-foreground rounded-md hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                    >
                         <Send size={16} />
                     </button>
-                </div>
+                </form>
             </div>
         </div>
     );

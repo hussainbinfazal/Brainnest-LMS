@@ -17,7 +17,7 @@ import {
 } from "@repo/shared/server";
 import { UPLOAD_POLICIES, UPLOAD_PURPOSES, uploadFolder } from "@repo/shared";
 import z from "zod";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 export const uploadSignRequestBodySchema = z
   .object({
     purpose: z.enum(UPLOAD_PURPOSES),
@@ -27,7 +27,7 @@ export const uploadSignRequestBodySchema = z
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   let ip = "unknown";
   try {
-    let body = await parseBody(request, uploadSignRequestBodySchema);
+    let body = await parseNextRequestBody(request, uploadSignRequestBodySchema);
     if (!body.ok) {
       return body.response;
     }

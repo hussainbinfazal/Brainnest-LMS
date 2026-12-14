@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { getErrorMessage } from "@repo/shared";
 import { CHANGE_PASSWORD_IP_KEY, checkIp, connectDB, getCached, logger, PASSWORD_RESET_TOKEN, RESET_PASSWORD_IP_KEY, User } from "@repo/shared/server";
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             );
         };
 
-        const parsedBody = await parseBody(req, resetPasswordBodySchema);
+        const parsedBody = await parseNextRequestBody(req, resetPasswordBodySchema);
         if (!parsedBody.ok) {
             if (!parsedBody.ok) return parsedBody.response;
         }
@@ -93,7 +93,7 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
         // No session means not logged in
         if (!session?.user?.id) return failResponse({ message: "Unauthorized" }, 401, undefined, undefined, true);
         // Read both passwords from the body
-        const parsedBody = await parseBody(req, changePasswordBodySchema);
+        const parsedBody = await parseNextRequestBody(req, changePasswordBodySchema);
         if (!parsedBody.ok) {
             if (!parsedBody.ok) return parsedBody.response;
         };

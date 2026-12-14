@@ -8,7 +8,7 @@ import { connectDB } from "@/config/mongoDB/db";
 import Chat from "@/models/Chat/chatModel";
 import Message from "@/models/Chat/messageModel";
 import { IChat, IMessage } from "@/types/model";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const createMessageBodySchema = z.object({
@@ -32,7 +32,7 @@ const updateMessageBodySchema = z.object({
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     await connectDB(process);
-    const body = await parseBody(request, createMessageBodySchema);
+    const body = await parseNextRequestBody(request, createMessageBodySchema);
     if (!body.ok) return body.response;
     const { messageData } = body.data;
     const { chatId, message, sender, receiver } = messageData;
@@ -124,7 +124,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 export async function DELETE(request: NextRequest): Promise<NextResponse> {
   try {
     await connectDB();
-    const body = await parseBody(request, deleteMessageBodySchema);
+    const body = await parseNextRequestBody(request, deleteMessageBodySchema);
     if (!body.ok) return body.response;
     const { messageId } = body.data;
     if (!messageId) {
@@ -170,7 +170,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
 export async function PUT(request: NextRequest): Promise<NextResponse> {
   try {
     await connectDB();
-    const body = await parseBody(request, updateMessageBodySchema);
+    const body = await parseNextRequestBody(request, updateMessageBodySchema);
     if (!body.ok) return body.response;
     const { messageId, isRead, isDeletedByReceiver, isDeletedBySender } =
       body.data;

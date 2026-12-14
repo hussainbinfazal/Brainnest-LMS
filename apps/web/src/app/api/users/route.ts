@@ -17,7 +17,7 @@ import crypto from "crypto";
 import mongoose from "mongoose";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 const resetPasswordBodySchema = z.object({ email: z.string().email() });
 
@@ -40,7 +40,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   await connectDB(process.env.MONGODB_URI!);
   const session = await mongoose.startSession();
   try {
-    const body = await parseBody(request, resetPasswordBodySchema);
+    const body = await parseNextRequestBody(request, resetPasswordBodySchema);
     if (!body.ok) return body.response;
     const { email } = body.data;
     const authSession: Session | null = await auth();

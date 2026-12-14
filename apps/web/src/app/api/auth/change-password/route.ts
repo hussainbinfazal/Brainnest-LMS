@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { getErrorMessage } from "@repo/shared";
 import {
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         true
       );
     }
-    const body = await parseBody(request, changePasswordBodySchema);
+    const body = await parseNextRequestBody(request, changePasswordBodySchema);
     if (!body.ok) return body.response;
 
     await connectDB(process.env.MONGODB_URI!);

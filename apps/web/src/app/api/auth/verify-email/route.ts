@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { workerApiLinks } from "@/utils/workerApiLinks";
 import { buildKey, CACHE_TTL, checkIp, checkUser, connectDB, getRedisClient, logger, passJobToWorker, SEND_CODE_EMAIL_IP_KEY, setCached, User, USER_EMAIL_VERIFIED_FLAG, VERIFY_EMAIL_IP_KEY, VERIFY_EMAIL_USER_KEY } from "@repo/shared/server";
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }, 429, undefined, undefined, true)
     };
 
-    const parsedBody = await parseBody(request, sendEmailBodySchema);
+    const parsedBody = await parseNextRequestBody(request, sendEmailBodySchema);
     if (!parsedBody.ok) {
         return parsedBody.response
     }
@@ -138,7 +138,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
         }, 429, undefined, undefined, true)
     };
 
-    const parsedBody = await parseBody(request, verifyEmailBodySchema);
+    const parsedBody = await parseNextRequestBody(request, verifyEmailBodySchema);
     if (!parsedBody.ok) {
         return parsedBody.response
     }

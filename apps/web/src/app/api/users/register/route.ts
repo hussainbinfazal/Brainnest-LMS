@@ -21,7 +21,7 @@ import bcrypt from "bcryptjs";
 
 import { HydratedDocument, Types } from "mongoose";
 import { signUpBase } from "@/utils/fieldsValidation/Auth/ZodAuthSchema";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import {
   failResponse,
   successResponse,
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
     // await setCached(USER_VERIFIED_FLAG.namespace, email, "1", 15 * 60) ///use this flag while new user registration for reminder
-    const body = await parseBody(request, registerBodySchema);
+    const body = await parseNextRequestBody(request, registerBodySchema);
     if (!body.ok) {
       logger.error("Failed to parse request body.");
       return body.response;

@@ -28,7 +28,7 @@ import {
   failResponse,
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import z from "zod";
 
 // import from shared config, same value as the client
@@ -100,7 +100,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       );
     }
 
-    let body = await parseBody(request, uploadInitRequestBodySchema);
+    let body = await parseNextRequestBody(request, uploadInitRequestBodySchema);
     if (!body.ok) return body.response;
     const { fileName, fileSize, purpose } = body.data; /// get file name, file size and purpose
     const type = RESOURCE_TYPE[purpose];

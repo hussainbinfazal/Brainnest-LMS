@@ -3,7 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const updateUserBodySchema = z.object({
@@ -130,7 +130,7 @@ export async function PUT(
   if (sessionUserId !== userId) {
     return failResponse({ message: 'something went wrong' }, 401, undefined, undefined, true)
   }
-  const body = await parseBody(request, updateUserBodySchema);
+  const body = await parseNextRequestBody(request, updateUserBodySchema);
   if (!body.ok) return body.response;
   const { finalUploadResult, name, phoneNumber, email: bodyEmail } = body.data.userData;
   const profileImagePublicId =

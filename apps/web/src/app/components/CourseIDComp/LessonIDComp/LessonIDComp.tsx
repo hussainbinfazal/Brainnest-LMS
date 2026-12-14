@@ -45,7 +45,6 @@ export const LeesonIdPageComp = ({
   const [course, setCourse] = useState<CCourse>(renderedCourse);
   const [currentLesson, setCurrentLesson] = useState<CLesson | null>(lesson);
   const playerRef = useRef<HTMLDivElement | null>(null);
-
   // Chat state
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isHoveringChatIcon, setIsHoveringChatIcon] = useState(false);

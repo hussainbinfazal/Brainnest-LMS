@@ -30,7 +30,7 @@ import {
 import { hashOtp } from "@/lib/OtpValidators";
 import { OTP_VERIFY_EMAIL_IP_KEY } from "@repo/shared/config/redisConfig/redisRateLimitKeys";
 import { verifyEmailBodySchema } from "@repo/shared/server";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 
 ///on first registration, there will be no email and user id
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
@@ -52,7 +52,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     );
   }
 
-  const body = await parseBody(request, verifyEmailBodySchema);
+  const body = await parseNextRequestBody(request, verifyEmailBodySchema);
   if (!body.ok) {
     logger.info("Invalid Payload", { ip });
     return body.response;

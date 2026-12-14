@@ -17,7 +17,7 @@ import {
   ORDER_CREATE_CART_IP_KEY,
   Order,
 } from "@repo/shared/server";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const createCartOrderBodySchema = z
@@ -79,7 +79,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       );
     }
 
-    const parsedBody = await parseBody(request, createCartOrderBodySchema);
+    const parsedBody = await parseNextRequestBody(request, createCartOrderBodySchema);
     if (!parsedBody.ok) return parsedBody.response;
     const { shippingAddress, paymentMethod, paymentResult } = parsedBody.data;
 

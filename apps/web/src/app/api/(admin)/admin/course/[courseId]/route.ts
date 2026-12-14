@@ -33,7 +33,7 @@ import mongoose, { Types } from "mongoose";
 import { diffDocuments } from "@/lib/helpers/genericDiff";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { updateCourseSchema } from "@/utils/fieldsValidation/Client/courseSchemaValidation";
 import { checkIp } from "@repo/shared/server";
 import {
@@ -434,7 +434,7 @@ export async function PATCH(
       true
     );
   }
-  const parsedBody = await parseBody(request, updateCourseBodySchema);
+  const parsedBody = await parseNextRequestBody(request, updateCourseBodySchema);
   if (!parsedBody.ok) return parsedBody.response;
   const body = parsedBody.data;
   const {
@@ -957,7 +957,7 @@ export async function PATCH(
 //             true
 //         );
 //     const userInSession: ISessionUser | null = authSession?.user;
-//     const parsedBody = await parseBody(request, updateCourseBodySchema);
+//     const parsedBody = await parseNextRequestBody(request, updateCourseBodySchema);
 //     if (!parsedBody.ok) return parsedBody.response;
 //     const body = parsedBody.data;
 //     if (!userInSession || !validateMongooseId({ userId: userInSession.id })) {

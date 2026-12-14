@@ -10,7 +10,7 @@ import {
   setCached,
   CACHE_TTL,
 } from "@repo/shared/config/redisConfig/cache-helper";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const updateUploadProgressBodySchema = z.object({
@@ -29,7 +29,7 @@ interface ProgressData {
 }
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   try {
-    const body = await parseBody(request, updateUploadProgressBodySchema);
+    const body = await parseNextRequestBody(request, updateUploadProgressBodySchema);
     if (!body.ok) return body.response;
     const { uploadId, uploadedBytes, index } = body.data;
     if (!uploadId || uploadedBytes === undefined || index === undefined) {

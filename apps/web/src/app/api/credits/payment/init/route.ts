@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { getRazorpay, ORDER_STATUS, PAYMENT_STATUS } from "@repo/payment";
 import { checkIp, checkUser, connectDB, CreditPack, ICreditPack, INIT_CREDITS_PAYMENT_IP_KEY, INIT_CREDITS_PAYMENT_USER_KEY, ISessionUser, logger, Order, Payment, validateMongooseId } from "@repo/shared/server";
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const user: ISessionUser = authSession?.user;
     const userId = user?.id;
     try {
-        const body = await parseBody(request, createBuyCreditOrderBodySchema);
+        const body = await parseNextRequestBody(request, createBuyCreditOrderBodySchema);
         if (!body.ok) {
             return body.response
         }

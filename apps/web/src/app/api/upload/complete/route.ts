@@ -16,7 +16,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import z from "zod";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 
 interface UploadSession {
   uploadId: string;
@@ -52,7 +52,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
         { "Retry-After": String(retryAfterSec) }
       );
     }
-    const body = await parseBody(request, completeRequestBodySchema); // This validate and parse the body according to the schema
+    const body = await parseNextRequestBody(request, completeRequestBodySchema); // This validate and parse the body according to the schema
     if (!body.ok) return body.response;
     const { uploadId, url } = body.data;
 

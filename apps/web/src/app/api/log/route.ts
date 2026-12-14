@@ -6,7 +6,7 @@ import { CustomNextRequest } from "@/types/server";
 import { logger } from "@repo/shared/server";
 import { Ilogger } from "@repo/shared/logger/logger";
 import { NextResponse } from "next/server";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const VALID_LOG_LEVELS = [
@@ -28,7 +28,7 @@ const logBodySchema = z.object({
 });
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   try {
-    const body = await parseBody(request, logBodySchema);
+    const body = await parseNextRequestBody(request, logBodySchema);
     if (!body.ok) return body.response;
     const { level, message, meta, timestamp, userAgent, url } = body.data;
 

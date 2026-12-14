@@ -24,7 +24,7 @@ import { validateMongooseId } from "@/utils/fieldsValidation/idValidator/idValid
 
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { workerApiLinks } from "@/utils/workerApiLinks";
@@ -168,7 +168,7 @@ export async function POST(
     if (!validateMongooseId({ courseId, lessonId })) {
       return failResponse({ message: "Invalid course or lesson Id" }, 400);
     }
-    const parsedBody = await parseBody(request, updateProgressBodySchema);
+    const parsedBody = await parseNextRequestBody(request, updateProgressBodySchema);
     if (!parsedBody.ok) {
       return parsedBody.response;
     }

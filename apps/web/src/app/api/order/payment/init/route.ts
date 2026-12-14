@@ -22,7 +22,7 @@ import { getRazorpay, ORDER_STATUS, PAYMENT_STATUS } from "@repo/payment";
 import mongoose from "mongoose";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 const createOrderBodySchema = z.object({
   courseId: z.string().min(1),
@@ -86,7 +86,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     );
   }
   try {
-    const body = await parseBody(request, createOrderBodySchema);
+    const body = await parseNextRequestBody(request, createOrderBodySchema);
     if (!body.ok) return body.response;
     const { courseId } = body.data;
     if (!validateMongooseId({ courseId }))

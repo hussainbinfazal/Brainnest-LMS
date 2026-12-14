@@ -2,7 +2,7 @@
 import { auth } from "@/auth";
 import { failResponse } from "@/lib/helpers/failResponseHelper";
 import { buildKey, checkIp, checkUser, getRedisClient, logger, PASSWORD_RESET_TOKEN, PASSWORD_RESET_USER, setCached, USER_EMAIL_VERIFIED_FLAG, VERIFY_RESET_EMAIL_IP_KEY } from "@repo/shared/server";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
@@ -24,7 +24,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
         return failResponse({ success: false, message: "Unauthorized" }, 401, undefined, undefined, true);
     }
     const userId = session.user.id;
-    const body = await parseBody(request, verifyResetEmailBodySchema);
+    const body = await parseNextRequestBody(request, verifyResetEmailBodySchema);
     if (!body.ok) return body.response;
     const { token, userId: requestUserId } = body.data;
     if (requestUserId === userId) return failResponse({ message: "Invalid or expired link" }, 400);

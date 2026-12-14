@@ -7,7 +7,7 @@ import {
 
 import { buildKey, CACHE_TTL, checkIp, checkUser, getCached, getRedisClient, logger, PASSWORD_RESET_TOKEN, PASSWORD_RESET_USER, RESET_EMAIL_IP_KEY, RESET_EMAIL_USER_KEY, setUpsertCached, UserToken } from "@repo/shared/server";
 import { NextRequest, NextResponse } from "next/server";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { passJobToWorker } from "@repo/shared/server";
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         true
       );
     }
-    const body = await parseBody(request, sendResetEmailBodySchema);
+    const body = await parseNextRequestBody(request, sendResetEmailBodySchema);
     if (!body.ok) return body.response;
     const { emailType } = body.data;
     // await UserToken.deleteMany({

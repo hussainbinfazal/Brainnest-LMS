@@ -3,7 +3,7 @@ import {
   failResponse,
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { LEVELS } from "@/locales/locales";
 import { ISessionUser } from "@/types/server";
 import { workerApiLinks } from "@/utils/workerApiLinks";
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
         true
       );
 
-    const body = await parseBody(request, lessonDraftRequestSchema);
+    const body = await parseNextRequestBody(request, lessonDraftRequestSchema);
     if (!body.ok) return body.response;
 
     await passJobToWorker(

@@ -17,7 +17,7 @@ import { CustomNextRequest, ISessionUser } from "@/types/server";
 import mongoose from "mongoose";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const createReviewBodySchema = z.object({
@@ -85,7 +85,7 @@ export async function POST(
         undefined,
         true
       );
-    const body = await parseBody(request, createReviewBodySchema);
+    const body = await parseNextRequestBody(request, createReviewBodySchema);
     if (!body.ok) return body.response;
     const { rating, comment } = body.data;
     if (!rating || !comment) {
@@ -276,7 +276,7 @@ export async function PUT(
         true
       );
     }
-    const body = await parseBody(request, updateReviewBodySchema);
+    const body = await parseNextRequestBody(request, updateReviewBodySchema);
     if (!body.ok) return body.response;
     const { reviewId, rating, comment } = body.data;
 

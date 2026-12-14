@@ -13,7 +13,7 @@ import {
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
-import { parseBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 
 const updateOrderBodySchema = z.object({
@@ -37,7 +37,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
       true
     );
   try {
-    const body = await parseBody(request, updateOrderBodySchema);
+    const body = await parseNextRequestBody(request, updateOrderBodySchema);
     if (!body.ok) return body.response;
     const { orderId, status } = body.data;
 
