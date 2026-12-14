@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { Send, Bot, User, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useChatbotComp } from '@/hooks/useChatbotComp';
+import { useAuthStore } from '@/lib/store/usersStore/useAuthStore';
+import { useSession } from 'next-auth/react';
 
 type Message = {
     id: string;
@@ -12,6 +15,8 @@ type Message = {
 
 type AiChatCompProps = {
     aiChat?: Message[];
+    courseId: string,
+    lessonId: string,
     lessonTranscript?: any[];
     className?: string;
 };
@@ -22,11 +27,24 @@ export const AIChatBotComp = ({
         { id: '2', role: 'user', content: 'Can you explain the main concept of this lesson?' },
         { id: '3', role: 'assistant', content: 'Certainly! This lesson focuses on the core principles of MERN stack integration...' }
     ],
+    courseId,
+    lessonId,
     className
 }: AiChatCompProps) => {
-    const [messages, setMessages] = useState<Message[]>(aiChat);
+    // const [messages, setMessages] = useState<Message[]>(aiChat);
     const [input, setInput] = useState('');
-
+    const authUser = useAuthStore((state) => state.authUser)
+    const { data: session, status } = useSession()
+    const [lessonCurrentTimestamp, setLessonCurrentTimestamp] = useState<number>(0)
+    let messagesPerPageLimit: number = 10
+    const userId = session?.user ? session?.user?.id : authUser?._id
+    const { messages, isLoading, error, sendMessage, clearMessages, retryLastMessage, loadMoreMessages, hasMoreMessages, sentinelRef, isLoadingMore } = useChatbotComp({
+        courseId: courseId,
+        lessonId: lessonId,
+        lessonTimestamp: lessonCurrentTimestamp,
+        userId: userId,
+        messagesPerPage: messagesPerPageLimit
+    })
     return (
         <div className={cn('flex flex-col h-125 w-full max-w-md bg-card border border-border rounded-xl shadow-lg overflow-hidden', className)}>
             {/* Header */}
@@ -45,7 +63,7 @@ export const AIChatBotComp = ({
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {messages.map((msg) => (
-                    <div key={msg.id} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
+                    <div key={msg._id} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${msg.role === 'assistant' ? 'bg-primary/10 text-primary' : 'bg-secondary text-secondary-foreground'
                             }`}>
                             {msg.role === 'assistant' ? <Bot size={16} /> : <User size={16} />}

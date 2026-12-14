@@ -256,6 +256,8 @@ export const LeesonIdPageComp = ({
         {isChatOpen && (
           <div className="fixed bottom-18 right-6 z-50 w-full max-w-md animate-slide-up">
             <AIChatBotComp
+            courseId={courseId}
+            lessonId={lessonId}
               className="shadow-2xl border border-border"
             />
           </div>
