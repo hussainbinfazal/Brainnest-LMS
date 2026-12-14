@@ -4,7 +4,7 @@ import { Schema, model, models } from "mongoose";
 const aiMessageSchema = new Schema(
     {
         // Which student this message belongs to
-        userId: { type: Schema.Types.ObjectId, required: true, index: true },
+        userId: { type: Schema.Types.ObjectId, required: true },
         // Which course the chat was scoped to
         courseId: { type: Schema.Types.ObjectId, required: true },
         // Which lesson the student was on (used to scope the escalation snapshot)
@@ -12,7 +12,12 @@ const aiMessageSchema = new Schema(
         // Who wrote the message: the student or the AI
         role: { type: String, enum: ["user", "assistant"], required: true },
         // The actual message text
-        content: { type: String, required: true },
+        content: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: [20_000, "Message cannot exceed 20,000 characters"],
+        },
         // The date MongoDB checks to decide when to delete this document (must be a Date type)
         expiresAt: {
             type: Date,
