@@ -13,6 +13,7 @@
     "seed:dev-users": "tsx src/dev/seed-devUsers.ts"
   },
   "dependencies": {
+    "@repo/ai-service": "workspace:*",
     "@hookform/resolvers": "^5.0.1",
     "@next/env": "^16.3.6",
     "@radix-ui/react-accordion": "^1.2.8",

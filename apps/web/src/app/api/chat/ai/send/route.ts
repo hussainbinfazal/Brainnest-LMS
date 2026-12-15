@@ -1,18 +1,27 @@
 import { auth } from '@/auth';
-import { AiMessage, checkIp, connectDB, LessonTranscript } from '@repo/shared/server';
+import { AiConversation, AiMessage, checkIp, checkUser, connectDB, LessonTranscript, logger, refundDailyAiMessage, refundUserMessage, reserveDailyAiMessage, reserveUserMessage, userCourse } from '@repo/shared/server';
+import { aiService } from '@repo/ai-service';
 import { AI_CHAT_MESSAGE_IP_KEY, AI_CHAT_MESSAGE_USER_KEY } from '@repo/shared/server';
 import { ISessionUser } from '@repo/shared/types';
 import { Session } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { CAiMessage } from '@/types/client';
 import z from 'zod';
+import { Types } from 'mongoose';
 import { failResponse, successResponse } from '@/lib/helpers/failResponseHelper';
 import { parseNextRequestBody } from '@/lib/helpers/bodyValidatoryHelper';
+const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+
+// Request body schema with strict bounds
 const getChatMessageRequestSchema = z.object({
-    courseId: z.string().min(1),
-    lessonId: z.string().min(1),
-    content: z.string().min(1),
-    timestamp: z.number().optional(),
+    // Valid course id only
+    courseId: objectId,
+    // Valid lesson id only
+    lessonId: objectId,
+    // Trim first, then enforce length so whitespace-only input is rejected
+    content: z.string().trim().min(1).max(2000),
+    // Video position in seconds; must be finite and non-negative
+    timestamp: z.number().finite().nonnegative().optional(),
 });
 export async function POST(request: NextRequest): Promise<NextResponse> {
     try {
@@ -51,10 +60,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 undefined,
                 true
             );
-
         // Also check user-based rate limit
-        const { allowed: userAllowed, retryAfterSec: userRetryAfterSec } = await checkIp(
-            request,
+        const userId: string = sessionUser.id;
+        const { allowed: userAllowed, retryAfterSec: userRetryAfterSec } = await checkUser(
+            userId,
             AI_CHAT_MESSAGE_USER_KEY.namespace,
             AI_CHAT_MESSAGE_USER_KEY.max,
             AI_CHAT_MESSAGE_USER_KEY.windowSec,
@@ -76,53 +85,106 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
         // Verify user has access to this course/lesson
         // (Add your enrollment check here if needed)
-
-        // 1. Save user message
-        const userMessage = new AiMessage({
+        const isEnrolled = await userCourse.exists({
             userId: sessionUser._id,
-            courseId,
-            lessonId,
-            role: 'user',
-            content: content.trim(),
-            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-        }).save();
-
-        // 2. Get context for AI (transcript, vector search, etc.)
-        // For now, fetch lesson transcript
-        const transcript = await LessonTranscript.findOne({
-            courseId,
-            lessonId,
-            status: 'completed',
-        }).lean();
-        try {
-            // One atomic operation: find an open conversation under the cap, or create it
-            const convo = await AiConversation.findOneAndUpdate(
-                // Match only an active conversation that still has questions left
-                { userId, courseId, lessonId, status: "active", userMessageCount: { $lt: MAX_USER_MESSAGES } },
-                // Add one to the counter in the same operation
-                { $inc: { userMessageCount: 1 } },
-                // upsert creates the document the first time; new returns the updated version
-                { upsert: true, new: true }
-            );
-            // Tell the route this question is allowed and whether it is the last one
-            return { allowed: true, used: convo.userMessageCount, isLast: convo.userMessageCount >= MAX_USER_MESSAGES };
-        } catch (err: any) {
-            // Code 11000 = duplicate key: the document exists but is full or escalated, so the upsert tried a second insert
-            if (err?.code === 11000) return { allowed: false };
-            await AiConversation.updateOne(
-                { userId, courseId, lessonId, userMessageCount: { $gt: 0 } },
-                { $inc: { userMessageCount: -1 } }
-            );
-            // Any other error is a real failure, so let the route handle it
-            throw err;
-        }
-        // 3. Call AI service
-        const aiResponse = await aiService.generateChatResponse({
-            userMessage: content.trim(),
-            lessonTranscript: transcript?.lessonTranscript || '',
-            timestamp: timestamp || 0,
+            courseId: courseId,
+            isEnrolled: {
+                $ne: false
+            },
         });
-        ///Store ai summary of chat for escalation while directing user to move to instructor
+        if (!isEnrolled) {
+            logger.warn("Unenrolled access attempt", { isEnrolled, ip })
+            return failResponse({ message: 'Please enroll in this course first' }, 400)
+        }
+        const userIdObject = new Types.ObjectId(sessionUser._id);
+        const courseIdObject = new Types.ObjectId(courseId);
+        const lessonIdObject = new Types.ObjectId(lessonId);
+
+        // 1. Reserve both daily and lesson-specific quota before doing work
+        const dailyReservation = await reserveDailyAiMessage(userIdObject);
+        if (!dailyReservation.allowed) {
+            return failResponse(
+                { message: 'Daily AI message limit reached', resetsAt: dailyReservation.resetsAt.toISOString() },
+                429
+            );
+        }
+
+        const lessonReservation = await reserveUserMessage(
+            userIdObject,
+            courseIdObject,
+            lessonIdObject
+        );
+        if (!lessonReservation.allowed) {
+            await refundDailyAiMessage(userIdObject, dailyReservation.dayKey);
+            return failResponse(
+                { message: 'This lesson AI chat limit has been reached' },
+                429
+            );
+        }
+
+        // 2. Save the user message, fetch context, and call AI
+        let userMessage;
+        let aiMessage;
+        try {
+            // userMessage = await new AiMessage({
+            //     userId: sessionUser._id,
+            //     courseId,
+            //     lessonId,
+            //     role: 'user',
+            //     content: content.trim(),
+            //     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            // }).save();
+
+            const transcript = await LessonTranscript.findOne({
+                courseId,
+                lessonId,
+                status: 'completed',
+            }).lean();
+            const recentMessages = await AiMessage.find({
+                userId: sessionUser._id,
+                courseId,
+                lessonId,
+            })
+                .sort({ createdAt: -1 })
+                .limit(3)
+                .lean();
+            const aiResponse = await aiService.generateChatResponse({
+                userMessage: content.trim(),
+                lessonTranscript: transcript?.lessonTranscript ?? '',
+                timestamp: timestamp ?? 0,
+                courseId,
+                lessonId,
+                history: recentMessages.reverse(),
+                signal: AbortSignal.timeout(30_000),
+
+            });
+
+            const [userMessage, aiMessage] = await AiMessage.insertMany([
+                // The user's message
+                { userId, courseId, lessonId, role: 'user', content, expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
+                // The assistant's reply
+                { userId, courseId, lessonId, role: 'assistant', content: aiResponse.content, expiresAt: AbortSignal.timeout(30_000) },
+            ]);
+            // aiMessage = await new AiMessage({
+            //     userId: sessionUser._id,
+            //     courseId,
+            //     lessonId,
+            //     role: 'assistant',
+            //     content: aiResponse.content,
+            //     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            // }).save();
+        } catch (error) {
+            await refundUserMessage(userIdObject, courseIdObject, lessonIdObject);
+            await refundDailyAiMessage(userIdObject, dailyReservation.dayKey);
+            throw error;
+        }
+
+        if (lessonReservation.isLast) {
+            await AiConversation.updateOne(
+                { userId: userIdObject, courseId: new Types.ObjectId(courseId), lessonId: new Types.ObjectId(lessonId) },
+                { $set: { status: 'escalated' } }
+            );
+        }
 
         // Format response
         const formatMessage = (msg: any): CAiMessage => ({

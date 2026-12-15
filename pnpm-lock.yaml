@@ -338,7 +338,7 @@ importers:
         version: 8.0.7(lru-cache@10.4.3)(react-dom@16.14.0(react@16.14.0))(react@16.14.0)(supports-color@8.1.1)
       bullmq:
         specifier: ^5.79.0
-        version: 5.80.10(supports-color@8.1.1)
+        version: 5.80.10(redis@6.4.0)(supports-color@8.1.1)
       cloudinary:
         specifier: ^2.10.0
         version: 2.10.0
@@ -466,6 +466,9 @@ importers:
       '@react-pdf-viewer/core':
         specifier: ^3.12.0
         version: 3.12.0(pdfjs-dist@3.11.174(supports-color@8.1.1))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@repo/ai-service':
+        specifier: workspace:*
+        version: link:../../packages/ai-service
       '@tiptap/extension-underline':
         specifier: ^2.12.0
         version: 2.27.2(@tiptap/core@2.27.2(@tiptap/pm@2.27.2))
@@ -739,7 +742,7 @@ importers:
     dependencies:
       '@langchain/community':
         specifier: ^1.1.29
-        version: 1.1.29(@browserbasehq/sdk@2.16.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.61.1)(deepmerge@4.3.1)(dotenv@17.4.2)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(zod@4.6.5))(@ibm-cloud/watsonx-ai@1.7.15(supports-color@8.1.1))(@langchain/core@1.2.3(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(ws@8.21.1))(@upstash/redis@1.38.0)(@xenova/transformers@2.17.2)(cheerio@1.2.0)(crypto-js@4.2.0)(ibm-cloud-sdk-core@5.6.0(supports-color@8.1.1))(ignore@7.0.6)(ioredis@5.11.1(supports-color@8.1.1))(jsdom@26.1.0(canvas@3.2.3)(supports-color@8.1.1))(jsonwebtoken@9.0.3)(lodash@4.18.1)(mongodb@7.2.0)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(playwright@1.61.1)(ws@8.21.1)
+        version: 1.1.29(@browserbasehq/sdk@2.16.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.61.1)(deepmerge@4.3.1)(dotenv@17.4.2)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(zod@4.6.5))(@ibm-cloud/watsonx-ai@1.7.15(supports-color@8.1.1))(@langchain/core@1.2.3(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(ws@8.21.1))(@upstash/redis@1.38.0)(@xenova/transformers@2.17.2)(cheerio@1.2.0)(crypto-js@4.2.0)(ibm-cloud-sdk-core@5.6.0(supports-color@8.1.1))(ignore@7.0.6)(ioredis@5.11.1(supports-color@8.1.1))(jsdom@26.1.0(canvas@3.2.3)(supports-color@8.1.1))(jsonwebtoken@9.0.3)(lodash@4.18.1)(mongodb@7.2.0)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(playwright@1.61.1)(redis@6.4.0)(ws@8.21.1)
       '@langchain/core':
         specifier: ^1.2.3
         version: 1.2.3(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(ws@8.21.1)
@@ -766,7 +769,7 @@ importers:
         version: 2.17.2
       bullmq:
         specifier: ^5.79.0
-        version: 5.80.10(supports-color@8.1.1)
+        version: 5.80.10(redis@6.4.0)(supports-color@8.1.1)
       cheerio:
         specifier: ^1.2.0
         version: 1.2.0
@@ -840,7 +843,7 @@ importers:
         version: 3.0.3
       bullmq:
         specifier: ^5.79.0
-        version: 5.80.10(supports-color@8.1.1)
+        version: 5.80.10(redis@6.4.0)(supports-color@8.1.1)
       cloudinary:
         specifier: ^2.10.0
         version: 2.10.0
@@ -9549,7 +9552,7 @@ snapshots:
       - openai
       - ws
 
-  '@langchain/community@1.1.29(@browserbasehq/sdk@2.16.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.61.1)(deepmerge@4.3.1)(dotenv@17.4.2)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(zod@4.6.5))(@ibm-cloud/watsonx-ai@1.7.15(supports-color@8.1.1))(@langchain/core@1.2.3(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(ws@8.21.1))(@upstash/redis@1.38.0)(@xenova/transformers@2.17.2)(cheerio@1.2.0)(crypto-js@4.2.0)(ibm-cloud-sdk-core@5.6.0(supports-color@8.1.1))(ignore@7.0.6)(ioredis@5.11.1(supports-color@8.1.1))(jsdom@26.1.0(canvas@3.2.3)(supports-color@8.1.1))(jsonwebtoken@9.0.3)(lodash@4.18.1)(mongodb@7.2.0)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(playwright@1.61.1)(ws@8.21.1)':
+  '@langchain/community@1.1.29(@browserbasehq/sdk@2.16.0)(@browserbasehq/stagehand@1.14.0(@playwright/test@1.61.1)(deepmerge@4.3.1)(dotenv@17.4.2)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(zod@4.6.5))(@ibm-cloud/watsonx-ai@1.7.15(supports-color@8.1.1))(@langchain/core@1.2.3(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(ws@8.21.1))(@upstash/redis@1.38.0)(@xenova/transformers@2.17.2)(cheerio@1.2.0)(crypto-js@4.2.0)(ibm-cloud-sdk-core@5.6.0(supports-color@8.1.1))(ignore@7.0.6)(ioredis@5.11.1(supports-color@8.1.1))(jsdom@26.1.0(canvas@3.2.3)(supports-color@8.1.1))(jsonwebtoken@9.0.3)(lodash@4.18.1)(mongodb@7.2.0)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(playwright@1.61.1)(redis@6.4.0)(ws@8.21.1)':
     dependencies:
       '@browserbasehq/stagehand': 1.14.0(@playwright/test@1.61.1)(deepmerge@4.3.1)(dotenv@17.4.2)(openai@6.48.0(ws@8.21.1)(zod@4.6.5))(zod@4.6.5)
       '@ibm-cloud/watsonx-ai': 1.7.15(supports-color@8.1.1)
@@ -9578,6 +9581,7 @@ snapshots:
       lodash: 4.18.1
       mongodb: 7.2.0
       playwright: 1.61.1
+      redis: 6.4.0
       ws: 8.21.1
     transitivePeerDependencies:
       - '@opentelemetry/api'
@@ -11908,17 +11912,6 @@ snapshots:
       tslib: 2.8.1
     optionalDependencies:
       redis: 6.4.0
-    transitivePeerDependencies:
-      - supports-color
-
-  bullmq@5.80.10(supports-color@8.1.1):
-    dependencies:
-      cron-parser: 4.9.0
-      ioredis: 5.11.1(supports-color@8.1.1)
-      msgpackr: 2.0.4
-      node-abort-controller: 3.1.1
-      semver: 7.8.5
-      tslib: 2.8.1
     transitivePeerDependencies:
       - supports-color
 

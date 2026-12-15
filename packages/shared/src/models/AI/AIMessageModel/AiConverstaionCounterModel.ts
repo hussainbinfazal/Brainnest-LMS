@@ -50,6 +50,90 @@ export const AiConversation =
     (models.AiConversation as Model<IAiConversation>) ||
     model<IAiConversation>("AiConversation", aiConversationSchema);
 
+export const MAX_DAILY_AI_MESSAGES = 5;
+
+interface IAiDailyUsage {
+    userId: Types.ObjectId;
+    dayKey: string;
+    messageCount: number;
+    expiresAt: Date;
+}
+
+const aiDailyUsageSchema = new Schema<IAiDailyUsage>(
+    {
+        userId: { type: Schema.Types.ObjectId, required: true },
+        dayKey: { type: String, required: true },
+        messageCount: { type: Number, default: 0, min: 0 },
+        expiresAt: { type: Date, required: true },
+    },
+    { timestamps: true }
+);
+
+aiDailyUsageSchema.index({ userId: 1, dayKey: 1 }, { unique: true });
+aiDailyUsageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+
+const AiDailyUsage =
+    (models.AiDailyUsage as Model<IAiDailyUsage>) ||
+    model<IAiDailyUsage>("AiDailyUsage", aiDailyUsageSchema);
+
+type DailyReservation =
+    | { allowed: true; used: number; dayKey: string; resetsAt: Date }
+    | { allowed: false; dayKey: string; resetsAt: Date };
+
+export async function reserveDailyAiMessage(
+    userId: Types.ObjectId,
+    now: Date = new Date()
+): Promise<DailyReservation> {
+    const dayKey = now.toISOString().slice(0, 10);
+    const resetsAt = new Date(Date.UTC(
+        now.getUTCFullYear(),
+        now.getUTCMonth(),
+        now.getUTCDate() + 1
+    ));
+    const filter = {
+        userId,
+        dayKey,
+        messageCount: { $lt: MAX_DAILY_AI_MESSAGES },
+    };
+    const update = {
+        $inc: { messageCount: 1 },
+        $setOnInsert: { expiresAt: resetsAt },
+    };
+
+    try {
+        const usage = await AiDailyUsage.findOneAndUpdate(filter, update, {
+            new: true,
+            upsert: true,
+        });
+        return { allowed: true, used: usage.messageCount, dayKey, resetsAt };
+    } catch (error: unknown) {
+        if (
+            typeof error !== "object" ||
+            error === null ||
+            !("code" in error) ||
+            error.code !== 11000
+        ) {
+            throw error;
+        }
+
+        const usage = await AiDailyUsage.findOneAndUpdate(filter, update, {
+            new: true,
+        });
+        if (!usage) return { allowed: false, dayKey, resetsAt };
+        return { allowed: true, used: usage.messageCount, dayKey, resetsAt };
+    }
+}
+
+export async function refundDailyAiMessage(
+    userId: Types.ObjectId,
+    dayKey: string
+): Promise<void> {
+    await AiDailyUsage.updateOne(
+        { userId, dayKey, messageCount: { $gt: 0 } },
+        { $inc: { messageCount: -1 } }
+    );
+}
+
 // Result of trying to use one of the student's questions
 type ReserveResult = { allowed: true; used: number; isLast: boolean } | { allowed: false };
 
