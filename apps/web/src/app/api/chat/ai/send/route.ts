@@ -2,7 +2,8 @@ import { auth } from '@/auth';
 import { AiConversation, AiMessage, checkIp, checkUser, connectDB, LessonTranscript, logger, refundDailyAiMessage, refundUserMessage, reserveDailyAiMessage, reserveUserMessage, userCourse } from '@repo/shared/server';
 import { aiService } from '@repo/ai-service';
 import { AI_CHAT_MESSAGE_IP_KEY, AI_CHAT_MESSAGE_USER_KEY } from '@repo/shared/server';
-import { ISessionUser } from '@repo/shared/types';
+import { IAiMessage, ISessionUser } from '@repo/shared/types';
+import { ILessonTranscript } from '@repo/shared/models';
 import { Session } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { CAiMessage } from '@/types/client';
@@ -135,12 +136,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             //     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
             // }).save();
 
-            const transcript = await LessonTranscript.findOne({
+            const transcript: ILessonTranscript = await LessonTranscript.findOne({
                 courseId,
                 lessonId,
                 status: 'completed',
             }).lean();
-            const recentMessages = await AiMessage.find({
+            const recentMessages: IAiMessage[] = await AiMessage.find({
                 userId: sessionUser._id,
                 courseId,
                 lessonId,
@@ -159,20 +160,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
             });
 
-            const [userMessage, aiMessage] = await AiMessage.insertMany([
+            const [newUserMessage, newAiMessage] = await AiMessage.insertMany([
                 // The user's message
                 { userId, courseId, lessonId, role: 'user', content, expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
                 // The assistant's reply
                 { userId, courseId, lessonId, role: 'assistant', content: aiResponse.content, expiresAt: AbortSignal.timeout(30_000) },
             ]);
-            // aiMessage = await new AiMessage({
-            //     userId: sessionUser._id,
-            //     courseId,
-            //     lessonId,
-            //     role: 'assistant',
-            //     content: aiResponse.content,
-            //     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-            // }).save();
+            userMessage = newUserMessage;
+            aiMessage = newAiMessage;
+
         } catch (error) {
             await refundUserMessage(userIdObject, courseIdObject, lessonIdObject);
             await refundDailyAiMessage(userIdObject, dailyReservation.dayKey);

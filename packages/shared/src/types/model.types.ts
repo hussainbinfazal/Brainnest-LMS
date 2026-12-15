@@ -1,5 +1,18 @@
 import mongoose, { Document, HydratedDocument, Types, Model } from 'mongoose';
-
+export type ILessonTranscript = {
+    courseId: string;
+    lessonId: string;
+    lessonTranscript: string;
+    lessonPreviewTranscript: string;
+    lessonSegments: TranscriptSegment[];
+    lessonPreviewSegments: TranscriptSegment[];
+    status: string;
+};
+export type TranscriptSegment = {
+    start: number;
+    end: number;
+    text: string;
+};
 export interface ICourse {
   _id: Types.ObjectId;
   title: string;

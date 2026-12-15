@@ -1,22 +1,11 @@
 import { Model, Schema, model, models } from 'mongoose';
 
 import { CourseTranscriptStatus } from './Enums';
+import { ILessonTranscript } from 'src/types';
 
-type TranscriptSegment = {
-    start: number;
-    end: number;
-    text: string;
-};
 
-type ILessonTranscript = {
-    courseId: string;
-    lessonId: string;
-    lessonTranscript: string;
-    lessonPreviewTranscript: string;
-    lessonSegments: TranscriptSegment[];
-    lessonPreviewSegments: TranscriptSegment[];
-    status: string;
-};
+
+
 const LessonTranscriptSchema = new Schema<ILessonTranscript>(
     {
         courseId: {

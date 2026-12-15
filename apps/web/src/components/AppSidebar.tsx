@@ -111,10 +111,10 @@ export function AppSidebar() {
             </Button>
 
             {isAuth &&
-              (isAuth.role === USER_ROLE.INSTRUCTOR ? (
+              (isAuth.role === USER_ROLE.INSTRUCTOR || isAuth.role === USER_ROLE.ADMIN ? (
                 <Link href="instructor/course/manage">
                   <Button className=" rounded-sm" variant="default" size="sm">
-                    Manage
+                    Manage Courses
                   </Button>
                 </Link>
               ) : (
