@@ -153,7 +153,7 @@ export function buildRagChainForTutor(
       ragResponse: tutorRagResponse,
     });
     return tutorRagResponse;
-  } catch (error) {
+  } catch (error: unknown) {
     console.log('Error building RAG chain for tutor', {
       error,
       message: error instanceof Error ? error.message : 'Unknown error',

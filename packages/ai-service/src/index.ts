@@ -1,8 +1,9 @@
 import { configDotenv } from 'dotenv';
 import { llm } from './LLM/llm';
-import { buildRagChain } from './RAG/rag';
+import { buildRagChain, buildRagChainForTutor } from './RAG/rag';
 import { getVectorStore } from './VectorDB/vectorDb';
 import { IAiMessage } from '@repo/shared/types';
+import { AIMessage, HumanMessage } from 'langchain';
 
 // console.log("=== DEBUG START ===");
 // console.log("cwd:", process.cwd());
@@ -36,14 +37,19 @@ export async function generateChatResponse(input: ChatResponseInput): Promise<Ch
   const question = timestamp > 0
     ? `The student is asking at approximately ${timestamp} seconds into the lesson.\n\n${userMessage}`
     : userMessage;
-  const messagesHistory = input.history
+  const messagesHistory = input.history.map(({ role, content }) =>
+    role === 'assistant' ? new AIMessage(content) : new HumanMessage(content)
+  );
   try {
     const vectorStore = await getVectorStore();
-    const ragChain = buildRagChain(vectorStore, {
+    const ragChain = buildRagChainForTutor(vectorStore, {
       courseId: { $eq: input.courseId },
       lessonId: { $eq: input.lessonId },
     });
-    const content = await ragChain.invoke(question, { signal: input.signal });
+    const content = await ragChain.invoke(
+      { question, history: messagesHistory },
+      { signal: input.signal }
+    );
     return { content: content.trim(), source: 'rag' };
   } catch (error) {
     const transcript = input.lessonTranscript?.trim();
