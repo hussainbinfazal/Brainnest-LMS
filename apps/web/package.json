@@ -13,7 +13,6 @@
     "seed:dev-users": "tsx src/dev/seed-devUsers.ts"
   },
   "dependencies": {
-    "@repo/ai-service": "workspace:*",
     "@hookform/resolvers": "^5.0.1",
     "@next/env": "^16.3.6",
     "@radix-ui/react-accordion": "^1.2.8",
@@ -30,6 +29,7 @@
     "@radix-ui/react-tabs": "^1.1.9",
     "@radix-ui/react-tooltip": "^1.2.6",
     "@react-pdf-viewer/core": "^3.12.0",
+    "@repo/ai-service": "workspace:*",
     "@tiptap/extension-underline": "^2.12.0",
     "@tiptap/pm": "^2.12.0",
     "@tiptap/react": "^2.12.0",
@@ -75,10 +75,12 @@
     "react-hook-form": "^7.56.2",
     "react-icons": "^5.5.0",
     "react-image-crop": "^11.0.10",
+    "react-markdown": "^10.1.0",
     "react-pdf": "^9.2.1",
     "react-player": "^2.16.0",
     "react-quill": "^2.0.0",
     "react-spinners": "^0.17.0",
+    "remark-gfm": "^4.0.1",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
     "sonner": "^2.0.7",

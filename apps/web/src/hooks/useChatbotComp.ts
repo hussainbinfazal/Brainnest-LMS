@@ -65,9 +65,9 @@ export function useChatbotComp({
                 limit: String(messagesPerPage),
                 ...(lessonTimestamp && { timestamp: String(lessonTimestamp) }),
             });
-
             const response = await axios.get(`/api/chat/ai/messages?${params}`);
-            const data = response.data;
+            const payload = response.data.data;
+            const data = payload.cachedMessages ?? payload;
 
             const formattedMessages = (data.messages || []).map((msg: any) => ({
                 ...msg,
@@ -161,7 +161,7 @@ export function useChatbotComp({
                 signal: abortControllerRef.current.signal,
             });
 
-            const data = response.data;
+            const data = response.data.data;
 
             // Replace optimistic message with server response
             setMessages(prev => prev.map(msg =>

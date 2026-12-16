@@ -469,14 +469,14 @@ export default function ChatPageComp({
       <div className="w-full h-[95%] flex justify-between items-start overflow-none bg-black">
         <div
           className={`flex flex-col  justify-start h-full overflow-hidden ${
-            isCollapsed ? "w-[80px]" : "w-[300px]"
+            isCollapsed ? "w-20" : "w-75"
           } bg-black dark:bg-black  gap-2`}
         >
           {isLoading ? (
-            <Skeleton className="w-full !h-full py-3" />
+            <Skeleton className="w-full h-full py-3" />
           ) : (
             <div className="w-full h-full  overflow-y-none border-r bg-black ">
-              <div className=" h-full w-full !bg-black !flex">
+              <div className=" h-full w-full bg-black !flex">
                 <div
                   className={`transition-all duration-300 h-full flex flex-col relative bg-black gap-2 ${
                     isCollapsed ? "w-[80px] pr-3" : "w-[300px]"
