@@ -23,7 +23,7 @@ export type ChatResponseInput = {
 
 export type ChatResponse = {
   content: string;
-  source: 'rag' | 'transcript';
+  source: 'rag' | 'fallback';
 };
 
 export async function generateChatResponse(input: ChatResponseInput): Promise<ChatResponse> {
@@ -53,8 +53,8 @@ export async function generateChatResponse(input: ChatResponseInput): Promise<Ch
     return { content: content.trim(), source: 'rag' };
   } catch (error) {
     const transcript = input.lessonTranscript?.trim();
-    if (!transcript) throw error;
-    const fallbackPrompt = `You are a lesson tutor. Answer using only this lesson transcript context.
+    const fallbackPrompt = transcript
+      ? `You are a lesson tutor. Answer using only this lesson transcript context.
 Be concise and helpful. If the transcript does not contain enough information, say that clearly.
 Do not invent facts.
 
@@ -63,8 +63,14 @@ ${transcript}
 
 Student question:
 ${question}`
+      : `You are a helpful lesson tutor. The lesson context could not be retrieved.
+Answer the student's question using general knowledge. Be clear that your answer may not reflect the specific lesson.
+Be concise and helpful, and do not invent facts.
+
+Student question:
+${question}`;
     const response = await llm.invoke(fallbackPrompt, { signal: input.signal });
-    return { content: String(response.content).trim(), source: 'transcript' };
+    return { content: String(response.content).trim(), source: 'fallback' };
   }
 }
 

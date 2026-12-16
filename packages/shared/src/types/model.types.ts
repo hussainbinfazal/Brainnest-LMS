@@ -13,6 +13,7 @@ export type TranscriptSegment = {
     end: number;
     text: string;
 };
+
 export interface ICourse {
   _id: Types.ObjectId;
   title: string;

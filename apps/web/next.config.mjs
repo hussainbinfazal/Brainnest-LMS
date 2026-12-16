@@ -1,6 +1,15 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
+// const require = createRequire(import.meta.url);
+// const { loadEnvConfig } = require('@next/env');
+// const aiServiceDir = fileURLToPath(
+//   new URL('../../packages/ai-service', import.meta.url),
+// );
+// loadEnvConfig(aiServiceDir);
+
+const nextConfig = {
   images: {
     remotePatterns: [
       {
