@@ -1,8 +1,24 @@
 import { auth } from '@/auth';
-import { AiConversation, AiMessage, checkIp, checkUser, connectDB, LessonTranscript, logger, refundDailyAiMessage, refundUserMessage, reserveDailyAiMessage, reserveUserMessage, userCourse, validateMongooseId } from '@repo/shared/server';
+import {
+    AI_CHAT_MESSAGE,
+    AI_CHAT_MESSAGE_IP_KEY,
+    AI_CHAT_MESSAGE_USER_KEY,
+    AiConversation,
+    AiMessage,
+    checkIp,
+    checkUser,
+    connectDB,
+    invalidateCached,
+    LessonTranscript,
+    logger,
+    refundDailyAiMessage,
+    refundUserMessage,
+    reserveDailyAiMessage,
+    reserveUserMessage,
+    validateMongooseId,
+} from '@repo/shared/server';
 import { aiService } from '@repo/ai-service';
-import { AI_CHAT_MESSAGE_IP_KEY, AI_CHAT_MESSAGE_USER_KEY } from '@repo/shared/server';
-import { IAiMessage, ILessonTranscript, ISessionUser } from '@repo/shared/types';
+import { IAiMessage, ISessionUser } from '@repo/shared/types';
 import { Session } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { CAiMessage } from '@/types/client';
@@ -89,13 +105,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
         // Verify user has access to this course/lesson
         // (Add your enrollment check here if needed)
-        const userCourseRecord = await getUserCourseByIdWithCache(sessionUser.id, courseId)
-        console.log("This is the isEnrolled Result", { isEnrolled: userCourseRecord?.isEnrolled })
+        const userCourseRecord = await getUserCourseByIdWithCache(sessionUser.id, courseId);
         if (!userCourseRecord?.isEnrolled) {
             logger.warn("Unenrolled access attempt", { isEnrolled: userCourseRecord?.isEnrolled, ip })
             return failResponse({ message: 'Please enroll in this course first' }, 400)
         }
-        const userIdObject = new Types.ObjectId(sessionUser._id);
+        const userIdObject = new Types.ObjectId(userId);
         const courseIdObject = new Types.ObjectId(courseId);
         const lessonIdObject = new Types.ObjectId(lessonId);
 
@@ -125,22 +140,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         let userMessage;
         let aiMessage;
         try {
-            // userMessage = await new AiMessage({
-            //     userId: sessionUser._id,
-            //     courseId,
-            //     lessonId,
-            //     role: 'user',
-            //     content: content.trim(),
-            //     expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-            // }).save();
-
-            const transcript: ILessonTranscript = await LessonTranscript.findOne({
+            const transcript = await LessonTranscript.findOne({
                 courseId,
                 lessonId,
                 status: 'ready',
             }).lean();
             const recentMessages: IAiMessage[] = await AiMessage.find({
-                userId: sessionUser._id,
+                userId: userIdObject,
                 courseId,
                 lessonId,
             })
@@ -158,19 +164,23 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
             });
 
-            const [newUserMessage, newAiMessage] = await AiMessage.insertMany([
+            const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+            const insertedMessages = await AiMessage.insertMany([
                 // The user's message
-                { userId, courseId, lessonId, role: 'user', content, expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) },
+                { userId: userIdObject, courseId: courseIdObject, lessonId: lessonIdObject, role: 'user', content, expiresAt },
                 // The assistant's reply
                 {
-                    userId,
-                    courseId,
-                    lessonId,
+                    userId: userIdObject,
+                    courseId: courseIdObject,
+                    lessonId: lessonIdObject,
                     role: 'assistant',
                     content: aiResponse.content,
-                    expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+                    expiresAt,
                 },
             ]);
+            logger.info('AI chat messages inserted', { count: insertedMessages.length });
+
+            const [newUserMessage, newAiMessage] = insertedMessages;
             userMessage = newUserMessage;
             aiMessage = newAiMessage;
 
@@ -182,7 +192,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
         if (lessonReservation.isLast) {
             await AiConversation.updateOne(
-                { userId: userIdObject, courseId: new Types.ObjectId(courseId), lessonId: new Types.ObjectId(lessonId) },
+                { userId: userIdObject, courseId: courseIdObject, lessonId: lessonIdObject },
                 { $set: { status: 'escalated' } }
             );
         }
@@ -199,7 +209,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             createdAt: msg.createdAt,
             updatedAt: msg.updatedAt,
         });
-
+        await invalidateCached(AI_CHAT_MESSAGE.namespace);
         return successResponse(
             {
                 userMessage: formatMessage(userMessage),

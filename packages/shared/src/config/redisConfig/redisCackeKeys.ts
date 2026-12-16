@@ -622,7 +622,7 @@ export const USER_EMAIL_VERIFIED_FLAG = {
 };
 export const AI_CHAT_MESSAGE = {
   namespace: 'ai-chat-message',
-  id: 'courseId:lessonId:page:limit',
+  id: 'userId:courseId:lessonId:page:limit',
   ttl: 'VERY_LONG',
   description: 'To  students chat with Chatbot',
   usedIn: ['Users Doubt '],

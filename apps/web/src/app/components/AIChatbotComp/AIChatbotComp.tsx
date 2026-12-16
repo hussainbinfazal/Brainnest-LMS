@@ -7,12 +7,8 @@ import { useChatbotComp } from '@/hooks/useChatbotComp';
 import { useAuthStore } from '@/lib/store/usersStore/useAuthStore';
 import { useSession } from 'next-auth/react';
 import { Skeleton } from '@/components/ui/skeleton';
-// memo lets React skip re-rendering when the props did not change
-import { memo } from 'react';
-// react-markdown converts a markdown string into React elements
-import ReactMarkdown from 'react-markdown';
-// remark-gfm adds GitHub-style markdown: tables, strikethrough, task lists
-import remarkGfm from 'remark-gfm';
+
+import { MarkdownMessage } from '@/components/ui/MarkdownMessage';
 type Message = {
     id: string;
     role: 'assistant' | 'user';
@@ -61,7 +57,7 @@ export const AIChatBotComp = ({
         userId: userId,
         messagesPerPage: messagesPerPageLimit
     })
-
+    console.log("These are the LLM messages ", messages)
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const content = input.trim();

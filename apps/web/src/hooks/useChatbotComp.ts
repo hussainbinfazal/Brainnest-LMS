@@ -66,9 +66,10 @@ export function useChatbotComp({
                 ...(lessonTimestamp && { timestamp: String(lessonTimestamp) }),
             });
             const response = await axios.get(`/api/chat/ai/messages?${params}`);
+            console.log("This is response in useChatbotComp", response)
             const payload = response.data.data;
             const data = payload.cachedMessages ?? payload;
-
+            console.log("This is the message data in useChatbotComp", "This is payload", payload, data)
             const formattedMessages = (data.messages || []).map((msg: any) => ({
                 ...msg,
                 createdAt: new Date(msg.createdAt),

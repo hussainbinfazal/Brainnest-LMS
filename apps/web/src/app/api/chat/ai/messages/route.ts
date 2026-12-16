@@ -59,7 +59,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         400
       );
     }
-    const cacheId: string = `${courseId}:${lessonId}:${page}:${limit}`
+    const cacheId: string = `${sessionUser.id}:${courseId}:${lessonId}:${page}:${limit}`;
     const cachedMessages = await getCached(AI_CHAT_MESSAGE.namespace, cacheId);
     if (cachedMessages) {
       return successResponse(
@@ -83,7 +83,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const skipDocs = (page - 1) * limit;
     const [totalDocs, messages] = await Promise.all([
       AiMessage.countDocuments(query).exec(),
-      AiMessage.find(query).sort({ created: -1 }).skip(skipDocs).limit(limit).lean().exec(),
+      AiMessage.find(query).sort({ createdAt: -1 }).skip(skipDocs).limit(limit).lean().exec(),
     ]);
     // Format response
     const formattedMessages: CAiMessage[] = messages.map((msg: any) => ({
