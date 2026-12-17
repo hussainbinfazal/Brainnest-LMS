@@ -45,12 +45,7 @@ export { default as Message } from './Chat/messageModel';
 export { default as Chat } from './Chat/chatModel';
 
 // AI Models
-export { AiMessage } from './AI/AIMessageModel/AIMessageModel';
-export {
-    AiConversation,
-    MAX_DAILY_AI_MESSAGES,
-    refundDailyAiMessage,
-    reserveDailyAiMessage,
-    refundUserMessage,
-    reserveUserMessage,
-} from './AI/AIMessageModel/AiConverstaionCounterModel';
+export { default as AiMessage } from './AI/AIMessageModel/AIMessageModel';
+export { default as AiConversation } from './AI/AIMessageModel/AiConversationCounterModel'
+
+export { default as AiDailyCounter } from './AI/AIMessageModel/AiDailyMessageCounterModel';

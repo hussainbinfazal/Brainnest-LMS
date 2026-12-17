@@ -75,7 +75,8 @@ export function useChatbotComp({
                 createdAt: new Date(msg.createdAt),
                 updatedAt: new Date(msg.updatedAt),
                 expiresAt: new Date(msg.expiresAt),
-            }));
+            })).reverse();
+            /// Because the API sends newest-first for efficient "latest messages" queries, but the chat UI needs to show messages in chronological (old → new) order so the conversation makes sens
 
             if (isInitialLoad || page === 1) {
                 // First load or refresh - replace messages (newest first)

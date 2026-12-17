@@ -84,6 +84,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const [totalDocs, messages] = await Promise.all([
       AiMessage.countDocuments(query).exec(),
       AiMessage.find(query).sort({ createdAt: -1 }).skip(skipDocs).limit(limit).lean().exec(),
+      aiDailyUsage.find()
     ]);
     // Format response
     const formattedMessages: CAiMessage[] = messages.map((msg: any) => ({

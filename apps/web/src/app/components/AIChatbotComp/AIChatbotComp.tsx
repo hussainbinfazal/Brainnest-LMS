@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { Send, Bot, User, Sparkles } from 'lucide-react';
+import { Send, Bot, User, Sparkles, Coins } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useChatbotComp } from '@/hooks/useChatbotComp';
 import { useAuthStore } from '@/lib/store/usersStore/useAuthStore';
@@ -48,6 +48,7 @@ export const AIChatBotComp = ({
     const authUser = useAuthStore((state) => state.authUser)
     const { data: session, status } = useSession()
     const [lessonCurrentTimestamp, setLessonCurrentTimestamp] = useState<number>(0)
+    let [aiDailyLimit, setAiDailyLimit] = useState<number>(0)
     let messagesPerPageLimit: number = 10
     const userId = session?.user ? session?.user?.id : authUser?._id
     const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore } = useChatbotComp({
@@ -70,7 +71,7 @@ export const AIChatBotComp = ({
     return (
         <div className={cn('flex flex-col h-125 w-full max-w-md bg-card border border-border rounded-xl shadow-lg overflow-hidden', className)}>
             {/* Header */}
-            <div className="p-4 border-b border-border bg-accent/50 flex items-center gap-3">
+            <div className="p-4 border-b border-border bg-accent/50 flex items-center gap-3 relative">
                 <div className="bg-primary text-primary-foreground p-2 rounded-lg">
                     <Sparkles size={20} />
                 </div>
@@ -79,6 +80,9 @@ export const AIChatBotComp = ({
                     <p className="text-xs text-muted-foreground flex items-center gap-1">
                         <span className="w-2 h-2 bg-green-500 rounded-full"></span> Online
                     </p>
+                </div>
+                <div className="text-white absolute right-0 top-1/2 -translate-x-1/2 -translate-y-1/2 flex gap-4">
+                    <Coins aria-hidden="true" className="size-6 " /><p>{aiDailyLimit}</p>
                 </div>
             </div>
 
