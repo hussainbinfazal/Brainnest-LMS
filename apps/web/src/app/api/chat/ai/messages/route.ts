@@ -1,19 +1,21 @@
 import { auth } from '@/auth';
 import { AI_CHAT_MESSAGE, AiMessage, CACHE_TTL, checkIp, connectDB, getCached, logger, setCached } from '@repo/shared/server';
 import { AI_CHAT_MESSAGE_IP_KEY, AI_CHAT_MESSAGE_USER_KEY } from '@repo/shared/server';
-import { IAiMessage, ISessionUser } from '@repo/shared/types';
+import { ISessionUser } from '@repo/shared/types';
 import { Session } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { CAiMessage } from '@/types/client';
 import { failResponse, successResponse } from '@/lib/helpers/failResponseHelper';
 import { serializeDocument } from '@/utils/serializer/serializeDocument';
+import AiDailyUsage from '@repo/shared/models/AI/AIMessageModel/AiDailyMessageCounterModel';
 
 type MessagesResponse = {
-  messages: IAiMessage[],
+  messages: CAiMessage[],
   totalDocs: number,
   page: number,
   limit: number,
-  hasMore: boolean
+  hasMore: boolean,
+  AiDailyUsage: unknown[],
 }
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
@@ -60,12 +62,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       );
     }
     const cacheId: string = `${sessionUser.id}:${courseId}:${lessonId}:${page}:${limit}`;
-    const cachedMessages = await getCached(AI_CHAT_MESSAGE.namespace, cacheId);
-    if (cachedMessages) {
+    const cachedResponse = await getCached<MessagesResponse>(AI_CHAT_MESSAGE.namespace, cacheId);
+    if (cachedResponse) {
       return successResponse(
-        {
-          cachedMessages
-        },
+        cachedResponse,
         200,
         'Messages fetched successfully'
       );
@@ -81,10 +81,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       lessonId,
     };
     const skipDocs = (page - 1) * limit;
-    const [totalDocs, messages] = await Promise.all([
+    const [totalDocs, messages, dailyLimit] = await Promise.all([
       AiMessage.countDocuments(query).exec(),
       AiMessage.find(query).sort({ createdAt: -1 }).skip(skipDocs).limit(limit).lean().exec(),
-      aiDailyUsage.find()
+      AiDailyUsage.find({ userId: sessionUser.id }).lean().exec(),
     ]);
     // Format response
     const formattedMessages: CAiMessage[] = messages.map((msg: any) => ({
@@ -105,7 +105,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       page,
       limit,
       hasMore: page * limit < totalDocs,
-    }
+      AiDailyUsage: dailyLimit,
+    };
     await setCached(AI_CHAT_MESSAGE.namespace, cacheId, response, CACHE_TTL.VERY_LONG)
     return successResponse(
       response,

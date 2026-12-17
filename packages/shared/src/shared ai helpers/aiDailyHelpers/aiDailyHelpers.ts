@@ -1,7 +1,10 @@
 import { Types } from "mongoose";
-import { AiConversation } from "src/models/AI/AIMessageModel/AiConversationCounterModel";
-import AiDailyUsage from "src/models/AI/AIMessageModel/AiDailyMessageCounterModel";
-import { MAX_DAILY_AI_MESSAGES, MAX_USER_MESSAGES } from "src/server";
+import { AiConversation } from "../../models/AI/AIMessageModel/AiConversationCounterModel";
+import AiDailyUsage from "../../models/AI/AIMessageModel/AiDailyMessageCounterModel";
+
+export const MAX_USER_MESSAGES = 6;
+export const MAX_DAILY_AI_MESSAGES = 5;
+
 type DailyReservation =
     | { allowed: true; used: number; dayKey: string; resetsAt: Date }
     | { allowed: false; dayKey: string; resetsAt: Date };

@@ -27,6 +27,7 @@ interface UseChatbotCompReturn {
     hasMoreMessages: boolean;
     sentinelRef: React.RefObject<HTMLDivElement | null>;
     isLoadingMore: boolean;
+    aiDailyLimitPerDay: number
 }
 
 const MESSAGES_PER_PAGE = 20;
@@ -42,6 +43,7 @@ export function useChatbotComp({
     const [isLoading, setIsLoading] = useState(true);
     const [isSending, setIsSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [aiDailyLimitPerDay, setAiDailyLimitPerDay] = useState<number>(0)
     const [socket, setSocket] = useState<Socket<
         CServerToClientEvents,
         CClientToServerEvents
@@ -49,7 +51,6 @@ export function useChatbotComp({
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
     const [totalDocs, setTotalDocs] = useState(0);
-
     const pendingMessageRef = useRef<string | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -68,7 +69,7 @@ export function useChatbotComp({
             const response = await axios.get(`/api/chat/ai/messages?${params}`);
             console.log("This is response in useChatbotComp", response)
             const payload = response.data.data;
-            const data = payload.cachedMessages ?? payload;
+            const data = payload;
             console.log("This is the message data in useChatbotComp", "This is payload", payload, data)
             const formattedMessages = (data.messages || []).map((msg: any) => ({
                 ...msg,
@@ -99,7 +100,7 @@ export function useChatbotComp({
             if (data.totalDocs !== undefined) {
                 setTotalDocs(data.totalDocs);
             }
-
+            setAiDailyLimitPerDay(data.aiDailyLimit)
             setCurrentPage(page);
         } catch (err) {
             setError(axios.isAxiosError(err) ? err.message : 'Failed to load messages');
@@ -229,5 +230,6 @@ export function useChatbotComp({
         hasMoreMessages,
         sentinelRef,
         isLoadingMore,
+        aiDailyLimitPerDay
     };
 }
