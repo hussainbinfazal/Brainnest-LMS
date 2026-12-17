@@ -27,7 +27,7 @@ interface UseChatbotCompReturn {
     hasMoreMessages: boolean;
     sentinelRef: React.RefObject<HTMLDivElement | null>;
     isLoadingMore: boolean;
-    aiDailyLimitPerDay: number
+    aiDailyLimitPerDay: number | null
 }
 
 const MESSAGES_PER_PAGE = 20;
@@ -43,7 +43,7 @@ export function useChatbotComp({
     const [isLoading, setIsLoading] = useState(true);
     const [isSending, setIsSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [aiDailyLimitPerDay, setAiDailyLimitPerDay] = useState<number>(0)
+    const [aiDailyLimitPerDay, setAiDailyLimitPerDay] = useState<number | null>(null)
     const [socket, setSocket] = useState<Socket<
         CServerToClientEvents,
         CClientToServerEvents
@@ -100,7 +100,7 @@ export function useChatbotComp({
             if (data.totalDocs !== undefined) {
                 setTotalDocs(data.totalDocs);
             }
-            setAiDailyLimitPerDay(data.aiDailyLimit)
+            setAiDailyLimitPerDay(data.aiDailyLimitPerDay);
             setCurrentPage(page);
         } catch (err) {
             setError(axios.isAxiosError(err) ? err.message : 'Failed to load messages');
@@ -165,6 +165,9 @@ export function useChatbotComp({
             });
 
             const data = response.data.data;
+            setAiDailyLimitPerDay((remaining) =>
+                remaining === null ? null : Math.max(0, remaining - 1)
+            );
 
             // Replace optimistic message with server response
             setMessages(prev => prev.map(msg =>

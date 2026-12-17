@@ -1,5 +1,5 @@
 import { auth } from '@/auth';
-import { AI_CHAT_MESSAGE, AiMessage, CACHE_TTL, checkIp, connectDB, getCached, logger, setCached } from '@repo/shared/server';
+import { AI_CHAT_MESSAGE, AiMessage, CACHE_TTL, MAX_DAILY_AI_MESSAGES, checkIp, connectDB, getCached, logger, setCached } from '@repo/shared/server';
 import { AI_CHAT_MESSAGE_IP_KEY, AI_CHAT_MESSAGE_USER_KEY } from '@repo/shared/server';
 import { ISessionUser } from '@repo/shared/types';
 import { Session } from 'next-auth';
@@ -15,7 +15,7 @@ type MessagesResponse = {
   page: number,
   limit: number,
   hasMore: boolean,
-  AiDailyUsage: unknown[],
+  aiDailyLimitPerDay: number,
 }
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
@@ -61,7 +61,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         400
       );
     }
-    const cacheId: string = `${sessionUser.id}:${courseId}:${lessonId}:${page}:${limit}`;
+    const dayKey = new Date().toISOString().slice(0, 10);
+    const cacheId: string = `${sessionUser.id}:${courseId}:${lessonId}:${page}:${limit}:${dayKey}`;
     const cachedResponse = await getCached<MessagesResponse>(AI_CHAT_MESSAGE.namespace, cacheId);
     if (cachedResponse) {
       return successResponse(
@@ -81,10 +82,10 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       lessonId,
     };
     const skipDocs = (page - 1) * limit;
-    const [totalDocs, messages, dailyLimit] = await Promise.all([
+    const [totalDocs, messages, dailyUsage] = await Promise.all([
       AiMessage.countDocuments(query).exec(),
       AiMessage.find(query).sort({ createdAt: -1 }).skip(skipDocs).limit(limit).lean().exec(),
-      AiDailyUsage.find({ userId: sessionUser.id }).lean().exec(),
+      AiDailyUsage.findOne({ userId: sessionUser.id, dayKey }).lean().exec(),
     ]);
     // Format response
     const formattedMessages: CAiMessage[] = messages.map((msg: any) => ({
@@ -105,7 +106,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       page,
       limit,
       hasMore: page * limit < totalDocs,
-      AiDailyUsage: dailyLimit,
+      aiDailyLimitPerDay: Math.max(0, MAX_DAILY_AI_MESSAGES - (dailyUsage?.messageCount ?? 0)),
     };
     await setCached(AI_CHAT_MESSAGE.namespace, cacheId, response, CACHE_TTL.VERY_LONG)
     return successResponse(

@@ -1,6 +1,7 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Send, Bot, User, Sparkles, Coins } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useChatbotComp } from '@/hooks/useChatbotComp';
@@ -44,30 +45,30 @@ export const AIChatBotComp = ({
     className
 }: AiChatCompProps) => {
     // const [messages, setMessages] = useState<Message[]>(aiChat);
+    const router = useRouter();
     const [input, setInput] = useState('');
     const authUser = useAuthStore((state) => state.authUser)
     const { data: session, status } = useSession()
     const [lessonCurrentTimestamp, setLessonCurrentTimestamp] = useState<number>(0)
-    let [aiDailyLimit, setAiDailyLimit] = useState<number>(0)
     let messagesPerPageLimit: number = 10
     const userId = session?.user ? session?.user?.id : authUser?._id
-    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore } = useChatbotComp({
+    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore, aiDailyLimitPerDay } = useChatbotComp({
         courseId: courseId,
         lessonId: lessonId,
         lessonTimestamp: lessonCurrentTimestamp,
         userId: userId,
         messagesPerPage: messagesPerPageLimit
-    })
+    });
+    const isDailyLimitReached = aiDailyLimitPerDay === 0;
     console.log("These are the LLM messages ", messages)
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const content = input.trim();
-        if (!content || isLoading || isSending) return;
+        if (!content || isLoading || isSending || isDailyLimitReached) return;
 
         setInput('');
         void sendMessage(content);
     };
-
     return (
         <div className={cn('flex flex-col h-125 w-full max-w-md bg-card border border-border rounded-xl shadow-lg overflow-hidden', className)}>
             {/* Header */}
@@ -82,7 +83,8 @@ export const AIChatBotComp = ({
                     </p>
                 </div>
                 <div className="text-white absolute right-0 top-1/2 -translate-x-1/2 -translate-y-1/2 flex gap-4">
-                    <Coins aria-hidden="true" className="size-6 " /><p>{aiDailyLimit}</p>
+                    <Coins aria-hidden="true" className="size-6" />
+                    <p title="Daily AI messages remaining">{aiDailyLimitPerDay ?? '—'}</p>
                 </div>
             </div>
 
@@ -125,17 +127,32 @@ export const AIChatBotComp = ({
 
             {/* Input */}
             <div className="p-4 border-t border-border bg-card">
+                {isDailyLimitReached && (
+                    <div className="mb-3 flex flex-col gap-2">
+                        <p role="status" className="text-xs text-muted-foreground">
+                            Daily AI message limit reached. Chat with your instructor instead.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={() => router.push('/chat')}
+                            className="w-full rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+                        >
+                            Chat with instructor
+                        </button>
+                    </div>
+                )}
                 <form onSubmit={handleSubmit} className="relative flex items-center">
                     <input
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
-                        placeholder="Ask a question..."
+                        placeholder={isDailyLimitReached ? 'Daily message limit reached' : 'Ask a question...'}
                         aria-label="Ask the AI assistant a question"
+                        disabled={isLoading || isDailyLimitReached}
                         className="w-full pl-4 pr-12 py-3 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                     <button
                         type="submit"
-                        disabled={!input.trim() || isLoading || isSending}
+                        disabled={!input.trim() || isLoading || isSending || isDailyLimitReached}
                         aria-label="Send message"
                         className="absolute right-2 p-2 bg-primary text-primary-foreground rounded-md hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
                     >
