@@ -52,7 +52,7 @@ export const AIChatBotComp = ({
     const [lessonCurrentTimestamp, setLessonCurrentTimestamp] = useState<number>(0)
     let messagesPerPageLimit: number = 10
     const userId = session?.user ? session?.user?.id : authUser?._id
-    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore, aiDailyLimitPerDay,userAiLimitPerCourse } = useChatbotComp({
+    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore, aiDailyLimitPerDay, userAiLimitPerCourse } = useChatbotComp({
         courseId: courseId,
         lessonId: lessonId,
         lessonTimestamp: lessonCurrentTimestamp,
@@ -60,11 +60,12 @@ export const AIChatBotComp = ({
         messagesPerPage: messagesPerPageLimit
     });
     const isDailyLimitReached = aiDailyLimitPerDay === 0;
+    const isUserLimitPerCourseReached = userAiLimitPerCourse === 0;
     console.log("These are the LLM messages ", messages)
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const content = input.trim();
-        if (!content || isLoading || isSending || isDailyLimitReached) return;
+        if (!content || isLoading || isSending || isDailyLimitReached || isUserLimitPerCourseReached) return;
 
         setInput('');
         void sendMessage(content);
@@ -84,7 +85,7 @@ export const AIChatBotComp = ({
                 </div>
                 <div className="text-white absolute right-0 top-1/2 -translate-x-1/2 -translate-y-1/2 flex gap-4">
                     <Coins aria-hidden="true" className="size-6" />
-                    <p title="Daily AI messages remaining">{aiDailyLimitPerDay ?? '—'}</p>
+                    <p title="Daily AI messages remaining">{isDailyLimitReached || isUserLimitPerCourseReached ? 0 : aiDailyLimitPerDay ?? '—'}</p>
                 </div>
             </div>
 
@@ -127,10 +128,13 @@ export const AIChatBotComp = ({
 
             {/* Input */}
             <div className="p-4 border-t border-border bg-card">
-                {isDailyLimitReached && (
+                {isUserLimitPerCourseReached || isDailyLimitReached  && (
                     <div className="mb-3 flex flex-col gap-2">
                         <p role="status" className="text-xs text-muted-foreground">
-                            Daily AI message limit reached. Chat with your instructor instead.
+                            {isDailyLimitReached && "Daily AI message limit reached. Chat with your instructor instead"}.
+                            {
+                                isUserLimitPerCourseReached && "AI message limit reached. Chat with your instructor instead"
+                            }
                         </p>
                         <button
                             type="button"
@@ -147,12 +151,12 @@ export const AIChatBotComp = ({
                         onChange={(e) => setInput(e.target.value)}
                         placeholder={isDailyLimitReached ? 'Daily message limit reached' : 'Ask a question...'}
                         aria-label="Ask the AI assistant a question"
-                        disabled={isLoading || isDailyLimitReached}
+                        disabled={isLoading || isDailyLimitReached || isUserLimitPerCourseReached}
                         className="w-full pl-4 pr-12 py-3 bg-background border border-input rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                     <button
                         type="submit"
-                        disabled={!input.trim() || isLoading || isSending || isDailyLimitReached}
+                        disabled={!input.trim() || isLoading || isSending || isDailyLimitReached || isUserLimitPerCourseReached}
                         aria-label="Send message"
                         className="absolute right-2 p-2 bg-primary text-primary-foreground rounded-md hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
                     >

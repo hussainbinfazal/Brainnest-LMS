@@ -28,7 +28,7 @@ const aiConversationSchema = new Schema<IAiConversation>(
         // Course id
         courseId: { type: Schema.Types.ObjectId, required: true },
         // Lesson id
-        lessonId: { type: Schema.Types.ObjectId, required: true },
+        lessonId: { type: Schema.Types.ObjectId, required: false },
         // Counter starts at zero and can never go below it
         userMessageCount: { type: Number, default: 0, min: 0 },
         // A new conversation starts open to the AI

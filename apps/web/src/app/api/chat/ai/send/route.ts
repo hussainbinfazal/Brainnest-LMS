@@ -11,10 +11,10 @@ import {
     invalidateCached,
     LessonTranscript,
     logger,
+    refundCourseMessage,
     refundDailyAiMessage,
-    refundUserMessage,
+    reserveCourseMessage,
     reserveDailyAiMessage,
-    reserveUserMessage,
     validateMongooseId,
 } from '@repo/shared/server';
 import { aiService } from '@repo/ai-service';
@@ -125,18 +125,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             );
         }
 
-        const lessonReservation = await reserveUserMessage(
+        const courseReservation = await reserveCourseMessage(
             userIdObject,
             courseIdObject,
             lessonIdObject
         );
-        if (!lessonReservation.allowed) {
-            logger.warn("lesson Reservation Quota exceeded")
+        if (!courseReservation.allowed) {
+            logger.warn("Course Reservation Quota exceeded")
             await refundDailyAiMessage(userIdObject, dailyReservation.dayKey);
             return failResponse(
-                { message: 'This lesson AI chat limit has been reached' },
+                { message: 'This Course AI chat limit has been reached' },
                 429,
-                'This lesson AI chat limit has been reached',
+                'This Course AI chat limit has been reached',
             );
         }
 
@@ -189,12 +189,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             aiMessage = newAiMessage;
 
         } catch (error) {
-            await refundUserMessage(userIdObject, courseIdObject, lessonIdObject);
+            await refundCourseMessage(userIdObject, courseIdObject, lessonIdObject);
             await refundDailyAiMessage(userIdObject, dailyReservation.dayKey);
             throw error;
         }
 
-        if (lessonReservation.isLast) {
+        if (courseReservation.isLast) {
             await AiConversation.updateOne(
                 { userId: userIdObject, courseId: courseIdObject, lessonId: lessonIdObject },
                 { $set: { status: 'escalated' } }

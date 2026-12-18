@@ -67,7 +67,7 @@ export async function refundDailyAiMessage(
 type ReserveResult = { allowed: true; used: number; isLast: boolean } | { allowed: false };
 
 // Call this BEFORE calling the LLM
-export async function reserveUserMessage(
+export async function reserveCourseMessage(
     userId: Types.ObjectId,
     courseId: Types.ObjectId,
     lessonId: Types.ObjectId
@@ -77,11 +77,11 @@ export async function reserveUserMessage(
         // One atomic operation: find an open conversation under the cap, or create it
         const convo = await AiConversation.findOneAndUpdate(
             // Match only an active conversation that still has questions left
-            { userId, courseId, lessonId, status: "active", userMessageCount: { $lt: MAX_USER_MESSAGES_PER_COURSE } },
+            { userId, courseId, status: "active", userMessageCount: { $lt: MAX_USER_MESSAGES_PER_COURSE } },
             // Add one to the counter in the same operation
             { $inc: { userMessageCount: 1 } },
             // upsert creates the document the first time; new returns the updated version
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: 'after' }
         );
         // Tell the route this question is allowed and whether it is the last one
         return { allowed: true, used: convo.userMessageCount, isLast: convo.userMessageCount >= MAX_USER_MESSAGES_PER_COURSE };
@@ -94,14 +94,14 @@ export async function reserveUserMessage(
 }
 
 // Give the question back if the LLM call failed
-export async function refundUserMessage(
+export async function refundCourseMessage(
     userId: Types.ObjectId,
     courseId: Types.ObjectId,
     lessonId: Types.ObjectId
 ) {
     // Only decrement while the counter is above zero
     await AiConversation.updateOne(
-        { userId, courseId, lessonId, userMessageCount: { $gt: 0 } },
+        { userId, courseId, userMessageCount: { $gt: 0 } },
         { $inc: { userMessageCount: -1 } }
     );
 }
