@@ -45,7 +45,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -55,7 +55,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -65,7 +65,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -75,7 +75,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "User id is required", userCourses: [] },
         400,
-        undefined,
+        "User id is required",
         undefined,
         true
       );
@@ -87,7 +87,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return successResponse(
         { userCourses: [] },
         200,
-        undefined,
+        'Request succeeded',
         undefined,
         true
       );
@@ -97,7 +97,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Invalid course ids", userCourses: [] },
         400,
-        undefined,
+        "Invalid course ids",
         undefined,
         true
       );
@@ -163,7 +163,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
         userCourses,
       },
       200,
-      undefined,
+      "Batch user courses fetched successfully",
       undefined,
       true
     );
@@ -174,7 +174,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Internal Server Error`, userCourses: [] },
       500,
-      undefined,
+      `Internal Server Error`,
       undefined,
       true
     );

@@ -48,7 +48,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -59,7 +59,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -68,7 +68,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -82,7 +82,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "User id is required" },
         400,
-        undefined,
+        "User id is required",
         undefined,
         true
       );
@@ -90,7 +90,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "This Coupon is already exists" },
         400,
-        undefined,
+        "This Coupon is already exists",
         undefined,
         true
       );
@@ -108,7 +108,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Coupon created successfully", newCoupon },
       201,
-      undefined,
+      "Coupon created successfully",
       undefined,
       true
     );
@@ -118,7 +118,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Error in creating coupon:${message}` },
       500,
-      undefined,
+      `Error in creating coupon:${message}`,
       undefined,
       true
     );
@@ -136,7 +136,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -146,7 +146,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -155,7 +155,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -164,12 +164,12 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       .populate("createdBy", "name email")
       .exec();
     logger.info("Coupons retrieved successfully");
-    return successResponse(coupons, 200, undefined, undefined, true);
+    return successResponse(coupons, 200, 'Request succeeded', undefined, true);
   } catch (error: unknown) {
     const message: string =
       error instanceof Error ? error.message : "Unknown error";
     logger.error("Error in getting coupons: ", { message });
-    return failResponse({ message }, 500, undefined, undefined, true);
+    return failResponse({ message }, 500, message, undefined, true);
   }
 }
 
@@ -186,7 +186,7 @@ export async function DELETE(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -196,7 +196,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -205,7 +205,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -222,7 +222,7 @@ export async function DELETE(
       return failResponse(
         { message: "Coupon id is required" },
         400,
-        undefined,
+        "Coupon id is required",
         undefined,
         true
       );
@@ -230,7 +230,7 @@ export async function DELETE(
       return failResponse(
         { message: "User id is required" },
         400,
-        undefined,
+        "User id is required",
         undefined,
         true
       );
@@ -239,7 +239,7 @@ export async function DELETE(
     return successResponse(
       { message: "Coupon deleted successfully" },
       200,
-      undefined,
+      "Coupon deleted successfully",
       undefined,
       true
     );
@@ -247,7 +247,7 @@ export async function DELETE(
     const message: string =
       error instanceof Error ? error.message : "Unknown error";
     logger.error("Error in deleting coupon:", { message });
-    return failResponse({ message }, 500, undefined, undefined, true);
+    return failResponse({ message }, 500, message, undefined, true);
   }
 }
 
@@ -262,7 +262,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -283,7 +283,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "All fields are required" },
         400,
-        undefined,
+        "All fields are required",
         undefined,
         true
       );
@@ -292,7 +292,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Coupon id is required and should be valid" },
         400,
-        undefined,
+        "Coupon id is required and should be valid",
         undefined,
         true
       );
@@ -301,7 +301,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -310,7 +310,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -319,7 +319,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "User id is required and should be valid" },
         400,
-        undefined,
+        "User id is required and should be valid",
         undefined,
         true
       );
@@ -333,7 +333,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Coupon updated successfully", updatedCoupon },
       200,
-      undefined,
+      "Coupon updated successfully",
       undefined,
       true
     );
@@ -344,7 +344,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Error in updating coupon:${message}` },
       500,
-      undefined,
+      `Error in updating coupon:${message}`,
       undefined,
       true
     );

@@ -35,7 +35,7 @@ export async function PUT(
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -43,7 +43,7 @@ export async function PUT(
       return failResponse(
         { message: "Invalid User" },
         400,
-        undefined,
+        "Invalid User",
         undefined,
         true
       );
@@ -61,7 +61,7 @@ export async function PUT(
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         {
           "Retry-After": String(retryAfterSec),
           "Remaining-Attempts": String(remaining),
@@ -86,7 +86,7 @@ export async function PUT(
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         {
           "Retry-After": String(retryAfter),
           "Remaining-Attempts": String(remainingAttempts),
@@ -98,7 +98,7 @@ export async function PUT(
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -112,7 +112,7 @@ export async function PUT(
       return failResponse(
         { message: "User not found" },
         404,
-        undefined,
+        "User not found",
         undefined,
         true
       );
@@ -135,6 +135,6 @@ export async function PUT(
       "Error in updating user role on server"
     );
     logger.error(`Error in updating user :`, { message, error });
-    return failResponse({ message }, 500, undefined, undefined, true);
+    return failResponse({ message }, 500, message, undefined, true);
   }
 }

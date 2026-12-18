@@ -38,7 +38,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -49,7 +49,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -65,7 +65,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return successResponse(
         { message: "User fetched successfully", user: cached[0] },
         200,
-        undefined,
+        "User fetched successfully",
         undefined,
         true
       );
@@ -80,7 +80,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "User not found", user: {} },
         404,
-        undefined,
+        "User not found",
         undefined,
         true
       );
@@ -94,7 +94,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "User fetched successfully", user: userDb },
       200,
-      undefined,
+      "User fetched successfully",
       undefined,
       true
     );
@@ -104,7 +104,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Error in getting` },
       500,
-      undefined,
+      `Error in getting`,
       undefined,
       true
     );

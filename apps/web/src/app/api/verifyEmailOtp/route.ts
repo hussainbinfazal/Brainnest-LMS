@@ -46,7 +46,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
         message: `Too many requests, please try again later after ${retryAfterSec}`,
       },
       429,
-      undefined,
+      `Too many requests, please try again later after ${retryAfterSec}`,
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -67,7 +67,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Otp is expired" },
       400,
-      undefined,
+      "Otp is expired",
       undefined,
       true
     );
@@ -78,7 +78,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many attempts, please try again later" },
       429,
-      undefined,
+      "Too many attempts, please try again later",
       undefined,
       true
     );
@@ -99,7 +99,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Too many attempts. Request a new OTP." },
         429,
-        undefined,
+        "Too many attempts. Request a new OTP.",
         undefined,
         true
       );
@@ -117,7 +117,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
           message: `Invalid OTP. You have ${MAX_ATTEMPTS - attempts} attempts left.`,
         },
         401,
-        undefined,
+        `Invalid OTP. You have ${MAX_ATTEMPTS - attempts} attempts left.`,
         undefined,
         true
       );
@@ -148,7 +148,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
         success: true,
       },
       200,
-      undefined,
+      "Email verified successfully",
       undefined,
       true
     );
@@ -158,7 +158,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Error in verifying email` },
       500,
-      undefined,
+      `Error in verifying email`,
       undefined,
       true
     );

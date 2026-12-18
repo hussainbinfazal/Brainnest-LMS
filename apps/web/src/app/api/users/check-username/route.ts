@@ -23,7 +23,7 @@ export async function GET(request: CustomNextRequest) {
       return failResponse(
         { message: "too_short", available: false },
         400,
-        undefined,
+        "too_short",
         undefined,
         true
       );
@@ -35,7 +35,7 @@ export async function GET(request: CustomNextRequest) {
       return successResponse(
         { message: "Username is available", available: true },
         200,
-        undefined,
+        "Username is available",
         undefined,
         true
       );
@@ -48,7 +48,7 @@ export async function GET(request: CustomNextRequest) {
     return successResponse(
       { available: !exists },
       200,
-      undefined,
+      'Request succeeded',
       undefined,
       true
     );
@@ -59,7 +59,7 @@ export async function GET(request: CustomNextRequest) {
     return failResponse(
       { message, available: false },
       500,
-      undefined,
+      message,
       undefined,
       true
     );

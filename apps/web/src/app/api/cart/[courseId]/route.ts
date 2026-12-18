@@ -36,7 +36,7 @@ export async function POST(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -46,7 +46,7 @@ export async function POST(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -56,7 +56,7 @@ export async function POST(
       return failResponse(
         { message: "User not found" },
         403,
-        undefined,
+        "User not found",
         undefined,
         true
       );
@@ -71,7 +71,7 @@ export async function POST(
       return failResponse(
         { message: "Course id and user id should be valid" },
         400,
-        undefined,
+        "Course id and user id should be valid",
         undefined,
         true
       );
@@ -80,7 +80,7 @@ export async function POST(
       return failResponse(
         { message: "Course id is required" },
         400,
-        undefined,
+        "Course id is required",
         undefined,
         true
       );
@@ -93,7 +93,7 @@ export async function POST(
       return failResponse(
         { message: "Course not found" },
         404,
-        undefined,
+        "Course not found",
         undefined,
         true
       );
@@ -101,7 +101,7 @@ export async function POST(
       return failResponse(
         { message: "Cart not found" },
         404,
-        undefined,
+        "Cart not found",
         undefined,
         true
       );
@@ -143,7 +143,7 @@ export async function POST(
         return failResponse(
           { message: "Course already exists in cart" },
           400,
-          undefined,
+          "Course already exists in cart",
           undefined,
           true
         );
@@ -181,7 +181,7 @@ export async function POST(
     return successResponse(
       { message: "Course added to cart successfully", courseDB },
       200,
-      undefined,
+      "Course added to cart successfully",
       undefined,
       true
     );
@@ -191,7 +191,7 @@ export async function POST(
     return failResponse(
       { message: `Error in adding course to cart` },
       500,
-      undefined,
+      `Error in adding course to cart`,
       undefined,
       true
     );
@@ -212,7 +212,7 @@ export async function DELETE(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -223,7 +223,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -233,7 +233,7 @@ export async function DELETE(
       return failResponse(
         { message: "User not found" },
         403,
-        undefined,
+        "User not found",
         undefined,
         true
       );
@@ -242,7 +242,7 @@ export async function DELETE(
       return failResponse(
         { message: "User id should be valid" },
         400,
-        undefined,
+        "User id should be valid",
         undefined,
         true
       );
@@ -255,7 +255,7 @@ export async function DELETE(
       return failResponse(
         { message: "Course id is required" },
         400,
-        undefined,
+        "Course id is required",
         undefined,
         true
       );
@@ -264,7 +264,7 @@ export async function DELETE(
       return failResponse(
         { message: "Course not found" },
         404,
-        undefined,
+        "Course not found",
         undefined,
         true
       );
@@ -273,7 +273,7 @@ export async function DELETE(
       return failResponse(
         { message: "Cart not found" },
         404,
-        undefined,
+        "Cart not found",
         undefined,
         true
       );
@@ -284,7 +284,7 @@ export async function DELETE(
       return failResponse(
         { message: "Course not found in cart" },
         400,
-        undefined,
+        "Course not found in cart",
         undefined,
         true
       );
@@ -297,7 +297,7 @@ export async function DELETE(
     return successResponse(
       { message: "Course removed from cart successfully", course },
       200,
-      undefined,
+      "Course removed from cart successfully",
       undefined,
       true
     );
@@ -307,7 +307,7 @@ export async function DELETE(
     return failResponse(
       { message: `Error in Deleting Course` },
       500,
-      undefined,
+      `Error in Deleting Course`,
       undefined,
       true
     );

@@ -29,7 +29,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Invalid ids" },
         400,
-        undefined,
+        "Invalid ids",
         undefined,
         true
       );
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Missing required fields" },
         400,
-        undefined,
+        "Missing required fields",
         undefined,
         true
       );
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Chat not found" },
         400,
-        undefined,
+        "Chat not found",
         undefined,
         true
       );
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Message sent successfully" },
       200,
-      undefined,
+      "Message sent successfully",
       undefined,
       true
     );
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Something went wrong" },
       500,
-      undefined,
+      "Something went wrong",
       undefined,
       true
     );
@@ -95,7 +95,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Message not found" },
         404,
-        undefined,
+        "Message not found",
         undefined,
         true
       );
@@ -104,7 +104,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Message updated successfully" },
       200,
-      undefined,
+      "Message updated successfully",
       undefined,
       true
     );
@@ -113,7 +113,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Error in Updating Message : ${message}` },
       500,
-      undefined,
+      `Error in Updating Message : ${message}`,
       undefined,
       true
     );
@@ -130,7 +130,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Message id is required" },
         400,
-        undefined,
+        "Message id is required",
         undefined,
         true
       );
@@ -139,7 +139,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Message not found" },
         404,
-        undefined,
+        "Message not found",
         undefined,
         true
       );
@@ -149,7 +149,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Chat not found" },
         404,
-        undefined,
+        "Chat not found",
         undefined,
         true
       );
@@ -161,7 +161,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Message deleted successfully" },
       200,
-      undefined,
+      "Message deleted successfully",
       undefined,
       true
     );
@@ -170,7 +170,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `There is a error on the server side:${message}` },
       500,
-      undefined,
+      `There is a error on the server side:${message}`,
       undefined,
       true
     );

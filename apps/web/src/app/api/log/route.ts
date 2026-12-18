@@ -34,14 +34,14 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
 
     const logFn = logger[level as keyof Pick<Ilogger, LogLevel>];
     logFn(message, { meta, timestamp, userAgent, url });
-    return successResponse({ success: true }, 200, undefined, undefined, true);
+    return successResponse({ success: true }, 200, 'Request succeeded', undefined, true);
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     logger.error("Failed to send log to server:", { message });
     return failResponse(
       { success: false, message: `Failed to send log to server` },
       500,
-      undefined,
+      `Failed to send log to server`,
       undefined,
       true
     );

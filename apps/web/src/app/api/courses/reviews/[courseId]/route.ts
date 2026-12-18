@@ -32,7 +32,7 @@ export async function GET(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -48,7 +48,7 @@ export async function GET(
       return failResponse(
         { message: "Course Id is required" },
         400,
-        undefined,
+        "Course Id is required",
         undefined,
         true
       );
@@ -58,7 +58,7 @@ export async function GET(
       return failResponse(
         { message: "Invalid course id" },
         400,
-        undefined,
+        "Invalid course id",
         undefined,
         true
       );
@@ -135,14 +135,14 @@ export async function GET(
         },
       },
       200,
-      undefined,
+      "Reviews fetched successfully",
       undefined,
       true
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     logger.error("Error fetching reviews:", { error: message });
-    return failResponse({ message: message }, 500, undefined, undefined, true);
+    return failResponse({ message: message }, 500, message, undefined, true);
   }
 }
 
@@ -160,7 +160,7 @@ export async function DELETE(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -178,7 +178,7 @@ export async function DELETE(
       return failResponse(
         { message: "Course Id is required" },
         400,
-        undefined,
+        "Course Id is required",
         undefined,
         true
       );
@@ -188,7 +188,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -202,7 +202,7 @@ export async function DELETE(
           message: "Unauthorized",
         },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -213,7 +213,7 @@ export async function DELETE(
       return failResponse(
         { message: "Review Id is required" },
         400,
-        undefined,
+        "Review Id is required",
         undefined,
         true
       );
@@ -227,7 +227,7 @@ export async function DELETE(
       return failResponse(
         { message: "Review not found" },
         404,
-        undefined,
+        "Review not found",
         undefined,
         true
       );
@@ -237,7 +237,7 @@ export async function DELETE(
       return failResponse(
         { message: "Invalid course id or review id" },
         400,
-        undefined,
+        "Invalid course id or review id",
         undefined,
         true
       );
@@ -259,14 +259,14 @@ export async function DELETE(
     return successResponse(
       { message: "Review deleted successfully" },
       200,
-      undefined,
+      "Review deleted successfully",
       undefined,
       true
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     logger.error("Error deleting review:", { error: message });
-    return failResponse({ message: message }, 500, undefined, undefined, true);
+    return failResponse({ message: message }, 500, message, undefined, true);
   } finally {
     session.endSession();
   }

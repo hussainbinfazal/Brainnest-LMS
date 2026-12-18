@@ -42,7 +42,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         { "Retry-After": String(retryAfterSec) },
         true
       );
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         { "Retry-After": String(retryAfter) },
         true
       );
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "User not found" },
         404,
-        undefined,
+        "User not found",
         undefined,
         true
       );
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "This account does not have a password to change" },
         400,
-        undefined,
+        "This account does not have a password to change",
         undefined,
         true
       );
@@ -115,7 +115,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Current password is incorrect" },
         400,
-        undefined,
+        "Current password is incorrect",
         undefined,
         true
       );
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Password changed successfully" },
       200,
-      undefined,
+      "Password changed successfully",
       undefined,
       true
     );
@@ -137,7 +137,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unable to change password" },
       500,
-      undefined,
+      "Unable to change password",
       undefined,
       true
     );

@@ -74,7 +74,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -88,7 +88,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -103,7 +103,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unauthorized" },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -129,7 +129,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfter) },
       true
     );
@@ -219,7 +219,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       // The stack shows the exact line that threw
       stack: err instanceof Error ? err.stack : undefined,
     });
-    return failResponse({ message }, status, undefined, undefined, true);
+    return failResponse({ message }, status, message, undefined, true);
   }
 
   await connectDB(process.env.MONGODB_URI!);
@@ -244,7 +244,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Failed to process uploaded files" },
       status,
-      undefined,
+      "Failed to process uploaded files",
       undefined,
       true
     );
@@ -448,7 +448,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Error in creating course` },
       500,
-      undefined,
+      `Error in creating course`,
       undefined,
       true
     );
@@ -480,7 +480,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       transcriptionQueued,
     },
     201,
-    undefined,
+    "Course created successfully",
     undefined,
     true
   );

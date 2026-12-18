@@ -44,7 +44,7 @@ export async function POST(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -61,7 +61,7 @@ export async function POST(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -71,7 +71,7 @@ export async function POST(
       return failResponse(
         { message: "You are not logged in" },
         401,
-        undefined,
+        "You are not logged in",
         undefined,
         true
       );
@@ -81,7 +81,7 @@ export async function POST(
       return failResponse(
         { message: "Invalid course id" },
         400,
-        undefined,
+        "Invalid course id",
         undefined,
         true
       );
@@ -93,7 +93,7 @@ export async function POST(
       return failResponse(
         { message: "rating & comment are required" },
         400,
-        undefined,
+        "rating & comment are required",
         undefined,
         true
       );
@@ -107,7 +107,7 @@ export async function POST(
       return failResponse(
         { message: "Course not found" },
         404,
-        undefined,
+        "Course not found",
         undefined,
         true
       );
@@ -117,7 +117,7 @@ export async function POST(
       return failResponse(
         { message: "Already reviewed" },
         400,
-        undefined,
+        "Already reviewed",
         undefined,
         true
       );
@@ -132,7 +132,7 @@ export async function POST(
       return failResponse(
         { message: "Comment must be at least 10 characters" },
         400,
-        undefined,
+        "Comment must be at least 10 characters",
         undefined,
         true
       );
@@ -142,7 +142,7 @@ export async function POST(
       return failResponse(
         { message: "Comment must be less than 2000 characters" },
         400,
-        undefined,
+        "Comment must be less than 2000 characters",
         undefined,
         true
       );
@@ -177,7 +177,7 @@ export async function POST(
       return failResponse(
         { message: "Error in adding review" },
         500,
-        undefined,
+        "Error in adding review",
         undefined,
         true
       );
@@ -190,7 +190,7 @@ export async function POST(
     return successResponse(
       { review: newReview, message: "Review added successfully" },
       200,
-      undefined,
+      "Review added successfully",
       undefined,
       true
     );
@@ -200,7 +200,7 @@ export async function POST(
     return failResponse(
       { message: `Error in Adding Review : ${message}` },
       500,
-      undefined,
+      `Error in Adding Review : ${message}`,
       undefined,
       true
     );
@@ -223,7 +223,7 @@ export async function PUT(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -236,7 +236,7 @@ export async function PUT(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -246,7 +246,7 @@ export async function PUT(
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -261,7 +261,7 @@ export async function PUT(
       return failResponse(
         { message: "Course id is required" },
         400,
-        undefined,
+        "Course id is required",
         undefined,
         true
       );
@@ -271,7 +271,7 @@ export async function PUT(
       return failResponse(
         { message: "Invalid course id" },
         400,
-        undefined,
+        "Invalid course id",
         undefined,
         true
       );
@@ -290,7 +290,7 @@ export async function PUT(
       return failResponse(
         { message: "Invalid review data" },
         400,
-        undefined,
+        "Invalid review data",
         undefined,
         true
       );
@@ -306,7 +306,7 @@ export async function PUT(
       return failResponse(
         { message: "Review not found" },
         404,
-        undefined,
+        "Review not found",
         undefined,
         true
       );
@@ -337,7 +337,7 @@ export async function PUT(
       return failResponse(
         { message: "Error in updating review" },
         500,
-        undefined,
+        "Error in updating review",
         undefined,
         true
       );
@@ -351,7 +351,7 @@ export async function PUT(
     return successResponse(
       { message: "Review updated successfully", review: updatedReview },
       200,
-      undefined,
+      "Review updated successfully",
       undefined,
       true
     );
@@ -362,7 +362,7 @@ export async function PUT(
     return failResponse(
       { message: `Error in Updating Review : ${message}` },
       500,
-      undefined,
+      `Error in Updating Review : ${message}`,
       undefined,
       true
     );

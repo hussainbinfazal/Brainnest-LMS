@@ -107,7 +107,7 @@ export async function GET(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -117,7 +117,7 @@ export async function GET(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -126,7 +126,7 @@ export async function GET(
       return failResponse(
         { message: "You are not authorized" },
         401,
-        undefined,
+        "You are not authorized",
         undefined,
         true
       );
@@ -142,7 +142,7 @@ export async function GET(
       return failResponse(
         { message: "Course id is required" },
         400,
-        undefined,
+        "Course id is required",
         undefined,
         true
       );
@@ -154,7 +154,7 @@ export async function GET(
       return failResponse(
         { message: "Course not found" },
         404,
-        undefined,
+        "Course not found",
         undefined,
         true
       );
@@ -242,7 +242,7 @@ export async function GET(
         course: completeCourse,
       },
       200,
-      undefined,
+      'Request succeeded',
       undefined,
       true
     );
@@ -252,7 +252,7 @@ export async function GET(
     return failResponse(
       { message: `Error in getting course` },
       500,
-      undefined,
+      `Error in getting course`,
       undefined,
       true
     );
@@ -273,7 +273,7 @@ export async function DELETE(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -287,7 +287,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -296,7 +296,7 @@ export async function DELETE(
       return failResponse(
         { message: "You are not authorized" },
         401,
-        undefined,
+        "You are not authorized",
         undefined,
         true
       );
@@ -305,7 +305,7 @@ export async function DELETE(
       return failResponse(
         { message: "Course id is required" },
         400,
-        undefined,
+        "Course id is required",
         undefined,
         true
       );
@@ -317,7 +317,7 @@ export async function DELETE(
       return failResponse(
         { message: "Course not found" },
         404,
-        undefined,
+        "Course not found",
         undefined,
         true
       );
@@ -326,7 +326,7 @@ export async function DELETE(
     return successResponse(
       { message: "Course deleted successfully" },
       200,
-      undefined,
+      "Course deleted successfully",
       undefined,
       true
     );
@@ -337,7 +337,7 @@ export async function DELETE(
     return failResponse(
       { message: `Error in deleting course:${message}` },
       500,
-      undefined,
+      `Error in deleting course:${message}`,
       undefined,
       true
     );
@@ -379,7 +379,7 @@ export async function PATCH(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -388,7 +388,7 @@ export async function PATCH(
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -398,7 +398,7 @@ export async function PATCH(
     return failResponse(
       { message: "You are not authorized" },
       401,
-      undefined,
+      "You are not authorized",
       undefined,
       true
     );
@@ -415,7 +415,7 @@ export async function PATCH(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(userRetryAfterSec) },
       true
     );
@@ -429,7 +429,7 @@ export async function PATCH(
     return failResponse(
       { message: "Course id is required" },
       400,
-      undefined,
+      "Course id is required",
       undefined,
       true
     );
@@ -466,7 +466,7 @@ export async function PATCH(
       return failResponse(
         { message: "Course not found" },
         404,
-        undefined,
+        "Course not found",
         undefined,
         true
       );
@@ -875,7 +875,7 @@ export async function PATCH(
     return successResponse(
       { message: "Course updated successfully" },
       200,
-      undefined,
+      "Course updated successfully",
       undefined,
       true
     );
@@ -900,7 +900,7 @@ export async function PATCH(
       return failResponse(
         { message: error.message },
         error.status,
-        undefined,
+        error.message,
         undefined,
         true
       );
@@ -910,7 +910,7 @@ export async function PATCH(
       return failResponse(
         { message: error.message },
         error.status,
-        undefined,
+        error.message,
         undefined,
         true
       );
@@ -918,7 +918,7 @@ export async function PATCH(
     return failResponse(
       { message: "Error in updating course" },
       500,
-      undefined,
+      "Error in updating course",
       undefined,
       true
     );

@@ -29,7 +29,7 @@ export async function GET(request: CustomNextRequest) {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -41,7 +41,7 @@ export async function GET(request: CustomNextRequest) {
     return failResponse(
       { message: "Unauthorized" },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -92,7 +92,7 @@ export async function GET(request: CustomNextRequest) {
   return successResponse(
     { reconciled: stuckOrders.length },
     200,
-    undefined,
+    'Request succeeded',
     undefined,
     true
   );

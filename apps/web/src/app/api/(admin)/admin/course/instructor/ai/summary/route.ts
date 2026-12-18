@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         { "Retry-After": String(retryAfterSec) },
         true
       );
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest) {
       return failResponse(
         { message: "You are not authorized" },
         401,
-        undefined,
+        "You are not authorized",
         undefined,
         true
       );
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         { "Retry-After": String(userRetryAfterSec) },
         true
       );
@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
     return successResponse(
       { message: "Transcription job queued" },
       202,
-      undefined,
+      "Transcription job queued",
       undefined,
       true
     );
@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
     return failResponse(
       { message: "Internal server error" },
       500,
-      undefined,
+      "Internal server error",
       undefined,
       true
     );
@@ -171,7 +171,7 @@ export async function GET(request: NextRequest) {
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -182,7 +182,7 @@ export async function GET(request: NextRequest) {
       return failResponse(
         { message: "You are not authorized" },
         401,
-        undefined,
+        "You are not authorized",
         undefined,
         true
       );
@@ -205,7 +205,7 @@ export async function GET(request: NextRequest) {
       return failResponse(
         { message: "A valid publicId is required" },
         400,
-        undefined,
+        "A valid publicId is required",
         undefined,
         true
       );
@@ -214,7 +214,7 @@ export async function GET(request: NextRequest) {
       return failResponse(
         { message: "A valid lessonId is required" },
         400,
-        undefined,
+        "A valid lessonId is required",
         undefined,
         true
       );
@@ -257,7 +257,7 @@ export async function GET(request: NextRequest) {
     return successResponse(
       { status: transcriptStatus, draft: transcriptDraft },
       200,
-      undefined,
+      'Request succeeded',
       undefined,
       true
     );
@@ -278,7 +278,7 @@ export async function GET(request: NextRequest) {
     return failResponse(
       { message: "Internal server error" },
       500,
-      undefined,
+      "Internal server error",
       undefined,
       true
     );

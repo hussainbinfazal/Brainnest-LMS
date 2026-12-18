@@ -2,7 +2,7 @@ import { Types } from "mongoose";
 import { AiConversation } from "../../models/AI/AIMessageModel/AiConversationCounterModel";
 import AiDailyUsage from "../../models/AI/AIMessageModel/AiDailyMessageCounterModel";
 
-export const MAX_USER_MESSAGES = 6;
+export const MAX_USER_MESSAGES_PER_COURSE = 6;
 export const MAX_DAILY_AI_MESSAGES = 5;
 
 type DailyReservation =
@@ -77,14 +77,14 @@ export async function reserveUserMessage(
         // One atomic operation: find an open conversation under the cap, or create it
         const convo = await AiConversation.findOneAndUpdate(
             // Match only an active conversation that still has questions left
-            { userId, courseId, lessonId, status: "active", userMessageCount: { $lt: MAX_USER_MESSAGES } },
+            { userId, courseId, lessonId, status: "active", userMessageCount: { $lt: MAX_USER_MESSAGES_PER_COURSE } },
             // Add one to the counter in the same operation
             { $inc: { userMessageCount: 1 } },
             // upsert creates the document the first time; new returns the updated version
             { upsert: true, new: true }
         );
         // Tell the route this question is allowed and whether it is the last one
-        return { allowed: true, used: convo.userMessageCount, isLast: convo.userMessageCount >= MAX_USER_MESSAGES };
+        return { allowed: true, used: convo.userMessageCount, isLast: convo.userMessageCount >= MAX_USER_MESSAGES_PER_COURSE };
     } catch (err: any) {
         // Code 11000 = duplicate key: the document exists but is full or escalated, so the upsert tried a second insert
         if (err?.code === 11000) return { allowed: false };

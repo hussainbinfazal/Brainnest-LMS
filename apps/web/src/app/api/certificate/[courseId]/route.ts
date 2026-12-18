@@ -35,7 +35,7 @@ export async function GET(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -46,7 +46,7 @@ export async function GET(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -60,7 +60,7 @@ export async function GET(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -70,7 +70,7 @@ export async function GET(
       return failResponse(
         { message: "Invalid course id" },
         400,
-        undefined,
+        "Invalid course id",
         undefined,
         true
       );
@@ -85,7 +85,7 @@ export async function GET(
     ]);
     if (!userCourse.isEnrolled || !courseDB || !userDB) {
       logger.warn("Invalid attempt to create certificate")
-      return failResponse({ message: "Please enroll in this course" }, 401, undefined, undefined, true)
+      return failResponse({ message: "Please enroll in this course" }, 401, "Please enroll in this course", undefined, true)
     };
 
     // Optional: check if user completed course
@@ -102,7 +102,7 @@ export async function GET(
             "Course not completed, please complete your pending lessons first",
         },
         403,
-        undefined,
+        "Course not completed, please complete your pending lessons first",
         undefined,
         true
       );
@@ -117,7 +117,7 @@ export async function GET(
       return failResponse(
         { message: "No Certificate Found" },
         400,
-        undefined,
+        "No Certificate Found",
         undefined,
         true
       );
@@ -128,7 +128,7 @@ export async function GET(
         certificateUrl: existingCertificate.pdfUrl,
       },
       200,
-      undefined,
+      "This is the certificate",
       undefined,
       true
     );
@@ -138,7 +138,7 @@ export async function GET(
     return failResponse(
       { message: `Error in Generating Certificate: ${message}` },
       500,
-      undefined,
+      `Error in Generating Certificate: ${message}`,
       undefined,
       true
     );

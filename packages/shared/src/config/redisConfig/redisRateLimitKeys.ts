@@ -765,6 +765,22 @@ export const CHAT_TOKEN_USER_KEY = {
   description: 'Rate limits chat token requests by userId',
   usedIn: ['Chat Token API'],
 } as const;
+export const CREATE_DOUBT_THREAD_IP_KEY = {
+  namespace: 'limit-create-doubt-thread:Ip',
+  id: 'ip',
+  max: 10,
+  windowSec: 15 * 60,
+  description: 'Rate limits on escalate to chat with instructor by ip ',
+  usedIn: ['Create doubt thread API'],
+} as const;
+export const CREATE_DOUBT_THREAD_USER_KEY = {
+  namespace: 'limit-create-doubt-thread:user',
+  id: 'user',
+  max: 10,
+  windowSec: 15 * 60,
+  description: 'Rate limits on escalate to chat with instructor by userId',
+  usedIn: ['Create doubt thread API'],
+} as const;
 
 // ============================================================================
 // QUICK REFERENCE (for documentation purposes)

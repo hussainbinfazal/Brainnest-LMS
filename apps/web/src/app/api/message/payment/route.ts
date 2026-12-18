@@ -42,7 +42,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "User not found, Payment failed" },
         404,
-        undefined,
+        "User not found, Payment failed",
         undefined,
         true
       );
@@ -65,7 +65,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
           message: "Chat not found",
         },
         404,
-        undefined,
+        "Chat not found",
         undefined,
         true
       );
@@ -101,7 +101,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
         amount: amount,
       },
       200,
-      undefined,
+      "Payment verified successfully",
       undefined,
       true
     );
@@ -116,7 +116,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
         error: error.message,
       },
       500,
-      undefined,
+      "Payment verification failed",
       undefined,
       true
     );

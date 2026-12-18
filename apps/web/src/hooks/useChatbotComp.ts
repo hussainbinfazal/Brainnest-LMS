@@ -5,6 +5,7 @@ import { CAiMessage, CClientToServerEvents, CServerToClientEvents } from '@/type
 import axios from 'axios';
 import { useScrollPaginationHook } from './usePaginationHook';
 import { Socket } from 'socket.io-client';
+import { toast } from 'sonner';
 
 interface UseChatbotCompOptions {
     courseId: string;
@@ -27,7 +28,8 @@ interface UseChatbotCompReturn {
     hasMoreMessages: boolean;
     sentinelRef: React.RefObject<HTMLDivElement | null>;
     isLoadingMore: boolean;
-    aiDailyLimitPerDay: number | null
+    aiDailyLimitPerDay: number | null,
+    userAiLimitPerCourse: number | null
 }
 
 const MESSAGES_PER_PAGE = 20;
@@ -44,6 +46,7 @@ export function useChatbotComp({
     const [isSending, setIsSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [aiDailyLimitPerDay, setAiDailyLimitPerDay] = useState<number | null>(null)
+    const [userAiLimitPerCourse, setUserAiLimitPerCourse] = useState<number | null>(null)
     const [socket, setSocket] = useState<Socket<
         CServerToClientEvents,
         CClientToServerEvents
@@ -101,9 +104,15 @@ export function useChatbotComp({
                 setTotalDocs(data.totalDocs);
             }
             setAiDailyLimitPerDay(data.aiDailyLimitPerDay);
+            setUserAiLimitPerCourse(data.aiLimitPerCourse);
             setCurrentPage(page);
         } catch (err) {
-            setError(axios.isAxiosError(err) ? err.message : 'Failed to load messages');
+            const message =
+                axios.isAxiosError(err)
+                    ? err.response?.data?.message || err.message
+                    : 'Failed to load messages';
+            setError(message);
+            toast.error(message);
         } finally {
             if (isInitialLoad) setIsLoading(false);
         }
@@ -165,6 +174,9 @@ export function useChatbotComp({
             });
 
             const data = response.data.data;
+            if (typeof response.data.message === 'string') {
+                toast.success(response.data.message);
+            }
             setAiDailyLimitPerDay((remaining) =>
                 remaining === null ? null : Math.max(0, remaining - 1)
             );
@@ -192,8 +204,13 @@ export function useChatbotComp({
 
             // Remove optimistic message on error
             setMessages(prev => prev.filter(msg => msg._id !== tempId));
-            setError(axios.isAxiosError(err) ? err.message : 'Failed to send message');
+            const message =
+                axios.isAxiosError(err)
+                    ? err.response?.data?.message || err.message
+                    : 'Failed to send message';
+            setError(message);
             pendingMessageRef.current = content.trim();
+            toast.error(message);
         } finally {
             setIsSending(false);
         }
@@ -233,6 +250,7 @@ export function useChatbotComp({
         hasMoreMessages,
         sentinelRef,
         isLoadingMore,
-        aiDailyLimitPerDay
+        aiDailyLimitPerDay,
+        userAiLimitPerCourse,
     };
 }

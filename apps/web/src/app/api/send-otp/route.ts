@@ -38,7 +38,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Invalid phone number format" },
         400,
-        undefined,
+        "Invalid phone number format",
         undefined,
         true
       );
@@ -91,13 +91,13 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
         ...(process.env.NODE_ENV === "development" && { otp }),
       },
       200,
-      undefined,
+      "OTP sent successfully",
       undefined,
       true
     );
   } catch (error: any) {
     const message = error instanceof Error ? error.message : "Unknown error";
     logger.error("Twilio error:", { message: message, error: error });
-    return failResponse({ message: message }, 500, undefined, undefined, true);
+    return failResponse({ message: message }, 500, message, undefined, true);
   }
 }

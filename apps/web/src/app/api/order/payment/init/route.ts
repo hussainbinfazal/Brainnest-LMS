@@ -40,7 +40,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -50,7 +50,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -68,7 +68,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfter) },
       true
     );
@@ -80,7 +80,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "User not found" },
       403,
-      undefined,
+      "User not found",
       undefined,
       true
     );
@@ -93,7 +93,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Invalid course id" },
         400,
-        undefined,
+        "Invalid course id",
         undefined,
         true
       );
@@ -117,7 +117,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Course or user not found" },
         404,
-        undefined,
+        "Course or user not found",
         undefined,
         true
       );
@@ -129,7 +129,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
           message: "Course already purchased",
         },
         400,
-        undefined,
+        "Course already purchased",
         undefined,
         true
       );
@@ -142,7 +142,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Invalid course price" },
         400,
-        undefined,
+        "Invalid course price",
         undefined,
         true
       );
@@ -217,7 +217,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
         currency: "INR",
       },
       200,
-      undefined,
+      'Request succeeded',
       undefined,
       true
     );
@@ -233,7 +233,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
         message: `Failed to initiate payment`,
       },
       500,
-      undefined,
+      `Failed to initiate payment`,
       undefined,
       true
     );

@@ -44,7 +44,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         { "Retry-After": String(retryAfterSec) },
         true
       );
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Invalid request data." },
         400,
-        undefined,
+        "Invalid request data.",
         undefined,
         true
       );
@@ -87,7 +87,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         { "Retry-After": String(retryAfter) },
         true
       );
@@ -108,7 +108,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Payment not found" },
         404,
-        undefined,
+        "Payment not found",
         undefined,
         true
       );
@@ -116,7 +116,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { status: payment.paymentStatus },
       200,
-      undefined,
+      'Request succeeded',
       undefined,
       true
     );
@@ -127,7 +127,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Something went wrong" },
       500,
-      undefined,
+      "Something went wrong",
       undefined,
       true
     );

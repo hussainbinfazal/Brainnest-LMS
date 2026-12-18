@@ -39,7 +39,7 @@ export async function GET(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -48,7 +48,7 @@ export async function GET(
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -58,7 +58,7 @@ export async function GET(
     return failResponse(
       { message: "Unauthorized" },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -87,7 +87,7 @@ export async function GET(
       return successResponse(
         { userCourse: cached },
         200,
-        undefined,
+        'Request succeeded',
         undefined,
         true
       );
@@ -102,7 +102,7 @@ export async function GET(
       return failResponse(
         { message: "User Course not found" },
         404,
-        undefined,
+        "User Course not found",
         undefined,
         true
       );
@@ -125,7 +125,7 @@ export async function GET(
     return successResponse(
       { message: "User Courses fetched successfully", userCourse: serialized },
       200,
-      undefined,
+      "User Courses fetched successfully",
       undefined,
       true
     );
@@ -136,7 +136,7 @@ export async function GET(
     return failResponse(
       { message: "Something went wrong" },
       500,
-      undefined,
+      "Something went wrong",
       undefined,
       true
     );

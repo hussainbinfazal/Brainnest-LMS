@@ -128,6 +128,6 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     const message =
       error instanceof Error ? error.message : "An unknown error occurred";
     logger.error("Signature generation failed:", { error: message });
-    return failResponse("Signature generation failed", 500);
+    return failResponse("Signature generation failed", 500, "Signature generation failed");
   }
 }

@@ -28,7 +28,7 @@ export async function GET(
       return successResponse(
         { message: "Facets data grouped successfully", data: cached },
         200,
-        undefined,
+        "Facets data grouped successfully",
         undefined,
         true
       );
@@ -70,7 +70,7 @@ export async function GET(
       return successResponse(
         { success: true, serializedFacets },
         200,
-        undefined,
+        'Request succeeded',
         undefined,
         true
       );
@@ -78,7 +78,7 @@ export async function GET(
     return successResponse(
       { success: true, data: [] },
       200,
-      undefined,
+      'Request succeeded',
       undefined,
       true
     );
@@ -86,7 +86,7 @@ export async function GET(
     const message =
       error instanceof Error ? error.message : "An unknown error occurred";
     logger.error("Error in fetching facets", { message });
-    return failResponse({ error: message }, 500, undefined, undefined, true);
+    return failResponse({ error: message }, 500, message, undefined, true);
   }
 }
 

@@ -28,7 +28,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { success: false, message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         { "Retry-After": String(retryAfterSec) },
         true
       );
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Too many requests" },
         429,
-        undefined,
+        "Too many requests",
         { "Retry-After": String(retryAfter) },
         true
       );
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { success: true, message: "Email sent", emailResponse },
       202,
-      undefined,
+      "Email sent",
       undefined,
       true
     );
@@ -110,7 +110,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { success: false, message: `Error in sending email: ${message}` },
       500,
-      undefined,
+      `Error in sending email: ${message}`,
       undefined,
       true
     );

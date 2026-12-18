@@ -42,7 +42,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfter) },
       true
     );
@@ -92,7 +92,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           messge: "Invalid Payment Signature",
         },
         400,
-        undefined,
+        "Invalid Payment Signature",
         undefined,
         true
       );
@@ -103,7 +103,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Payment does not match the order" },
         400,
-        undefined,
+        "Payment does not match the order",
         undefined,
         true
       );
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           message: `Payment is not captured (status: ${razorpayPayment.status})`,
         },
         409,
-        undefined,
+        `Payment is not captured (status: ${razorpayPayment.status})`,
         undefined,
         true
       );
@@ -133,19 +133,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Payment not found" },
         404,
-        undefined,
+        "Payment not found",
         undefined,
         true
       );
     }
-    return successResponse({ outcome }, 200, undefined, undefined, true);
+    return successResponse({ outcome }, 200, 'Request succeeded', undefined, true);
   } catch (error: unknown) {
     if (error instanceof PaymentError) {
       logger.warn("Payment verify rejected", { error });
       return failResponse(
         { message: error.message },
         error.status,
-        undefined,
+        error.message,
         undefined,
         true
       );
@@ -158,7 +158,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
           message: `Payment verification failed`,
         },
         500,
-        undefined,
+        `Payment verification failed`,
         undefined,
         true
       );
@@ -192,7 +192,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         message,
       },
       500,
-      undefined,
+      message,
       undefined,
       true
     );

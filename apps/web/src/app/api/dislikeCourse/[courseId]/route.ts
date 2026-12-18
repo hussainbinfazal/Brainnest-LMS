@@ -41,7 +41,7 @@ export async function DELETE(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -51,7 +51,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -65,7 +65,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -76,7 +76,7 @@ export async function DELETE(
       return failResponse(
         { message: "Invalid IDs" },
         400,
-        undefined,
+        "Invalid IDs",
         undefined,
         true
       );
@@ -114,7 +114,7 @@ export async function DELETE(
       return failResponse(
         { message: "Already unliked or not enrolled" },
         404,
-        undefined,
+        "Already unliked or not enrolled",
         undefined,
         true
       );
@@ -142,13 +142,13 @@ export async function DELETE(
         userCourse: serializedUserCourse,
       },
       200,
-      undefined,
+      "Course unliked successfully",
       undefined,
       true
     );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     logger.error("Error in unliking course", { error: message });
-    return failResponse({ message }, 500, undefined, undefined, true);
+    return failResponse({ message }, 500, message, undefined, true);
   }
 }

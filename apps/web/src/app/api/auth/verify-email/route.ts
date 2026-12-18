@@ -28,7 +28,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         })
         return failResponse({
             message: "Too many attempts"
-        }, 429, undefined, undefined, true)
+        }, 429, "Too many attempts", undefined, true)
     };
 
     const parsedBody = await parseNextRequestBody(request, sendEmailBodySchema);
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         // If the cooldown is still active, refuse without touching the existing code
         if (canSend !== "OK") {
             // 429 tells the client to wait before asking again
-            return failResponse({ message: "Please wait before requesting another code" }, 429, undefined, undefined, true);
+            return failResponse({ message: "Please wait before requesting another code" }, 429, "Please wait before requesting another code", undefined, true);
         }
 
         // // Increment attempts atomically BEFORE checking the code
@@ -109,14 +109,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 message: "Email service is temporarily unavailable",
             },
             status,
-            undefined,
+            "Email service is temporarily unavailable",
             undefined,
             true
         );
     }
     return successResponse({ message: "Verification Code has been sent on this email" },
         202,
-        undefined,
+        "Verification Code has been sent on this email",
         undefined,
         true
     )
@@ -135,7 +135,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
         })
         return failResponse({
             message: "Too many attempts"
-        }, 429, undefined, undefined, true)
+        }, 429, "Too many attempts", undefined, true)
     };
 
     const parsedBody = await parseNextRequestBody(request, verifyEmailBodySchema);
@@ -162,14 +162,14 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
             // Delete the code so it cannot be guessed any further
             await redis.del(key);
             // 429 tells the client to request a new code
-            return failResponse({ message: "Too many attempts. Request a new code." }, 429, undefined, undefined, true);
+            return failResponse({ message: "Too many attempts. Request a new code." }, 429, "Too many attempts. Request a new code.", undefined, true);
         }
 
         // Fetch the stored code (await is required; hget returns a Promise)
         const storedCode = await redis.hget(key, "code");
         if (storedCode === null) {
             // Same message as a wrong code, so we don't leak which case it is
-            return failResponse({ message: "Invalid or expired code" }, 400, undefined, undefined, true);
+            return failResponse({ message: "Invalid or expired code" }, 400, "Invalid or expired code", undefined, true);
         }
         const submittedCode = Buffer.from(otp, "utf8");
         const expectedCode = Buffer.from(String(storedCode) ?? "", "utf8");
@@ -181,7 +181,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
         // Wrong or expired code: same message for both, to avoid leaking which
         if (!isValid) {
             // 400 with a generic message
-            return failResponse({ message: "Invalid or expired code" }, 400, undefined, undefined, true);
+            return failResponse({ message: "Invalid or expired code" }, 400, "Invalid or expired code", undefined, true);
         }
 
         // Code is correct: delete it and the counter so it cannot be reused
@@ -194,12 +194,12 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
 
         logger.error("Email verification failed", { verifyEmailError });
         // Return a generic 500; PUT never calls the worker, so 502/504 were wrong
-        return failResponse({ success: false, message: "Something went wrong" }, 500, undefined, undefined, true);
+        return failResponse({ success: false, message: "Something went wrong" }, 500, "Something went wrong", undefined, true);
 
     }
     return successResponse({ message: "Email Verified Successfully" },
         202,
-        undefined,
+        "Email Verified Successfully",
         undefined,
         true
     )

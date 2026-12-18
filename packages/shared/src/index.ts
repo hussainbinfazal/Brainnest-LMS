@@ -1,3 +1,5 @@
+import z from 'zod';
+
 export * from './helper/getErrorMessage';
 // Union type derived from the array, so a new purpose is added in one place only
 export const MAX_FILE_SIZE: Record<UploadPurpose, number> = {
@@ -300,3 +302,5 @@ export const DOUBT_CONFIG = {
   // Days a thread stays open after the first instructor reply
   ACTIVE_DAYS: 7,
 } as const
+
+export const objectId = z.string().regex(/^[a-f\d]{24}$/i);

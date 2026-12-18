@@ -28,7 +28,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -38,7 +38,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -48,7 +48,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unauthorized", data: [] },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -63,7 +63,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "User course route", data: cached },
       200,
-      undefined,
+      "User course route",
       undefined,
       true
     );
@@ -75,7 +75,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "User course route", data: authUserCourses },
       200,
-      undefined,
+      "User course route",
       undefined,
       true
     );
@@ -88,7 +88,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Something went wrong", data: [] },
       500,
-      undefined,
+      "Something went wrong",
       undefined,
       true
     );

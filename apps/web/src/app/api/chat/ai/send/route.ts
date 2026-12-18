@@ -53,7 +53,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: 'Too many requests' },
                 429,
-                undefined,
+                'Too many requests',
                 { 'Retry-After': String(retryAfterSec) },
                 true
             );
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: 'Unauthorized' },
                 401,
-                undefined,
+                "Unauthorized",
                 undefined,
                 true
             );
@@ -73,7 +73,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: 'Unauthorized' },
                 401,
-                undefined,
+                'Unauthorized',
                 undefined,
                 true
             );
@@ -89,7 +89,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: 'Too many requests' },
                 429,
-                undefined,
+                'Too many requests',
                 { 'Retry-After': String(userRetryAfterSec) },
                 true
             );
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (!parsedBody.ok) return parsedBody.response;
         const { courseId, lessonId, content, timestamp } = parsedBody.data;
         if (!validateMongooseId({ courseId, lessonId })) {
-            return failResponse({ message: 'Invalid data' }, 400)
+            return failResponse({ message: 'Invalid data' }, 400, 'Invalid Data')
         }
 
         await connectDB(process.env.MONGODB_URI!)
@@ -108,7 +108,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         const userCourseRecord = await getUserCourseByIdWithCache(sessionUser.id, courseId);
         if (!userCourseRecord?.isEnrolled) {
             logger.warn("Unenrolled access attempt", { isEnrolled: userCourseRecord?.isEnrolled, ip })
-            return failResponse({ message: 'Please enroll in this course first' }, 400)
+            return failResponse({ message: 'Please enroll in this course first' }, 400, 'Please enroll in this course first')
         }
         const userIdObject = new Types.ObjectId(userId);
         const courseIdObject = new Types.ObjectId(courseId);
@@ -117,9 +117,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         // 1. Reserve both daily and lesson-specific quota before doing work
         const dailyReservation = await reserveDailyAiMessage(userIdObject);
         if (!dailyReservation.allowed) {
+            logger.warn("daily Reservation Quota exceeded")
             return failResponse(
                 { message: 'Daily AI message limit reached', resetsAt: dailyReservation.resetsAt.toISOString() },
-                429
+                429,
+                'Daily AI message limit reached'
             );
         }
 
@@ -129,10 +131,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             lessonIdObject
         );
         if (!lessonReservation.allowed) {
+            logger.warn("lesson Reservation Quota exceeded")
             await refundDailyAiMessage(userIdObject, dailyReservation.dayKey);
             return failResponse(
                 { message: 'This lesson AI chat limit has been reached' },
-                429
+                429,
+                'This lesson AI chat limit has been reached',
             );
         }
 
@@ -220,7 +224,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         );
     } catch (error: unknown) {
         const message = error instanceof Error ? error.message : 'Failed to send message';
-        return failResponse({ message }, 500);
+        return failResponse({ message }, 500, message);
     }
 }
 

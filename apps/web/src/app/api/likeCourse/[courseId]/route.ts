@@ -53,7 +53,7 @@ export async function POST(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -64,7 +64,7 @@ export async function POST(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -79,7 +79,7 @@ export async function POST(
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -95,7 +95,7 @@ export async function POST(
       return failResponse(
         { message: "Invalid user id" },
         400,
-        undefined,
+        "Invalid user id",
         undefined,
         true
       );
@@ -106,7 +106,7 @@ export async function POST(
       return failResponse(
         { message: "Invalid course id" },
         400,
-        undefined,
+        "Invalid course id",
         undefined,
         true
       );
@@ -127,7 +127,7 @@ export async function POST(
       return failResponse(
         { message: "User not found" },
         403,
-        undefined,
+        "User not found",
         undefined,
         true
       );
@@ -137,7 +137,7 @@ export async function POST(
       return failResponse(
         { message: "Course not found" },
         404,
-        undefined,
+        "Course not found",
         undefined,
         true
       );
@@ -155,7 +155,7 @@ export async function POST(
           courseName: courseDB.title,
         },
         400,
-        undefined,
+        "User already liked this course",
         undefined,
         true
       );
@@ -188,7 +188,7 @@ export async function POST(
       return failResponse(
         { message: "Unable to like course" },
         500,
-        undefined,
+        "Unable to like course",
         undefined,
         true
       );
@@ -220,7 +220,7 @@ export async function POST(
         userCourse: serialized,
       },
       200,
-      undefined,
+      "Course liked successfully",
       undefined,
       true
     );
@@ -230,7 +230,7 @@ export async function POST(
     return failResponse(
       { message: `Error liking course ${message}` },
       500,
-      undefined,
+      `Error liking course ${message}`,
       undefined,
       true
     );

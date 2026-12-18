@@ -23,7 +23,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -34,7 +34,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -44,7 +44,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "unauthorized" },
         401,
-        undefined,
+        "unauthorized",
         undefined,
         true
       );
@@ -53,7 +53,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Invalid user id" },
         400,
-        undefined,
+        "Invalid user id",
         undefined,
         true
       );
@@ -64,7 +64,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
           message: "Invalid user id",
         },
         400,
-        undefined,
+        "Invalid user id",
         undefined,
         true
       );
@@ -149,7 +149,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return successResponse(
         { message: "No liked courses found" },
         200,
-        undefined,
+        "No liked courses found",
         undefined,
         true
       );
@@ -164,7 +164,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
         userLikedCourses: result,
       },
       200,
-      undefined,
+      "Liked courses fetched successfully",
       undefined,
       true
     );
@@ -174,7 +174,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Error Fetching courses :${message}` },
       500,
-      undefined,
+      `Error Fetching courses :${message}`,
       undefined,
       true
     );

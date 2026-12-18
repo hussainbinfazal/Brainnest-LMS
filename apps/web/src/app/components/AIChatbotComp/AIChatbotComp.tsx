@@ -52,7 +52,7 @@ export const AIChatBotComp = ({
     const [lessonCurrentTimestamp, setLessonCurrentTimestamp] = useState<number>(0)
     let messagesPerPageLimit: number = 10
     const userId = session?.user ? session?.user?.id : authUser?._id
-    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore, aiDailyLimitPerDay } = useChatbotComp({
+    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore, aiDailyLimitPerDay,userAiLimitPerCourse } = useChatbotComp({
         courseId: courseId,
         lessonId: lessonId,
         lessonTimestamp: lessonCurrentTimestamp,

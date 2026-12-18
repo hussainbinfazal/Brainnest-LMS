@@ -36,7 +36,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Missing required fields" },
         400,
-        undefined,
+        "Missing required fields",
         undefined,
         true
       );
@@ -50,7 +50,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Upload session not found" },
         404,
-        undefined,
+        "Upload session not found",
         undefined,
         true
       );
@@ -75,7 +75,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Progress updated", status: "success" },
       200,
-      undefined,
+      "Progress updated",
       undefined,
       true
     );
@@ -83,6 +83,6 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     const message =
       error instanceof Error ? error.message : "An unknown error occurred";
     logger.error("Error updating upload progress:", { error: message });
-    return failResponse({ error: message }, 500, undefined, undefined, true);
+    return failResponse({ error: message }, 500, message, undefined, true);
   }
 }

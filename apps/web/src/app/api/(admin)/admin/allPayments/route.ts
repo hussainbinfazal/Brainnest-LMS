@@ -19,7 +19,7 @@ export async function GET(): Promise<NextResponse> {
     return successResponse(
       { success: true, payments },
       200,
-      undefined,
+      'Request succeeded',
       undefined,
       true
     );
@@ -29,7 +29,7 @@ export async function GET(): Promise<NextResponse> {
     return failResponse(
       { success: false, message: `Error in getting payments:${message}` },
       500,
-      undefined,
+      `Error in getting payments:${message}`,
       undefined,
       true
     );

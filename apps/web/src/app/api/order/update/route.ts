@@ -32,7 +32,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -46,7 +46,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -63,7 +63,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
           message: "Order not found",
         },
         404,
-        undefined,
+        "Order not found",
         undefined,
         true
       );
@@ -76,7 +76,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
           message: "Unauthorized",
         },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -91,7 +91,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
           orderId: order._id,
         },
         200,
-        undefined,
+        "Order completed successfully",
         undefined,
         true
       );
@@ -104,7 +104,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
           orderId: order._id,
         },
         200,
-        undefined,
+        "Order Failed",
         undefined,
         true
       );
@@ -117,7 +117,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
           orderId: order._id,
         },
         200,
-        undefined,
+        "Order is still pending",
         undefined,
         true
       );
@@ -130,7 +130,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
         orderId: order._id,
       },
       200,
-      undefined,
+      "Order updated successfully",
       undefined,
       true
     );
@@ -140,7 +140,7 @@ export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Internal Server Error: ${message}` },
       500,
-      undefined,
+      `Internal Server Error: ${message}`,
       undefined,
       true
     );

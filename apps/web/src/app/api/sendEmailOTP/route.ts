@@ -47,7 +47,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests, please try again later" },
       429,
-      undefined,
+      "Too many requests, please try again later",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Too many requests, please try again later" },
         429,
-        undefined,
+        "Too many requests, please try again later",
         { "Retry-After": String(CACHE_TTL.SHORT) },
         true
       );
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         // ...(process.env.NODE_ENV! === 'development' && { email })
       },
       202,
-      undefined,
+      "OTP sent to email successfully",
       undefined,
       true
     );
@@ -145,6 +145,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       error,
       message,
     });
-    return failResponse({ message }, status, undefined, undefined, true);
+    return failResponse({ message }, status, message, undefined, true);
   }
 }

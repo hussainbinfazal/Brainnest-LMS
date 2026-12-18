@@ -29,7 +29,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Missing uploadId" },
         400,
-        undefined,
+        "Missing uploadId",
         undefined,
         true
       );
@@ -42,7 +42,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Not found" },
         404,
-        undefined,
+        "Not found",
         undefined,
         true
       );
@@ -50,11 +50,11 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     logger.info(`Fetched upload progress for uploadId: ${uploadId}`, {
       data: JSON.parse(JSON.stringify(data)),
     });
-    return successResponse(data, 200, undefined, undefined, true);
+    return successResponse(data, 200, 'Request succeeded', undefined, true);
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message : "An unknown error occurred";
     logger.error("Error fetching upload progress:", { error: message });
-    return failResponse({ error: message }, 500, undefined, undefined, true);
+    return failResponse({ error: message }, 500, message, undefined, true);
   }
 }

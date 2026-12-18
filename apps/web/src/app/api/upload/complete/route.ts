@@ -68,7 +68,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Upload session not found" },
         404,
-        undefined,
+        "Upload session not found",
         undefined,
         true
       );
@@ -92,6 +92,6 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     const message =
       error instanceof Error ? error.message : "An unknown error occurred";
     logger.error("Error completing upload:", { error: message });
-    return failResponse({ error: message }, 500, undefined, undefined, true);
+    return failResponse({ error: message }, 500, message, undefined, true);
   }
 }

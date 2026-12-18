@@ -22,7 +22,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Courses fetched successfully", courses: cachedCourses },
       200,
-      undefined,
+      "Courses fetched successfully",
       undefined,
       true
     );
@@ -33,7 +33,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Error in Fetching Courses : ${message}` },
       500,
-      undefined,
+      `Error in Fetching Courses : ${message}`,
       undefined,
       true
     );

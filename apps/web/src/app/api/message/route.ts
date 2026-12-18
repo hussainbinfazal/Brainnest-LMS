@@ -40,7 +40,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Missing required fields" },
         400,
-        undefined,
+        "Missing required fields",
         undefined,
         true
       );
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Chat not found" },
         404,
-        undefined,
+        "Chat not found",
         undefined,
         true
       );
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Message limit reached" },
         400,
-        undefined,
+        "Message limit reached",
         undefined,
         true
       );
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Message sent successfully" },
       200,
-      undefined,
+      "Message sent successfully",
       undefined,
       true
     );
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { error: "Internal Server Error" },
       500,
-      undefined,
+      "Internal Server Error",
       undefined,
       true
     );
@@ -107,14 +107,14 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const skip: number = parseInt(searchParams.get("skip") || "0") || 0;
     const limit: number = parseInt(searchParams.get("limit") || "10") || 10;
     const messages: IMessage[] = await Message.find().skip(skip).limit(limit);
-    return successResponse({ messages }, 200, undefined, undefined, true);
+    return successResponse({ messages }, 200, 'Request succeeded', undefined, true);
   } catch (error: any) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error(`Internal Server Error:${message}`, error);
     return failResponse(
       { error: "Internal Server Error" },
       500,
-      undefined,
+      "Internal Server Error",
       undefined,
       true
     );
@@ -131,7 +131,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Message ID is required" },
         400,
-        undefined,
+        "Message ID is required",
         undefined,
         true
       );
@@ -142,7 +142,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Message not found" },
         404,
-        undefined,
+        "Message not found",
         undefined,
         true
       );
@@ -150,7 +150,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Message deleted successfully" },
       200,
-      undefined,
+      "Message deleted successfully",
       undefined,
       true
     );
@@ -160,7 +160,7 @@ export async function DELETE(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { error: "Internal Server Error" },
       500,
-      undefined,
+      "Internal Server Error",
       undefined,
       true
     );
@@ -178,7 +178,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Message ID is required" },
         400,
-        undefined,
+        "Message ID is required",
         undefined,
         true
       );
@@ -192,7 +192,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { error: "Message not found" },
         404,
-        undefined,
+        "Message not found",
         undefined,
         true
       );
@@ -200,7 +200,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Message updated successfully", updatedMessage },
       200,
-      undefined,
+      "Message updated successfully",
       undefined,
       true
     );
@@ -209,7 +209,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { error: `Internal Server Error : ${message}` },
       500,
-      undefined,
+      `Internal Server Error : ${message}`,
       undefined,
       true
     );

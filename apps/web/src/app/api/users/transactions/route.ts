@@ -11,7 +11,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         return failResponse(
             { message: "Unauthorized" },
             401,
-            undefined,
+            "Unauthorized",
             undefined,
             true
         );
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
             },
             429,
-            undefined,
+            "Too many requests",
             { "Retry-After": String(retryAfterSec) },
             true
         );
@@ -50,7 +50,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
                 totalTransactions: result.totalTransactions,
             },
             200,
-            undefined,
+            "Transactions Fetched Succesfully",
             undefined,
             true
         );
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         return failResponse(
             { message: ` Error fetching transactions` },
             500,
-            undefined,
+            ` Error fetching transactions`,
             undefined,
             true
         );

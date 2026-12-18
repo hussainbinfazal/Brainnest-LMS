@@ -78,7 +78,7 @@ export async function PUT(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -87,7 +87,7 @@ export async function PUT(
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -104,7 +104,7 @@ export async function PUT(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(userRetryAfterSec) },
       true
     );
@@ -115,7 +115,7 @@ export async function PUT(
   const lockKey = buildKey(USER_UPDATE_PROFILE_LOCK.namespace, sessionUserId);
   const redis = await getRedisClient();
   const gotLock = await redis.set(lockKey, "1", { nx: true, ex: 15 });
-  if (!gotLock) return failResponse({ message: "Update already in progress" }, 409, undefined, undefined, true);
+  if (!gotLock) return failResponse({ message: "Update already in progress" }, 409, "Update already in progress", undefined, true);
   // Remember that we own the lock so only we release it
   lockAcquired = true;
   // console.log("Put controller called")
@@ -125,10 +125,10 @@ export async function PUT(
     : params.userId;
   if (!userId || !validateMongooseId({ userId })) return failResponse({
     message: "something went wrong"
-  }, 400, undefined, undefined, true)
+  }, 400, "something went wrong", undefined, true)
 
   if (sessionUserId !== userId) {
-    return failResponse({ message: 'something went wrong' }, 401, undefined, undefined, true)
+    return failResponse({ message: 'something went wrong' }, 401, 'something went wrong', undefined, true)
   }
   const body = await parseNextRequestBody(request, updateUserBodySchema);
   if (!body.ok) return body.response;
@@ -141,7 +141,7 @@ export async function PUT(
     return failResponse(
       { message: "User data is required" },
       400,
-      undefined,
+      "User data is required",
       undefined,
       true
     );
@@ -150,7 +150,7 @@ export async function PUT(
     let savedUser = await User.findOne(
       { _id: sessionUserId }
     )
-    if (!savedUser) return failResponse({ message: "User not found" }, 400, undefined, undefined, true)
+    if (!savedUser) return failResponse({ message: "User not found" }, 400, "User not found", undefined, true)
 
     // Normalize the email only when the client sent one
     const email = bodyEmail?.trim().toLowerCase();
@@ -161,11 +161,11 @@ export async function PUT(
       // Look up the verification flag for this email
       const verified = await getCached(USER_EMAIL_VERIFIED_FLAG.namespace, email);
       // Reject when the email was never verified
-      if (!verified) return failResponse({ message: "Please verify email first" }, 403, undefined, undefined, true);
+      if (!verified) return failResponse({ message: "Please verify email first" }, 403, "Please verify email first", undefined, true);
       // Check whether another account already owns this email
       const taken = await User.exists({ email, _id: { $ne: sessionUserId } });
       // Respond 409 on conflict instead of leaking a Mongo duplicate-key error
-      if (taken) return failResponse({ message: "Email already in use" }, 409, undefined, undefined, true);
+      if (taken) return failResponse({ message: "Email already in use" }, 409, "Email already in use", undefined, true);
     }  //  Only a pending id is a new upload; an echoed existing id is ignored
     const pendingAssets: PendingAsset[] = [];
     // Old files to delete after a successful commit
@@ -207,7 +207,7 @@ export async function PUT(
     return successResponse(
       { message: "User updated successfully", savedUser },
       200,
-      undefined,
+      "User updated successfully",
       undefined,
       true
     );
@@ -234,7 +234,7 @@ export async function PUT(
       return failResponse(
         { message: "Email already in use" },
         409,
-        undefined,
+        "Email already in use",
         undefined,
         true,
       );
@@ -247,7 +247,7 @@ export async function PUT(
     return failResponse(
       { message: "Internal server error" },
       500,
-      undefined,
+      "Internal server error",
       undefined,
       true,
     );
@@ -271,7 +271,7 @@ export async function DELETE(
       return failResponse(
         { message: "User id is required" },
         400,
-        undefined,
+        "User id is required",
         undefined,
         true
       );
@@ -279,7 +279,7 @@ export async function DELETE(
     return successResponse(
       { message: "User deleted successfully", user },
       200,
-      undefined,
+      "User deleted successfully",
       undefined,
       true
     );
@@ -288,7 +288,7 @@ export async function DELETE(
     return failResponse(
       { message: `Error in deleting user:${message}` },
       500,
-      undefined,
+      `Error in deleting user:${message}`,
       undefined,
       true
     );

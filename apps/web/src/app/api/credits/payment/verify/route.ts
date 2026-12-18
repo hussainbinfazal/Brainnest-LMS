@@ -17,14 +17,14 @@ const verifyCreditPaymentBodySchema = z.object({
 export async function POST(request: NextRequest): Promise<NextResponse> {
     const { allowed, retryAfterSec, ip } = await checkIp(request, VERIFY_CREDITS_PAYMENT_IP_KEY.namespace, VERIFY_CREDITS_PAYMENT_IP_KEY.max, VERIFY_CREDITS_PAYMENT_IP_KEY.windowSec);
     if (!allowed) {
-        return failResponse({ message: 'Too many requests' }, 429, undefined, { "Retry-After": String(retryAfterSec) }, true);
+        return failResponse({ message: 'Too many requests' }, 429, 'Too many requests', { "Retry-After": String(retryAfterSec) }, true);
     };
     const authSession: Session | null = await auth();
     if (!authSession)
         return failResponse(
             { message: "Unauthorized", ip: ip },
             401,
-            undefined,
+            "Unauthorized",
             undefined,
             true
         );
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         return failResponse(
             { message: "Too many requests" },
             429,
-            undefined,
+            "Too many requests",
             { "Retry-After": String(retryAfter) },
             true
         );
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                     messge: "Invalid Payment Signature",
                 },
                 400,
-                undefined,
+                "Invalid Payment Signature",
                 undefined,
                 true
             );
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: "Payment does not match the order" },
                 400,
-                undefined,
+                "Payment does not match the order",
                 undefined,
                 true
             );
@@ -85,7 +85,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                     message: `Payment is not captured (status: ${razorpayPayment.status})`,
                 },
                 409,
-                undefined,
+                `Payment is not captured (status: ${razorpayPayment.status})`,
                 undefined,
                 true
             );
@@ -104,12 +104,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: "Payment not found" },
                 404,
-                undefined,
+                "Payment not found",
                 undefined,
                 true
             );
         }
-        return successResponse({ outcome }, 200, undefined, undefined, true);
+        return successResponse({ outcome }, 200, 'Request succeeded', undefined, true);
     } catch (verifyError: unknown) {
         console.log("This is verify credits payment error ")
         if (verifyError instanceof PaymentError) {
@@ -117,7 +117,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: verifyError.message },
                 verifyError.status,
-                undefined,
+                verifyError.message,
                 undefined,
                 true
             );
@@ -130,7 +130,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                     message: `Payment verification failed`,
                 },
                 500,
-                undefined,
+                `Payment verification failed`,
                 undefined,
                 true
             );
@@ -159,7 +159,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 message,
             },
             500,
-            undefined,
+            message,
             undefined,
             true
         );

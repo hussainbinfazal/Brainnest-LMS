@@ -24,7 +24,7 @@ export async function GET(
       return failResponse(
         { message: "Course id is required" },
         400,
-        undefined,
+        "Course id is required",
         undefined,
         true
       );
@@ -33,7 +33,7 @@ export async function GET(
       return failResponse(
         { message: "Invalid course id" },
         400,
-        undefined,
+        "Invalid course id",
         undefined,
         true
       );
@@ -134,7 +134,7 @@ export async function GET(
     return successResponse(
       { course, reviews, totalEnrolled, totalReviews, totalRatings },
       200,
-      undefined,
+      'Request succeeded',
       undefined,
       true
     );
@@ -144,7 +144,7 @@ export async function GET(
     return failResponse(
       { message: `Error in Fetching Course: ${message}` },
       500,
-      undefined,
+      `Error in Fetching Course: ${message}`,
       undefined,
       true
     );

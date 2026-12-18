@@ -39,7 +39,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -51,7 +51,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -60,7 +60,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "User not found" },
         403,
-        undefined,
+        "User not found",
         undefined,
         true
       );
@@ -73,7 +73,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Cart is empty" },
         400,
-        undefined,
+        "Cart is empty",
         undefined,
         true
       );
@@ -87,7 +87,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Shipping and payment info required" },
         400,
-        undefined,
+        "Shipping and payment info required",
         undefined,
         true
       );
@@ -117,7 +117,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return successResponse(
       { message: "Order created successfully", order },
       200,
-      undefined,
+      "Order created successfully",
       undefined,
       true
     );
@@ -127,7 +127,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: `Server error:${message}` },
       500,
-      undefined,
+      `Server error:${message}`,
       undefined,
       true
     );

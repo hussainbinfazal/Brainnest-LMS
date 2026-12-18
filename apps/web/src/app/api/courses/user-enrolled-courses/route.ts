@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest): Promise<NextResponse> {
     const session: Session | null = await auth()
     if (!session?.user) {
-        return failResponse({ message: 'Unauthorized' }, 401, undefined, undefined, true)
+        return failResponse({ message: 'Unauthorized' }, 401, 'Unauthorized', undefined, true)
     }
     const userId: string = session.user.id;
     const { searchParams } = new URL(request.url);
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         return failResponse(
             { message: "Too many requests" },
             429,
-            undefined,
+            "Too many requests",
             { "Retry-After": String(retryAfterSec) },
             true
         );
@@ -59,7 +59,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
                 data: { ...response },
             },
             200,
-            undefined,
+            "Courses Fetched Succesfully",
             undefined,
             true
         );
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         return failResponse(
             { message: ` Error fetching courses` },
             500,
-            undefined,
+            ` Error fetching courses`,
             undefined,
             true
         );

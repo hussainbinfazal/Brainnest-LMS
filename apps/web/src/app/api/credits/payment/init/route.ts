@@ -14,14 +14,14 @@ const createBuyCreditOrderBodySchema = z.object({
 export async function POST(request: NextRequest): Promise<NextResponse> {
     const { allowed, retryAfterSec, ip } = await checkIp(request, INIT_CREDITS_PAYMENT_IP_KEY.namespace, INIT_CREDITS_PAYMENT_IP_KEY.max, INIT_CREDITS_PAYMENT_IP_KEY.windowSec);
     if (!allowed) {
-        return failResponse({ message: 'Too many requests' }, 429, undefined, { "Retry-After": String(retryAfterSec) }, true);
+        return failResponse({ message: 'Too many requests' }, 429, 'Too many requests', { "Retry-After": String(retryAfterSec) }, true);
     };
     const authSession: Session | null = await auth();
     if (!authSession)
         return failResponse(
             { message: "Unauthorized", ip: ip },
             401,
-            undefined,
+            "Unauthorized",
             undefined,
             true
         );
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         return failResponse(
             { message: "Too many requests" },
             429,
-            undefined,
+            "Too many requests",
             { "Retry-After": String(retryAfter) },
             true
         );
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: "Invalid credit pack ID" },
                 400,
-                undefined,
+                "Invalid credit pack ID",
                 undefined,
                 true
             );
@@ -68,7 +68,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: "Credit pack not found" },
                 404,
-                undefined,
+                "Credit pack not found",
                 undefined,
                 true
             );
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 message: "Invalid credit pack price",
             },
                 400,
-                undefined,
+                "Invalid credit pack price",
                 undefined,
                 true
             );
@@ -147,7 +147,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             razorpayOrderId: razorpayOrder.id,
             amount: chargedPrice,
             currency: "INR",
-        }, 200, undefined, undefined, true)
+        }, 200, 'Request succeeded', undefined, true)
 
     } catch (initError: unknown) {
         const message =
@@ -161,7 +161,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 message: `Failed to initiate payment`,
             },
             500,
-            undefined,
+            `Failed to initiate payment`,
             undefined,
             true
         );

@@ -26,7 +26,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -38,7 +38,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -52,7 +52,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -61,18 +61,18 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
       return successResponse(
         { message: "Cart is empty" },
         200,
-        undefined,
+        "Cart is empty",
         undefined,
         true
       );
-    return successResponse(cartDB, 200, undefined, undefined, true);
+    return successResponse(cartDB, 200, 'Request succeeded', undefined, true);
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     logger.error("Error in Fetching Cart", { error });
     return failResponse(
       { message: `Internal Server Error:${message}` },
       500,
-      undefined,
+      `Internal Server Error:${message}`,
       undefined,
       true
     );

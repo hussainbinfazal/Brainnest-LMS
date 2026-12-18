@@ -42,7 +42,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Unauthorized" },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -102,7 +102,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         totalCourses: 0,
       },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -126,7 +126,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         totalCourses: cached.totalCourses,
       },
       200,
-      undefined,
+      "User Liked Courses fetched Succesfully from Cache",
       undefined,
       true
     );
@@ -213,7 +213,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         totalCourses: totalCourseCount,
       },
       200,
-      undefined,
+      "Liked User Courses fetched Succesfully from DB",
       undefined,
       true
     );
@@ -224,7 +224,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: ` Error fetching courses` },
       500,
-      undefined,
+      ` Error fetching courses`,
       undefined,
       true
     );

@@ -18,13 +18,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const session: Session | null = await auth();
     // ASSUMPTION: session.user has id and role, adjust to your callbacks
     const user = session?.user
-    if (!user?.id) return failResponse({ message: "Unautorized", error: "unauthorized" }, 401, undefined, undefined, true);
+    if (!user?.id) return failResponse({ message: "Unautorized", error: "unauthorized" }, 401, "Unautorized", undefined, true);
     const { allowed, retryAfterSec, ip } = await checkIp(req, CHAT_TOKEN_IP_KEY.namespace, CHAT_TOKEN_IP_KEY.max, CHAT_TOKEN_IP_KEY.windowSec)
     if (!allowed) {
         return failResponse(
             { message: "Too many requests", error: "rate_limited" },
             429,
-            undefined,
+            "Too many requests",
             { "Retry-After": String(retryAfterSec) },
             true
         );
@@ -39,7 +39,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests", error: "rate_limited" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(userRetryAfterSec) },
       true
     );
@@ -55,5 +55,5 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
     const headers = { "Cache-Control": "no-store" };
     // no-store tells the browser not to keep it
-    return successResponse({ token }, 200, undefined, headers, true);
+    return successResponse({ token }, 200, 'Request succeeded', headers, true);
 }

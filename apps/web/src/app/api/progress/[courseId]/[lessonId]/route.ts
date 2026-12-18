@@ -143,7 +143,7 @@ export async function POST(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -161,12 +161,12 @@ export async function POST(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
     if (!validateMongooseId({ courseId, lessonId })) {
-      return failResponse({ message: "Invalid course or lesson Id" }, 400);
+      return failResponse({ message: "Invalid course or lesson Id" }, 400, "Invalid course or lesson Id");
     }
     const parsedBody = await parseNextRequestBody(request, updateProgressBodySchema);
     if (!parsedBody.ok) {
@@ -179,7 +179,7 @@ export async function POST(
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -190,7 +190,7 @@ export async function POST(
       return failResponse(
         { message: "Invalid IDs" },
         400,
-        undefined,
+        "Invalid IDs",
         undefined,
         true
       );
@@ -201,7 +201,7 @@ export async function POST(
     ///Only enrolled Users may write progress 
     const isEnrolled = await UserCourse.exists({ userId, courseId }).lean().exec();
     if (!isEnrolled) {
-      return failResponse({ message: "Not enrolled in this course" }, 403, undefined, undefined, true)
+      return failResponse({ message: "Not enrolled in this course" }, 403, "Not enrolled in this course", undefined, true)
     }
     const lesson = await Lesson.findOne({
       _id: lessonId,
@@ -215,7 +215,7 @@ export async function POST(
       return failResponse(
         { message: "Lesson not found in this course" },
         404,
-        undefined,
+        "Lesson not found in this course",
         undefined,
         true
       );
@@ -251,11 +251,11 @@ export async function POST(
 
     ///Hearbeat Path
     if (progressValue < 100) {
-      return successResponse({ message: "Progress saved" }, 200, undefined, undefined, true)
+      return successResponse({ message: "Progress saved" }, 200, "Progress saved", undefined, true)
     };
     const summary = await recomputeCourseProgress(userId, courseId)
     logger.info("Lesson completed", { userId, courseId, lessonId, ...summary });
-    return successResponse({ message: "Progress updated", ...summary }, 200, undefined, undefined, true)
+    return successResponse({ message: "Progress updated", ...summary }, 200, "Progress updated", undefined, true)
     // const courseLessons = await Lesson.find({
     //   courseId,
     //   isDeleted: { $ne: true },
@@ -378,7 +378,7 @@ export async function POST(
     return failResponse(
       { message: `Failed to save progress: ${message}` },
       500,
-      undefined,
+      `Failed to save progress: ${message}`,
       undefined,
       true
     );

@@ -34,7 +34,7 @@ export async function GET(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -47,7 +47,7 @@ export async function GET(
     return failResponse(
       { message: "Unauthorized", ip: ip },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -68,7 +68,7 @@ export async function GET(
         },
       },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -93,7 +93,7 @@ export async function GET(
         },
       },
       400,
-      undefined,
+      "Invalid user id",
       undefined,
       true
     );
@@ -113,7 +113,7 @@ export async function GET(
         },
       },
       400,
-      undefined,
+      "Invalid instructor id",
       undefined,
       true
     );
@@ -133,7 +133,7 @@ export async function GET(
         },
       },
       401,
-      undefined,
+      "Unauthorized",
       undefined,
       true
     );
@@ -154,7 +154,7 @@ export async function GET(
         data: instructorCourses,
       },
       200,
-      undefined,
+      "Instructor Courses fetched successfully",
       undefined,
       true
     );
@@ -176,7 +176,7 @@ export async function GET(
         },
       },
       500,
-      undefined,
+      `Error in getting all courses`,
       undefined,
       true
     );
@@ -197,7 +197,7 @@ export async function DELETE(
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -212,7 +212,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -222,7 +222,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -239,7 +239,7 @@ export async function DELETE(
       return failResponse(
         { message: "Invalid instructor id" },
         400,
-        undefined,
+        "Invalid instructor id",
         undefined,
         true
       );
@@ -249,7 +249,7 @@ export async function DELETE(
       return failResponse(
         { message: "Invalid course id" },
         400,
-        undefined,
+        "Invalid course id",
         undefined,
         true
       );
@@ -261,7 +261,7 @@ export async function DELETE(
       return failResponse(
         { message: "Invalid user" },
         400,
-        undefined,
+        "Invalid user",
         undefined,
         true
       );
@@ -271,7 +271,7 @@ export async function DELETE(
       return failResponse(
         { message: "Unauthorized" },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -289,7 +289,7 @@ export async function DELETE(
       return failResponse(
         { message: "Course not found" },
         404,
-        undefined,
+        "Course not found",
         undefined,
         true
       );
@@ -301,7 +301,7 @@ export async function DELETE(
     return successResponse(
       { message: "Course deleted successfully" },
       200,
-      undefined,
+      "Course deleted successfully",
       undefined,
       true
     );
@@ -316,7 +316,7 @@ export async function DELETE(
     return failResponse(
       { message: "Error in deleting course" },
       500,
-      undefined,
+      "Error in deleting course",
       undefined,
       true
     );

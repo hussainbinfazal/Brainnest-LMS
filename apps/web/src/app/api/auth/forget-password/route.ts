@@ -24,7 +24,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: "Too many requests" },
                 429,
-                undefined,
+                "Too many requests",
                 { "Retry-After": String(retryAfterSec) },
                 true
             );
@@ -44,11 +44,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             await setCached(PASSWORD_RESET_TOKEN.namespace, hash, user._id, CACHE_TTL.LONG);
             await passJobToWorker(workerApiLinks.auth.forgetPassword, { email, token });
         }
-        return successResponse({ message: "If that email exists, a link was sent." }, 200, undefined, undefined, true);
+        return successResponse({ message: "If that email exists, a link was sent." }, 200, "If that email exists, a link was sent.", undefined, true);
         // TODO: send email with token
     } catch (error: unknown) {
         const message = getErrorMessage(error, "Failed to send reset password email");
         logger.error("Failed to send reset password email", { error, message });
-        return failResponse({ message }, 500, undefined, undefined, true);
+        return failResponse({ message }, 500, message, undefined, true);
     }
 }

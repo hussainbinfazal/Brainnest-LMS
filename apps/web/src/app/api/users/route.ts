@@ -32,7 +32,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: "Too many requests" },
       429,
-      undefined,
+      "Too many requests",
       { "Retry-After": String(retryAfterSec) },
       true
     );
@@ -48,7 +48,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse(
         { message: "Unauthorized", ip: ip },
         401,
-        undefined,
+        "Unauthorized",
         undefined,
         true
       );
@@ -65,7 +65,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
             "If an account exists, a reset link has been sent to your email",
         },
         200,
-        undefined,
+        "If an account exists, a reset link has been sent to your email",
         undefined,
         true
       );
@@ -101,7 +101,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
           "If an account exists, a reset link has been sent to your email",
       },
       200,
-      undefined,
+      "If an account exists, a reset link has been sent to your email",
       undefined,
       true
     );
@@ -110,7 +110,7 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
     const message: string =
       error instanceof Error ? error.message : "Unknown error";
     logger.error("Something went wrong:", { message });
-    return failResponse({ message }, 500, undefined, undefined, true);
+    return failResponse({ message }, 500, message, undefined, true);
   } finally {
     await session.endSession();
   }

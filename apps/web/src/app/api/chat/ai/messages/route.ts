@@ -1,5 +1,5 @@
 import { auth } from '@/auth';
-import { AI_CHAT_MESSAGE, AiMessage, CACHE_TTL, MAX_DAILY_AI_MESSAGES, checkIp, connectDB, getCached, logger, setCached } from '@repo/shared/server';
+import { AI_CHAT_MESSAGE, AiConversation, AiMessage, CACHE_TTL, MAX_DAILY_AI_MESSAGES, MAX_USER_MESSAGES_PER_COURSE, checkIp, connectDB, getCached, logger, setCached } from '@repo/shared/server';
 import { AI_CHAT_MESSAGE_IP_KEY, AI_CHAT_MESSAGE_USER_KEY } from '@repo/shared/server';
 import { ISessionUser } from '@repo/shared/types';
 import { Session } from 'next-auth';
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: 'Too many requests' },
         429,
-        undefined,
+        'Too many requests',
         { 'Retry-After': String(retryAfterSec) },
         true
       );
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return failResponse(
         { message: 'Unauthorized' },
         401,
-        undefined,
+        'Unauthorized',
         undefined,
         true
       );
@@ -58,7 +58,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     if (!courseId || !lessonId) {
       return failResponse(
         { message: 'courseId and lessonId are required' },
-        400
+        400, 'courseId and lessonId are required'
       );
     }
     const dayKey = new Date().toISOString().slice(0, 10);
@@ -82,10 +82,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       lessonId,
     };
     const skipDocs = (page - 1) * limit;
-    const [totalDocs, messages, dailyUsage] = await Promise.all([
+    const [totalDocs, messages, dailyUsage, userAiMessageReservation] = await Promise.all([
       AiMessage.countDocuments(query).exec(),
       AiMessage.find(query).sort({ createdAt: -1 }).skip(skipDocs).limit(limit).lean().exec(),
       AiDailyUsage.findOne({ userId: sessionUser.id, dayKey }).lean().exec(),
+      AiConversation.findOne({ userId: sessionUser.id, courseId: courseId, lessonId: lessonId, status: 'active' }).lean().exec()
     ]);
     // Format response
     const formattedMessages: CAiMessage[] = messages.map((msg: any) => ({
@@ -107,6 +108,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       limit,
       hasMore: page * limit < totalDocs,
       aiDailyLimitPerDay: Math.max(0, MAX_DAILY_AI_MESSAGES - (dailyUsage?.messageCount ?? 0)),
+      aiLimitPerCourse: Math.max(0, MAX_USER_MESSAGES_PER_COURSE - (userAiMessageReservation?.userMessageCount ?? 0))
     };
     await setCached(AI_CHAT_MESSAGE.namespace, cacheId, response, CACHE_TTL.VERY_LONG)
     return successResponse(
@@ -117,7 +119,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to fetch messages';
     logger.error("Failed to fetch Messages", { message, error })
-    return failResponse({ message }, 500);
+    return failResponse({ message }, 500, message);
   }
 }
 

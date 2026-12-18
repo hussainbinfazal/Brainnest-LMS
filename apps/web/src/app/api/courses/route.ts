@@ -78,7 +78,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
         totalCourses: cached.totalCourses,
       },
       200,
-      undefined,
+      "Courses Fetched Successfully",
       undefined,
       true
     );
@@ -118,7 +118,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
           totalCourses: 0,
         },
         200,
-        undefined,
+        "No courses Found",
         undefined,
         true
       );
@@ -153,7 +153,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
         totalCourses,
       },
       200,
-      undefined,
+      "Courses Fetched Succesfully",
       undefined,
       true
     );
@@ -164,7 +164,7 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
     return failResponse(
       { message: ` Error fetching courses` },
       500,
-      undefined,
+      ` Error fetching courses`,
       undefined,
       true
     );

@@ -43,7 +43,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: "Too many requests" },
                 429,
-                undefined,
+                "Too many requests",
                 { "Retry-After": String(retryAfterSec) },
                 true
             );
@@ -59,16 +59,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         const hash = createHash("sha256").update(token).digest("hex");
         const userId = await getCached(PASSWORD_RESET_TOKEN.namespace, hash);
         if (!userId) {
-            return failResponse({ message: "Invalid or expired link" }, 400, undefined, undefined, true);
+            return failResponse({ message: "Invalid or expired link" }, 400, "Invalid or expired link", undefined, true);
         }
         const hashedPassword = await bcrypt.hash(newPassword, 12);
         await User.findOneAndUpdate({ _id: userId }, { $set: { password: hashedPassword } });
-        return successResponse({ message: "Password changed successfully" }, 200);
+        return successResponse({ message: "Password changed successfully" }, 200, "Password changed successfully");
         // TODO: send email with token
     } catch (error: unknown) {
         const message = getErrorMessage(error, "Failed to send reset password email");
         logger.error("Failed to send reset password email", { error, message });
-        return failResponse({ message }, 500, undefined, undefined, true);
+        return failResponse({ message }, 500, message, undefined, true);
     }
 }
 export async function PUT(req: NextRequest): Promise<NextResponse> {
@@ -84,14 +84,14 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
             return failResponse(
                 { message: "Too many requests" },
                 429,
-                undefined,
+                "Too many requests",
                 { "Retry-After": String(retryAfterSec) },
                 true
             );
         };
         const session: Session | null = await auth();
         // No session means not logged in
-        if (!session?.user?.id) return failResponse({ message: "Unauthorized" }, 401, undefined, undefined, true);
+        if (!session?.user?.id) return failResponse({ message: "Unauthorized" }, 401, "Unauthorized", undefined, true);
         // Read both passwords from the body
         const parsedBody = await parseNextRequestBody(req, changePasswordBodySchema);
         if (!parsedBody.ok) {
@@ -101,22 +101,22 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
         await connectDB(process.env.MONGODB_URI)
         const user = await User.findById(session.user.id).select("+password");
         // OAuth-only users have no password to compare against
-        if (!user?.password) return failResponse({ message: "No password set" }, 400, undefined, undefined, true);
+        if (!user?.password) return failResponse({ message: "No password set" }, 400, "No password set", undefined, true);
         // Compare the supplied current password with the stored hash
         const ok = await bcrypt.compare(oldPassword, user.password);
         // Wrong current password: reject (add a per-user attempt limit here)
-        if (!ok) return failResponse({ message: "Current password is incorrect" }, 400, undefined, undefined, true);
+        if (!ok) return failResponse({ message: "Current password is incorrect" }, 400, "Current password is incorrect", undefined, true);
         // Hash the new password with bcrypt (cost 12)
         user.password = await bcrypt.hash(newPassword, 12);
         // Bump tokenVersion so every other session becomes invalid
         user.tokenVersion += 1;
         // Persist the change
         await user.save();
-        return successResponse({ message: "Password changed successfully" }, 200);
+        return successResponse({ message: "Password changed successfully" }, 200, "Password changed successfully");
         // TODO: send email with token
     } catch (error: unknown) {
         const message = getErrorMessage(error, "Failed to change password");
         logger.error("Failed to change password ", { error, message });
-        return failResponse({ message }, 500, undefined, undefined, true);
+        return failResponse({ message }, 500, message, undefined, true);
     }
 }
