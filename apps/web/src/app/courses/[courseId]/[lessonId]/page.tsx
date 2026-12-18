@@ -7,6 +7,7 @@ import { logger, validateMongooseId } from "@repo/shared/server";
 import { getCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { getLessonsByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedLessons";
 import { getUserProgressByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserProgress";
+import { getCachedCreditPacks } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
 
 // Render a YouTube video player
 export async function LessonPage({
@@ -24,12 +25,13 @@ export async function LessonPage({
     logger.warn("Invalid course id")
     return redirect('/')
   }
-  const [course, lessons, userProgress] = await Promise.all([
+  const [course, lessons, userProgress, creditPlans] = await Promise.all([
     getCourseByIdWithCache(courseId),
     getLessonsByIdWithCache(courseId),
     session.user.id
       ? getUserProgressByIdWithCache(session.user.id, courseId)
       : Promise.resolve(null),
+    getCachedCreditPacks(),
   ]);
 
   if (!course || !lessons) {
@@ -55,6 +57,7 @@ export async function LessonPage({
       lesson={lesson}
       //This is the progress of the current lesson here at this.
       lessonProgress={lessonProgress}
+      creditPlans={creditPlans}
     />
   );
 };

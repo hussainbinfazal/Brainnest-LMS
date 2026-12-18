@@ -127,8 +127,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
         const courseReservation = await reserveCourseMessage(
             userIdObject,
-            courseIdObject,
-            lessonIdObject
+            courseIdObject
         );
         if (!courseReservation.allowed) {
             logger.warn("Course Reservation Quota exceeded")
@@ -189,14 +188,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             aiMessage = newAiMessage;
 
         } catch (error) {
-            await refundCourseMessage(userIdObject, courseIdObject, lessonIdObject);
+            await refundCourseMessage(userIdObject, courseIdObject);
             await refundDailyAiMessage(userIdObject, dailyReservation.dayKey);
             throw error;
         }
 
         if (courseReservation.isLast) {
             await AiConversation.updateOne(
-                { userId: userIdObject, courseId: courseIdObject, lessonId: lessonIdObject },
+                { userId: userIdObject, courseId: courseIdObject },
                 { $set: { status: 'escalated' } }
             );
         }

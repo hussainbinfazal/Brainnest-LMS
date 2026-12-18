@@ -31,7 +31,7 @@ export async function reserveDailyAiMessage(
 
     try {
         const usage = await AiDailyUsage.findOneAndUpdate(filter, update, {
-            new: true,
+            returnDocument: 'after',
             upsert: true,
         });
         return { allowed: true, used: usage.messageCount, dayKey, resetsAt };
@@ -69,8 +69,7 @@ type ReserveResult = { allowed: true; used: number; isLast: boolean } | { allowe
 // Call this BEFORE calling the LLM
 export async function reserveCourseMessage(
     userId: Types.ObjectId,
-    courseId: Types.ObjectId,
-    lessonId: Types.ObjectId
+    courseId: Types.ObjectId
 ): Promise<ReserveResult> {
     // The try block catches the duplicate-key error that means "cap reached"
     try {
@@ -96,8 +95,7 @@ export async function reserveCourseMessage(
 // Give the question back if the LLM call failed
 export async function refundCourseMessage(
     userId: Types.ObjectId,
-    courseId: Types.ObjectId,
-    lessonId: Types.ObjectId
+    courseId: Types.ObjectId
 ) {
     // Only decrement while the counter is above zero
     await AiConversation.updateOne(

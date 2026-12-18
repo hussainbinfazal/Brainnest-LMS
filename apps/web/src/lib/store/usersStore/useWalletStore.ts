@@ -17,7 +17,7 @@ interface PaginatedTransactionsOptions {
 }
 
 interface CTransactionStore {
-  userWallet?: CWallet;
+  userWallet: CWallet;
   transactions: CWalletTx[];
   cachedCurrentPageNumber: number;
   cachedTransactionsLimit: number;

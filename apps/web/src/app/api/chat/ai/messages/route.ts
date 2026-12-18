@@ -16,6 +16,7 @@ type MessagesResponse = {
   limit: number,
   hasMore: boolean,
   aiDailyLimitPerDay: number,
+  aiLimitPerCourse: number,
 }
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
@@ -86,7 +87,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       AiMessage.countDocuments(query).exec(),
       AiMessage.find(query).sort({ createdAt: -1 }).skip(skipDocs).limit(limit).lean().exec(),
       AiDailyUsage.findOne({ userId: sessionUser.id, dayKey }).lean().exec(),
-      AiConversation.findOne({ userId: sessionUser.id, courseId: courseId, lessonId: lessonId, status: 'active' }).lean().exec()
+      AiConversation.findOne({ userId: sessionUser.id, courseId: courseId, status: 'active' }).lean().exec()
     ]);
     // Format response
     const formattedMessages: CAiMessage[] = messages.map((msg: any) => ({

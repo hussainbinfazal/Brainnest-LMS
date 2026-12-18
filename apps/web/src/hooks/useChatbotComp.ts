@@ -6,6 +6,9 @@ import axios from 'axios';
 import { useScrollPaginationHook } from './usePaginationHook';
 import { Socket } from 'socket.io-client';
 import { toast } from 'sonner';
+import { clientLogger } from '@/utils/clientLogger/clientLogger';
+import { useRouter } from 'next/navigation';
+import { useTranscationStore } from '@/lib/store/usersStore/useWalletStore';
 
 interface UseChatbotCompOptions {
     courseId: string;
@@ -29,7 +32,8 @@ interface UseChatbotCompReturn {
     sentinelRef: React.RefObject<HTMLDivElement | null>;
     isLoadingMore: boolean;
     aiDailyLimitPerDay: number | null,
-    userAiLimitPerCourse: number | null
+    aiLimitPerCourse: number | null
+    escalateToInstructor: () => Promise<void>
 }
 
 const MESSAGES_PER_PAGE = 20;
@@ -46,17 +50,19 @@ export function useChatbotComp({
     const [isSending, setIsSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [aiDailyLimitPerDay, setAiDailyLimitPerDay] = useState<number | null>(null)
-    const [userAiLimitPerCourse, setUserAiLimitPerCourse] = useState<number | null>(null)
+    const [aiLimitPerCourse, setAiLimitPerCourse] = useState<number | null>(null)
     const [socket, setSocket] = useState<Socket<
         CServerToClientEvents,
         CClientToServerEvents
     > | null>(null);
+    const userWallet = useTranscationStore((state) => state.userWallet);
+
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
     const [totalDocs, setTotalDocs] = useState(0);
     const pendingMessageRef = useRef<string | null>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
-
+    const router = useRouter()
     // Fetch messages for a specific page (page 1 = newest, page 2 = older, etc.)
     const fetchMessagesPage = useCallback(async (page: number, isInitialLoad = false) => {
         try {
@@ -104,7 +110,7 @@ export function useChatbotComp({
                 setTotalDocs(data.totalDocs);
             }
             setAiDailyLimitPerDay(data.aiDailyLimitPerDay);
-            setUserAiLimitPerCourse(data.aiLimitPerCourse);
+            setAiLimitPerCourse(data.aiLimitPerCourse);
             setCurrentPage(page);
         } catch (err) {
             const message =
@@ -180,6 +186,9 @@ export function useChatbotComp({
             setAiDailyLimitPerDay((remaining) =>
                 remaining === null ? null : Math.max(0, remaining - 1)
             );
+            setAiLimitPerCourse((remaining) =>
+                remaining === null ? null : Math.max(0, remaining - 1)
+            );
 
             // Replace optimistic message with server response
             setMessages(prev => prev.map(msg =>
@@ -230,6 +239,25 @@ export function useChatbotComp({
         pendingMessageRef.current = null;
     }, []);
 
+    const escalateToInstructor = useCallback(async () => {
+        if (userWallet.credits === 0) {
+            toast.error("You are short of credits")
+            router.push('/wallet')
+            return
+        }
+        try {
+            const response = await axios.post('/api/doubts', {
+                courseId,
+                lessonId
+            });
+
+            router.push("/chat")
+
+        } catch (error: unknown) {
+            const message = error
+            clientLogger.error("Something went wrong with escalating to the user")
+        }
+    }, [courseId, lessonId, userId])
     // Cleanup on unmount
     useEffect(() => {
         return () => {
@@ -251,6 +279,7 @@ export function useChatbotComp({
         sentinelRef,
         isLoadingMore,
         aiDailyLimitPerDay,
-        userAiLimitPerCourse,
+        aiLimitPerCourse,
+        escalateToInstructor,
     };
 }

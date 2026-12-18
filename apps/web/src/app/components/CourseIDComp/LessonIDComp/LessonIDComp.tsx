@@ -8,7 +8,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CCourse, CLesson, CLessonProgress } from "@/types/client";
+import { CCourse, CCreditPack, CLesson, CLessonProgress } from "@/types/client";
 import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import { cn } from "@/lib/utils";
 import { useSession } from "next-auth/react";
@@ -22,12 +22,14 @@ export const LeesonIdPageComp = ({
   renderedLessons,
   lesson,
   lessonProgress,
+  creditPlans,
   className,
 }: {
   renderedCourse: CCourse;
   renderedLessons: CLesson[];
   lesson: CLesson;
   lessonProgress?: CLessonProgress | null;
+  creditPlans: CCreditPack[];
   className?: string;
 }): React.JSX.Element => {
   const router = useRouter();
@@ -257,6 +259,7 @@ export const LeesonIdPageComp = ({
             <AIChatBotComp
             courseId={courseId}
             lessonId={lessonId}
+              creditPlans={creditPlans}
               className="shadow-2xl border border-border"
             />
           </div>

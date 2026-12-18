@@ -40,8 +40,8 @@ const aiConversationSchema = new Schema<IAiConversation>(
     { timestamps: true }
 );
 
-// Unique index: one conversation per student+course+lesson, and it powers the cap check below
-aiConversationSchema.index({ userId: 1, courseId: 1, lessonId: 1 }, { unique: true });
+// Unique index: one conversation per student+course (per-course limit), and it powers the cap check below
+aiConversationSchema.index({ userId: 1, courseId: 1 }, { unique: true });
 // TTL index: delete the document when the clock passes expiresAt
 aiConversationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
