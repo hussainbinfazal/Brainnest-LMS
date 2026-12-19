@@ -23,8 +23,8 @@ export { default as Wallet } from './Wallet/walletModel';
 export { default as WalletTransaction } from './Wallet/walletTransactionModel';
 
 // Doubt Thread Models
-export { default as DoubtThread } from './doubtThread/doubtThread';
-export { default as DoubtMessage } from './doubtThread/doubtMessage';
+export { default as DoubtThread } from './doubtThread/doubtThreadModel';
+export { default as DoubtMessage } from './doubtThread/doubtMessageModel';
 
 // Credit Pack Model
 export { default as CreditPack } from './CreditPack/creditPack';

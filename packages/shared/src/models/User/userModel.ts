@@ -1,7 +1,7 @@
 import mongoose, { Model, Schema } from 'mongoose';
 import { IUser } from 'src/types';
 
-export const userSchema: Schema<IUser> = new mongoose.Schema(
+export const userSchema = new mongoose.Schema<IUser>(
   {
     name: {
       type: 'String',

@@ -1,17 +1,17 @@
 import mongoose, { Document, HydratedDocument, Types, Model } from 'mongoose';
 export type ILessonTranscript = {
-    courseId: string;
-    lessonId: string;
-    lessonTranscript: string;
-    lessonPreviewTranscript: string;
-    lessonSegments: TranscriptSegment[];
-    lessonPreviewSegments: TranscriptSegment[];
-    status: string;
+  courseId: string;
+  lessonId: string;
+  lessonTranscript: string;
+  lessonPreviewTranscript: string;
+  lessonSegments: TranscriptSegment[];
+  lessonPreviewSegments: TranscriptSegment[];
+  status: string;
 };
 export type TranscriptSegment = {
-    start: number;
-    end: number;
-    text: string;
+  start: number;
+  end: number;
+  text: string;
 };
 
 export interface ICourse {
@@ -92,7 +92,7 @@ export interface ILesson {
   isDeleted?: boolean;
   status?: 'completed' | 'incomplete';
 }
-export interface IAiMessage{
+export interface IAiMessage {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
   courseId: Types.ObjectId;
@@ -182,6 +182,7 @@ export interface IDoubtThread {
   studentMsgCount: number;
   firstReplyAt?: Date;
   expiresAt?: Date;
+  roomStatus: "pending" | "ready",
   aiContext?: string; // JSON string snapshot of context
   createdAt: Date;
   updatedAt: Date;
@@ -296,7 +297,7 @@ export interface IWalletTransaction {
   amount: number; // Positive for credit, negative for debit
   refId?: Types.ObjectId; // Reference to related document (purchase, pack, etc.)
   refType?: string; // Reference type (e.g., 'purchase_order', 'credit_pack_purchase')
-  paymentId?:string;
+  paymentId?: string;
   balanceAfter: number;
   balanceBefore: number;
   description?: string;

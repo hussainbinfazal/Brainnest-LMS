@@ -141,6 +141,36 @@ export interface CChat {
   updatedAt?: Date;
 }
 
+export interface CDoubtThread {
+  _id: string;
+  studentId: string;
+  instructorId: string;
+  courseId: string;
+  lessonId?: string;
+  title: string;
+  videoTimestamp?: number;
+  status: "awaiting_instructor" | "active" | "resolved" | "refunded";
+  unansweredCount: number;
+  studentMsgCount: number;
+  firstReplyAt?: Date;
+  expiresAt?: Date;
+  roomStatus: "pending" | "ready";
+  aiContext?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface CDoubtMessage {
+  _id: string;
+  threadId: string;
+  senderId: string;
+  senderRole: "student" | "instructor";
+  isRead: boolean;
+  isDeletedBySender: boolean;
+  text: string;
+  createdAt: Date;
+}
+
 export interface CMessage {
   _id?: string;
   sender: {

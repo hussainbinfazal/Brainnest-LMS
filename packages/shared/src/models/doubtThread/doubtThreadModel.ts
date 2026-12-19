@@ -1,61 +1,62 @@
 import mongoose, { Schema, Model } from "mongoose";
 import { IDoubtThread } from "src/types";
 
-const doubtThreadSchema: Schema<IDoubtThread> = new mongoose.Schema({
-    studentId:{
+const doubtThreadSchema = new mongoose.Schema<IDoubtThread>({
+    studentId: {
         type: Schema.Types.ObjectId,
-        ref:"User",
+        ref: "User",
         required: true
     },
-    instructorId:{
+    instructorId: {
         type: Schema.Types.ObjectId,
-        ref:"User",
+        ref: "User",
         required: true
     },
-    courseId:{
+    courseId: {
         type: Schema.Types.ObjectId,
         required: true,
         index: true
     },
-    lessonId:{
+    lessonId: {
         type: Schema.Types.ObjectId,
         ref: 'Lesson'
     },
-    title:{
+    title: {
         type: String,
         required: true
     },
-    videoTimestamp:{
+    videoTimestamp: {
         type: Number // Video position in seconds when doubt was created
     },
-    status:{
+    status: {
         type: String,
         enum: ['awaiting_instructor', 'active', 'resolved', 'refunded'],
         default: 'awaiting_instructor'
     },
-    unansweredCount:{
+    unansweredCount: {
         type: Number,
         default: 1
     },
-    studentMsgCount:{
+    studentMsgCount: {
         type: Number,
         default: 1
     },
-    firstReplyAt:{
+    firstReplyAt: {
         type: Date
     },
-    expiresAt:{
+    expiresAt: {
         type: Date
     },
-    aiContext:{
+    aiContext: {
         type: String // JSON string snapshot of student context
-    }
+    },
+    roomStatus: { type: String, enum: ["pending", "ready"], default: "pending", index: true },
 });
 
 // Compound index for efficient queries
 doubtThreadSchema.index({ studentId: 1, courseId: 1, status: 1 });
 
 export const DoubtThread: Model<IDoubtThread> =
-mongoose.models.DoubtThread || mongoose.model<IDoubtThread>('DoubtThread', doubtThreadSchema);
+    mongoose.models.DoubtThread || mongoose.model<IDoubtThread>('DoubtThread', doubtThreadSchema);
 
 export default DoubtThread;

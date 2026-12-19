@@ -11,7 +11,6 @@ import { DOUBT_CONFIG, getErrorMessage, objectId } from "@repo/shared";
 import { passJobToWorker } from "@repo/shared/server";
 import { AiMessage, checkIp, CREATE_DOUBT_THREAD_IP_KEY, DoubtThread, IAiMessage, LessonTranscript, logger, Wallet, WalletTransaction } from "@repo/shared/server";
 import mongoose from "mongoose";
-import { Types } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
 
@@ -24,7 +23,6 @@ class InsufficientCreditsError extends Error { }
 
 const DOUBT_COST: number = 2
 export async function POST(request: NextRequest): Promise<NextResponse> {
-    let thread: { _id: Types.ObjectId } | null = null;
     try {
         const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_THREAD_IP_KEY.namespace, CREATE_DOUBT_THREAD_IP_KEY.max, CREATE_DOUBT_THREAD_IP_KEY.windowSec);
         if (!allowed) {
@@ -54,7 +52,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 lessonId,
             }).sort({ createdAt: -1 })
                 .limit(3)
-                .lean();
+                .lean()
         ]);
         if (userExistingThread) {
             return failResponse({
@@ -89,34 +87,38 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             history: [...recentMessages].reverse(),
         });
         const session = await mongoose.startSession();
+        const createThreadTransaction = () => session.withTransaction(async () => {
+            const wallet = await Wallet.findOneAndUpdate(
+                { userId: userId, credits: { $gte: DOUBT_COST } },
+                { $inc: { credits: -DOUBT_COST } },
+                { returnDocument: 'after', session }
+            )
+            if (!wallet) throw new InsufficientCreditsError()
+            const thread = await new DoubtThread({
+                studentId: userId,
+                instructorId: course.instructorId._id,
+                courseId: courseId,
+                lessonId: lessonId,
+                title: latestUserMessage.content.trim().slice(0, 120),
+                videoTimestamp: timestamp ?? 0,
+                aiContext: String(aiContextResponse),
+                status: 'awaiting_instructor',
+            }).save({ session });
+            await new WalletTransaction({
+                userId: userId,
+                type: "spend",
+                amount: DOUBT_COST,
+                refType: 'credit_spend_order',
+                refId: thread._id,
+                balanceBefore: wallet.credits + DOUBT_COST,
+                balanceAfter: wallet.credits,
+                description: `Spent ${DOUBT_COST} credits to create a doubt`,
+            }).save({ session });
+            return thread;
+        });
+        let thread: Awaited<ReturnType<typeof createThreadTransaction>>;
         try {
-            await session.withTransaction(async () => {
-                const wallet = await Wallet.findOneAndUpdate(
-                    { userId: userId, credits: { $gte: DOUBT_COST } },
-                    { $inc: { credits: -DOUBT_COST } },
-                    { returnDocument: 'after', session }
-                )
-                if (!wallet) throw new InsufficientCreditsError()
-                await new WalletTransaction({
-                    userId: userId, type: "spend",
-                    amount: DOUBT_COST,
-                    refType: 'credit_spend_order',
-                    balanceBefore: wallet.credits + DOUBT_COST,
-                    balanceAfter: wallet.credits,
-                    description: `Spent ${DOUBT_COST} credits to create a doubt`,
-                }).save({ session });
-                thread = await new DoubtThread({
-                    studentId: userId,
-                    instructorId: course.instructorId._id,
-                    courseId: courseId,
-                    lessonId: lessonId,
-                    title: latestUserMessage.content.trim().slice(0, 120),
-                    videoTimestamp: timestamp ?? 0,
-                    aiContext: String(aiContextResponse),
-                    status: 'awaiting_instructor',
-                }).save({ session })
-
-            })
+            thread = await createThreadTransaction();
         } catch (error: unknown) {
             if (error instanceof InsufficientCreditsError) {
                 return failResponse({ message: "You are short of credit" }, 402, "You are short of credit");
@@ -125,7 +127,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             if ((error as { code?: number }).code === 11000) {
                 return failResponse({ message: "Thread already exists" }, 409, "Thread already exists");
             }
-            logger.error('Something went w')
+            logger.error('Something went wrong')
             // Anything else is a real bug; let the outer catch log it
             throw error;
         }
@@ -136,18 +138,31 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (!thread) {
             throw new Error("Doubt thread was not created")
         }
-        await passJobToWorker(workerApiLinks.doubt.refundIfUnanswered, {
-            threadId: thread._id.toString(),
-            delayMs: DOUBT_CONFIG.REPLY_SLA_HOURS * 3600 * 1000,
-            jobId: `refund-${thread._id}`,
-        });
-        //Open Thread room for chat and instructor so they can chat
-        await passJobToWorker(workerApiLinks.room.openRoom, {
-            threadId: thread._id.toString(),
-            delayMs: DOUBT_CONFIG.REPLY_SLA_HOURS * 3600 * 1000,
-            studentId:
-            jobId: `refund-${thread._id}`,
-        });
+        try {
+            // Delayed job: refund if nobody replies within the SLA
+            await Promise.all([
+                await passJobToWorker(workerApiLinks.doubt.refundIfUnanswered, {
+                    threadId: thread._id.toString(),
+                    delayMs: DOUBT_CONFIG.REPLY_SLA_HOURS * 3600 * 1000,
+                    jobId: `refund-${thread._id}`,
+                }),
+                await passJobToWorker(workerApiLinks.doubt.openRoom, {
+                    // The worker needs only the id; it reloads the thread from the DB
+                    threadId: thread._id.toString(),
+                    // Fixed id so a duplicate enqueue is ignored
+                    jobId: `room-${thread._id}`,
+                    // Try up to 6 times
+                    attempts: 6,
+                    // Wait 5s, then 10s, 20s, 40s, 80s between tries
+                    backoff: { type: "exponential", delay: 5000 },
+                })
+            ])
+        } catch (error: unknown) {
+            logger.error("Doubt background jobs enqueue failed", {
+                threadId: String(thread._id),
+                error,
+            });
+        }
         // Return the id so the UI can open the thread
         return successResponse({ threadId: thread._id }, 201, "Thread created successfully");
     } catch (error: unknown) {

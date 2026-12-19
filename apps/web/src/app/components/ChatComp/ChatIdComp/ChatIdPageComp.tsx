@@ -175,8 +175,8 @@ export default function ChatIdPageComp() : React.JSX.Element{
                     </form>
                   </CardContent>
                   <CardFooter className="flex justify-between py-2">
-                    <Button className='' size='' variant="outline">Back</Button>
-                    <Button className='' variant='' size=''>Pay Now</Button>
+                    <Button className='' size="default" variant="outline">Back</Button>
+                    <Button className='' variant="default" size="default">Pay Now</Button>
                   </CardFooter>
                 </Card>
               </div>

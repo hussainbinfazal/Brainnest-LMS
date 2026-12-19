@@ -11,7 +11,7 @@ import {
     SidebarHeader,
 } from "@/components/ui/sidebar";
 import Image from "next/image";
-import { useAuthStore } from "@/lib/store/useAuthStore";
+import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AiOutlineSend } from "react-icons/ai";
@@ -27,44 +27,53 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import axios from "axios";
-import { Chat, ClientToServerEvents, Message, ServerToClientEvents } from "@/types/client";
+import { CAuthUser, CDoubtMessage, CDoubtThread, CChat, CClientToServerEvents, CMessage, CServerToClientEvents } from "@/types/client";
 import { Socket } from "socket.io-client";
-import { ISelectedPlan } from "../ChatPageComp";
-export default function DoubtThreadPageComp(): React.JSX.Element {
+// import { ISelectedPlan } from "../ChatPageComp";
+import { useSession } from "next-auth/react";
+import { ISelectedPlan } from "../../ChatComp/ChatPageComp";
+// openDoubtThread = { savedThread }
+// doubtThreadMessages = { doubtThreadMessages }
+type DoubtThreadPageCompProps = {
+    openDoubtThread: CDoubtThread,
+    doubtThreadMessages: CDoubtMessage[]
+}
+export default function DoubtThreadPageComp({ openDoubtThread, doubtThreadMessages }: DoubtThreadPageCompProps): React.JSX.Element {
+    const { data: session, status } = useSession()
     const user = useAuthStore((state) => state.authUser);
-    const userId = useMemo(() => user?._id, [user]);
+    const userId = user?._id ?? session?.user?.id ?? openDoubtThread.studentId
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
-    const [message, setMessage] = useState<Message | string>("");
-    const [chats, setChats] = useState<Chat[]>([]);
-    const [socket, setSocket] = useState<Socket<ClientToServerEvents> | null>(null);
+    const [message, setMessage] = useState<string>("");
+    const [chats, setChats] = useState<CChat[]>([]);
+    const [socket, setSocket] = useState<Socket<CClientToServerEvents> | null>(null);
     const [isLimitExceeded, setIsLimitExceeded] = useState<boolean>(false);
-    const [selectedPlan, setSelectedPlan] = useState<ISelectedPlan | null>(null);
-    const [messages, setMessages] = useState<Message[]>([]);
-    useEffect(() => {
-        const newSocket = connectSocket(userId!);
-        setSocket(newSocket);
-        newSocket.on("message", (msg: Message) => {
-            setMessages((prev: Message[]) => [...prev, msg]);
-        });
-        newSocket.on("userStatus", ({ userId, status }) => {
-            // console.log(`${userId} is now ${status}`);
-        });
-        return () => {
-            newSocket.disconnect();
-        };
-    }, [userId]);
+    // const [selectedPlan, setSelectedPlan] = useState<ISelectedPlan | null>(null);
+    const [messages, setMessages] = useState<CDoubtMessage[]>(doubtThreadMessages);
+    // useEffect(() => {
+    //     const newSocket = connectSocket(userId);
+    //     setSocket(newSocket);
+    //     newSocket.on("message", (msg: CDoubtMessage) => {
+    //         setMessages((prev: CDoubtMessage[]) => [...prev, msg]);
+    //     });
+    //     newSocket.on("userStatus", ({ userId, status }) => {
+    //         // console.log(`${userId} is now ${status}`);
+    //     });
+    //     return () => {
+    //         newSocket.disconnect();
+    //     };
+    // }, [userId]);
 
-    const fetchChat = async () => {
-        try {
-            const response = await axios.get(`/api/chat/chats`, { sender: userId });
-            const data = response.data
-            setChats(data.chats)
-            // console.log("These are the chats of the User:",data)
-        } catch (error) {
-            throw error
-        }
-    }
+    // const fetchChat = async () => {
+    //     try {
+    //         const response = await axios.get(`/api/chat/chats`, { sender: userId });
+    //         const data = response.data
+    //         setChats(data.chats)
+    //         // console.log("These are the chats of the User:",data)
+    //     } catch (error) {
+    //         throw error
+    //     }
+    // }
     // const fetchInstructorsFromChats = async () => {
     //   try {
 
@@ -103,7 +112,7 @@ export default function DoubtThreadPageComp(): React.JSX.Element {
     //     fetch("/api/socket"); // ⬅ initializes the server on first load
     //   }, []);
     useEffect(() => {
-        fetchChat()
+        // fetchChat()
         setIsLoading(false);
     }, []);
     return (
@@ -111,7 +120,7 @@ export default function DoubtThreadPageComp(): React.JSX.Element {
             <div className="w-full h-[95%] flex justify-between items-start ">
                 <div className="flex flex-col items-center justify-start h-full w-1/3 bg-gray-100 dark:bg-black p-4">
                     {isLoading ? (
-                        <Skeleton className="!w-full !h-full py-3" />
+                        <Skeleton className="w-full h-full py-3" />
                     ) : (
                         <div className="min-h-screen h-full  overflow-y-auto border-r ">
                             <SidebarProvider
@@ -130,14 +139,14 @@ export default function DoubtThreadPageComp(): React.JSX.Element {
                     )}
                 </div>
                 <div className="flex flex-col items-center justify-between  h-full w-2/3 bg-white dark:bg-black p-4 relative">
-                    {!isLimitExceeded && (
+                    {/* {!isLimitExceeded && (
                         <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center  bg-black/50 backdrop-blur-sm z-985 m-1">
                             <div className="flex flex-col items-center gap-4 ">
                                 <p className="text-2xl text-white dark:text-gray-600">
                                     You have exceeded your limit
                                 </p>
 
-                                <Card className="w-[350px]">
+                                <Card className="w-87.5">
                                     <CardHeader className="">
                                         <CardTitle className={"text-xl"}>Choose Plan</CardTitle>
                                         <CardDescription className=''>
@@ -172,13 +181,13 @@ export default function DoubtThreadPageComp(): React.JSX.Element {
                                         </form>
                                     </CardContent>
                                     <CardFooter className="flex justify-between py-2">
-                                        <Button className='' size='' variant="outline">Back</Button>
-                                        <Button className='' variant='' size=''>Pay Now</Button>
+                                        <Button className='' size="default" variant="outline">Back</Button>
+                                        <Button className='' size="default" variant="default">Pay Now</Button>
                                     </CardFooter>
                                 </Card>
                             </div>
                         </div>
-                    )}
+                    )} */}
                     <div className="w-full h-20  flex items-center justify-start gap-4 z-0">
                         <div className="w-15 h-15  relative">
                             <Image
@@ -192,20 +201,33 @@ export default function DoubtThreadPageComp(): React.JSX.Element {
                     </div>
                     <div className="flex flex-1 w-full h-full z-0">
                         <div className="h-full w-full">
-                            {messages?.map((course) => (
+                            {doubtThreadMessages.map((doubtMessage) => (
                                 <div
-                                    className={`${message?.sender === user?._id || user?.id
+                                    key={doubtMessage._id}
+                                    className={`flex items-center gap-2 w-full p-2 ${doubtMessage.senderId === userId
+                                        ? "justify-end"
+                                        : "justify-start"
+                                        }`}
+                                >
+                                    <div className="min-w-1/3 px-2 py-4 relative bg-red-500 rounded-lg">
+                                        <p>{doubtMessage.text}</p>
+                                    </div>
+                                </div>
+                            ))}
+                            {messages?.map((doubtMessage) => (
+                                <div
+                                    className={`${doubtMessage.senderId === userId
                                         ? "justify-end"
                                         : "justify-start"
                                         } flex items-center gap-2 w-full  p-2`}
                                 >
                                     <div
-                                        className={`min-w-1/3 px-2 py-4 relative bg-red-500 ${message?.sender?._id === user?._id || user?.id
+                                        className={`min-w-1/3 px-2 py-4 relative bg-red-500 ${doubtMessage?.senderId === userId
                                             ? "rounded-bl-lg rounded-tr-lg rounded-tl-lg"
                                             : "rounded-br-lg rounded-tr-lg rounded-tl-lg"
                                             }`}
                                     >
-                                        <p>{course?.message}</p>
+                                        <p>{doubtMessage.text}</p>
                                     </div>
                                 </div>
                             ))}
