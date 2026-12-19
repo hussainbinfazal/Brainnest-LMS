@@ -1,14 +1,17 @@
 import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
+import { aiService } from "@repo/ai-service";
 import { getErrorMessage, objectId } from "@repo/shared";
-import { checkIp, CREATE_DOUBT_THREAD_IP_KEY, DoubtThread, logger, Wallet } from "@repo/shared/server";
+import { AiMessage, checkIp, CREATE_DOUBT_THREAD_IP_KEY, DoubtThread, IAiMessage, LessonTranscript, logger, Wallet } from "@repo/shared/server";
+import { Types } from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
 
 const createDoubtRequestBodySchema = z.object({
     lessonId: objectId,
     courseId: objectId,
+    timestamp: z.number().optional()
 })
 export async function POST(request: NextRequest): Promise<NextResponse> {
     try {
@@ -17,6 +20,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             logger.warn("Too many attempts by this user and ip", { ip })
             return failResponse({ message: "Too many requests" }, 429, "Too many requests")
         }
+        const fixedCredit: number = 2
         const authSession = await auth();
         if (!authSession?.user.id) {
             return failResponse({ message: "Unauthorized" }, 401, "Unauthorized")
@@ -41,7 +45,36 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         if (userWallet.credit === 0) {
             return failResponse({ message: "You are short of credit" }, 400, "You are short of credit")
         }
+        userWallet.credit = Math.max(userWallet.credit - fixedCredit, 0);
+        const transcript = await LessonTranscript.findOne({
+            courseId,
+            lessonId,
+            status: 'ready',
+        }).lean();
+        const userIdObject = new Types.ObjectId(userId);
+        const courseIdObject = new Types.ObjectId(courseId);
+        const lessonIdObject = new Types.ObjectId(lessonId);
+        const recentMessages: IAiMessage[] = await AiMessage.find({
+            userId: userIdObject,
+            courseId,
+            lessonId,
+        })
+            .sort({ createdAt: -1 })
+            .limit(3)
+            .lean();
+        const aiResponse = await aiService.generateChatResponse({
+            userMessage: content.trim(),
+            lessonTranscript: transcript?.lessonTranscript ?? '',
+            timestamp: timestamp ?? 0,
+            courseId,
+            lessonId,
+            history: recentMessages.reverse(),
+            signal: AbortSignal.timeout(30_000),
 
+        });
+        const newDoubtThread = new DoubtThread({
+
+        })
         //Invalidate cached of wallet and thread and transactions
         return successResponse({ message: "Thread created successfully" }, 200, "Thread created successfully")
     } catch (error: unknown) {

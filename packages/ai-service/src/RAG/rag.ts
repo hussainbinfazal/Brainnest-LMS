@@ -165,3 +165,46 @@ export function buildRagChainForTutor(
     throw error;
   }
 }
+export function buildRagChainForInstructorContext(
+  vectorStore: MongoDBAtlasVectorSearch,
+  filter: MongoDBAtlasVectorSearch['FilterType'],
+): RunnableSequence<Record<string, unknown>, string> {
+  try {
+    const retriever = vectorStore.asRetriever({ k: 5, filter });
+    logger.info('Building RAG chain for Instructor Context ', {
+      filter,
+      retrieverType: retriever.constructor.name,
+      vectorStoreType: vectorStore.constructor.name,
+    });
+    type RagInput = {
+      question: string;
+      history: BaseMessage[];
+    };
+
+    const AiContextRagResponse = RunnableSequence.from([
+      RunnablePassthrough.assign({
+        context: RunnableLambda.from(async (input: RagInput) =>
+          formatDocs(await retriever.invoke(input.question))
+        ),
+      }),
+      RAG_TUTOR_PROMPT,
+      llm,
+      new StringOutputParser(),
+    ]);
+    console.log('RAG chain for AI Context', {
+      ragResponseType: AiContextRagResponse.constructor.name,
+      ragResponse: AiContextRagResponse,
+    });
+    return AiContextRagResponse;
+  } catch (error: unknown) {
+    console.log('Error building RAG chain AI Context', {
+      error,
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+    logger.error('Error building RAG chain for AI Context', {
+      error,
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+    throw error;
+  }
+}
