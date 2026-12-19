@@ -33,7 +33,7 @@ export interface CAuthUser {
   updatedAt?: Date;
 }
 export interface CWallet {
-  _id:string,
+  _id: string,
   userId: string,
   balanceChange: number,
   credits: number,
@@ -305,9 +305,9 @@ export interface CCourse {
   _id: string;
   title: string;
   topics: CTopic[];
-  description?: string;
-  coverImage?: string;
-  instructorId?: {
+  description: string;
+  coverImage: string;
+  instructorId: {
     _id: string;
     name: string;
     profileImage?: string;

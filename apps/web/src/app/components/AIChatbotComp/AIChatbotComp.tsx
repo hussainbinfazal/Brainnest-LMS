@@ -25,6 +25,7 @@ type AiChatCompProps = {
     lessonId: string,
     creditPlans?: CCreditPack[];
     lessonTranscript?: any[];
+    instructorId: string;
     className?: string;
 };
 
@@ -46,6 +47,7 @@ export const AIChatBotComp = ({
     ],
     courseId,
     lessonId,
+    instructorId,
     creditPlans = [],
     className
 }: AiChatCompProps) => {
@@ -66,6 +68,7 @@ export const AIChatBotComp = ({
         lessonId: lessonId,
         lessonTimestamp: lessonCurrentTimestamp,
         userId: userId,
+        instructorId: instructorId,
         messagesPerPage: messagesPerPageLimit
     });
     const userWallet = useTranscationStore((state) => state.userWallet);
@@ -105,7 +108,6 @@ export const AIChatBotComp = ({
             return;
         }
         await escalateToInstructor()
-        router.push('/chat');
     };
 
     return (

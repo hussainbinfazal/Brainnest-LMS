@@ -15,6 +15,7 @@ interface UseChatbotCompOptions {
     lessonId: string;
     lessonTimestamp?: number;
     userId?: string;
+    instructorId?: string;
     messagesPerPage?: number;
 }
 
@@ -43,6 +44,7 @@ export function useChatbotComp({
     lessonId,
     lessonTimestamp = 0,
     userId,
+    instructorId,
     messagesPerPage = MESSAGES_PER_PAGE,
 }: UseChatbotCompOptions): UseChatbotCompReturn {
     const [messages, setMessages] = useState<CAiMessage[]>([]);
@@ -248,10 +250,11 @@ export function useChatbotComp({
         try {
             const response = await axios.post('/api/doubts', {
                 courseId,
-                lessonId
+                lessonId,
+                timestamp: lessonTimestamp,
             });
 
-            router.push("/chat")
+            router.push(`/doubts/${response.data.thread._id}/${instructorId}`)
 
         } catch (error: unknown) {
             const message = error

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import {
+import { 
     Sidebar,
     SidebarContent,
     SidebarFooter,
