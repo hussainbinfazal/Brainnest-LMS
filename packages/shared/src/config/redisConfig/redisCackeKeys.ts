@@ -628,6 +628,14 @@ export const AI_CHAT_MESSAGE = {
   usedIn: ['Users Doubt '],
 };
 
+export const AI_LESSON_TRANSCTPT = {
+  namespace: 'ai-lesson-transcript',
+  id: 'courseId:lessonId',
+  ttl: 'VERY_LONG',
+  description: 'Cached AI-generated transcript for a lesson',
+  usedIn: ['Lesson Transcript'],
+};
+
 
 
 /**

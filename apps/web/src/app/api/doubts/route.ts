@@ -1,4 +1,7 @@
 import { auth } from "@/auth";
+import { getCachedWallet } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
+import { getCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
+import { getLessonByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedLessons";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { aiService } from "@repo/ai-service";
@@ -32,9 +35,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
         const { courseId, lessonId } = body.data
         //Find user wallet current balance and reduce the required credit from wallet
-        const [userWallet, userExistingThread] = await Promise.all([
-            Wallet.findOne({ userId }).select('credits').lean().exec(),
-            DoubtThread.findOne({ studentId: userId, courseId: courseId, lessonId: lessonId, status: 'active' })
+        const [userWallet, userExistingThread, course, lesson,lessonTranscript] = await Promise.all([
+            getCachedWallet(userId),
+            DoubtThread.findOne({ studentId: userId, courseId: courseId, lessonId: lessonId, status: 'active' }),
+            getCourseByIdWithCache(courseId),
+            getLessonByIdWithCache(courseId, lessonId)
+
         ])
         if (userExistingThread || !userWallet) {
             return failResponse({

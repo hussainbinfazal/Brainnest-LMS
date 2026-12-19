@@ -1,6 +1,6 @@
 import { configDotenv } from 'dotenv';
 import { llm } from './LLM/llm';
-import { buildRagChain, buildRagChainForTutor } from './RAG/rag';
+import { buildRagChain, buildRagChainForInstructorContext, buildRagChainForTutor } from './RAG/rag';
 import { getVectorStore } from './VectorDB/vectorDb';
 import { IAiMessage } from '@repo/shared/types';
 import { AIMessage, HumanMessage } from 'langchain';
@@ -29,7 +29,7 @@ export type AiContextResponse = {
   context: string;
   source: 'rag' | 'fallback';
 };
-export type AiResponseInput = {
+export type AiContextResponseInput = {
   question: string;
   lessonTranscript?: string;
   timestamp?: number;
@@ -39,7 +39,8 @@ export type AiResponseInput = {
   lessonId: string;
   history: IAiMessage[]
 };
-
+const formatTimeForLLM = (s: number) =>
+  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export async function generateChatResponse(input: ChatResponseInput): Promise<ChatResponse> {
   const userMessage = input.userMessage.trim();
   if (!userMessage) throw new Error('A chat message is required');
@@ -87,7 +88,7 @@ ${question}`;
     return { content: String(response.content).trim(), source: 'fallback' };
   }
 }
-export async function generateAiContext(input: AiResponseInput): Promise<AiContextResponse> {
+export async function generateAiContext(input: AiContextResponseInput): Promise<AiContextResponse> {
 
   const timestamp =
     typeof input.timestamp === 'number' && Number.isFinite(input.timestamp)
@@ -100,13 +101,17 @@ export async function generateAiContext(input: AiResponseInput): Promise<AiConte
   );
   try {
     const vectorStore = await getVectorStore();
-    const ragChain = buildRagChainForTutor(vectorStore, {
+    const ragChain = buildRagChainForInstructorContext(vectorStore, {
       courseId: { $eq: input.courseId },
       lessonId: { $eq: input.lessonId },
     });
-    const context = await ragChain.invoke(
-      { question, history: messagesHistory },
-    );
+    const context = await ragChain.invoke({
+      question: input.question,
+      courseTitle: input.courseTitle ?? 'Unknown',
+      lessonTitle: input.lessonTitle ?? 'Unknown',
+      askedAt: timestamp > 0 ? formatTimeForLLM(timestamp) : 'not specified',
+      // thread,
+    });
     return { context: context.trim(), source: 'rag' };
   } catch (error: unknown) {
     const transcript = input.lessonTranscript?.trim();
@@ -148,6 +153,7 @@ Respond with these sections:
 
 export const aiService = {
   generateChatResponse,
+  generateAiContext
 };
 
 // console.log("dotenv result:", result);

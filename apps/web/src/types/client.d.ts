@@ -703,6 +703,31 @@ export interface CLesson {
   order: number;
   isDeleted: boolean;
 }
+
+export interface CLessonTranscriptSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
+export interface CLessonTranscript {
+  _id?: string;
+  courseId: string;
+  lessonId: string;
+  lessonTranscript: string;
+  lessonPreviewTranscript: string;
+  lessonSegments: CLessonTranscriptSegment[];
+  lessonPreviewSegments: CLessonTranscriptSegment[];
+  status: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CPaginatedLessonTranscript {
+  segments: CLessonTranscriptSegment[];
+  nextCursor: number | null;
+  hasMore: boolean;
+}
 export type CCreateCourseSectionForm = Omit<CSection, "lessons"> & {
   lessons: (Omit<CLesson, "sectionId"> & {
     // These fields are now added to every lesson
