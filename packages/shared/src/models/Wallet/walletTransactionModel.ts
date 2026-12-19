@@ -27,7 +27,7 @@ const walletTransactionSchema: Schema<IWalletTransaction> = new mongoose.Schema(
     },
     refType: {
         type: String,
-        enum: ['purchase_order', 'credit_pack_purchase', 'course_purchase', 'chat_payment', 'refund'],
+        enum: ['credit_spend_order','purchase_order', 'credit_pack_purchase', 'course_purchase', 'chat_payment', 'refund'],
         required: false,
         index: true
     },

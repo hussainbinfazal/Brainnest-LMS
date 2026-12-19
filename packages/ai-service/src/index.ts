@@ -39,7 +39,7 @@ export type AiContextResponseInput = {
   lessonId: string;
   history: IAiMessage[]
 };
-const formatTimeForLLM = (s: number) =>
+export const formatTimeForLLM = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export async function generateChatResponse(input: ChatResponseInput): Promise<ChatResponse> {
   const userMessage = input.userMessage.trim();

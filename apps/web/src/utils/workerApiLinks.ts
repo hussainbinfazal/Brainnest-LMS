@@ -20,4 +20,7 @@ export const workerApiLinks = {
   cloudinary: {
     deleteAssets: "cloudinary/delete-assets",
   },
+  doubt: {
+    refundIfUnanswered: "doubt/refund-if-unanswered",
+  },
 };

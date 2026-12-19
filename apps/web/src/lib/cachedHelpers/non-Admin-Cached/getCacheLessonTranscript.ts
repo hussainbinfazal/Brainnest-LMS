@@ -2,7 +2,7 @@ import { AI_LESSON_TRANSCTPT, CACHE_TTL, connectDB, getCached, LessonTranscript,
 import { CLessonTranscript, CPaginatedLessonTranscript } from "@/types/client"
 import { serializeDocument } from "@/utils/serializer/serializeDocument"
 
-export async function getCachedActiveLessonTranscriptsById(courseId: string, lessonId: string): Promise<CLessonTranscript | null> {
+export async function getCachedActiveLessonTranscriptById(courseId: string, lessonId: string): Promise<CLessonTranscript | null> {
     if (!validateMongooseId({ courseId, lessonId })) {
         logger.warn("Invalid course or lesson Id", { courseId, lessonId })
         return null
@@ -19,7 +19,7 @@ export async function getCachedActiveLessonTranscriptsById(courseId: string, les
         }
 
         await connectDB(process.env.MONGODB_URI!)
-        const savedTranscript = await LessonTranscript.findOne({ courseId, lessonId }).lean().exec()
+        const savedTranscript = await LessonTranscript.findOne({ courseId, lessonId, status: "ready" }).lean().exec()
         if (!savedTranscript) return null
 
         const serializedTranscript = serializeDocument(savedTranscript) as CLessonTranscript
@@ -35,7 +35,7 @@ export async function getCachedActiveLessonTranscriptsById(courseId: string, les
         return null
     }
 }
-///Cursor based pagination
+///Cursor based pagination for lesson Preview Segments
 export async function getPaginatedCachedActiveLessonTranscriptsById(
     courseId: string,
     lessonId: string,
@@ -58,7 +58,7 @@ export async function getPaginatedCachedActiveLessonTranscriptsById(
         return emptyPage
     }
 
-    const transcript = await getCachedActiveLessonTranscriptsById(courseId, lessonId)
+    const transcript = await getCachedActiveLessonTranscriptById(courseId, lessonId)
     if (!transcript) return emptyPage
 
     const segments = transcript.lessonSegments
