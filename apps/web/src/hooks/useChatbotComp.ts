@@ -17,6 +17,7 @@ interface UseChatbotCompOptions {
     userId?: string;
     instructorId?: string;
     messagesPerPage?: number;
+    onInsufficientCredits?: () => void;
 }
 
 interface UseChatbotCompReturn {
@@ -39,6 +40,38 @@ interface UseChatbotCompReturn {
 
 const MESSAGES_PER_PAGE = 20;
 
+function getUserFacingError(error: unknown, fallback: string): string {
+    if (axios.isAxiosError(error)) {
+        const responseData: unknown = error.response?.data;
+        if (typeof responseData === "string" && responseData.trim()) {
+            return responseData;
+        }
+        if (typeof responseData === "object" && responseData !== null) {
+            const data = responseData as Record<string, unknown>;
+            for (const candidate of [data.message, data.error, data.detail]) {
+                if (typeof candidate === "string" && candidate.trim()) {
+                    return candidate;
+                }
+                if (typeof candidate === "object" && candidate !== null) {
+                    const nested = candidate as Record<string, unknown>;
+                    if (typeof nested.message === "string" && nested.message.trim()) {
+                        return nested.message;
+                    }
+                }
+            }
+        }
+        return error.message || fallback;
+    }
+
+    if (error instanceof Error && error.message.trim()) {
+        return error.message;
+    }
+    if (typeof error === "string" && error.trim()) {
+        return error;
+    }
+    return fallback;
+}
+
 export function useChatbotComp({
     courseId,
     lessonId,
@@ -46,6 +79,7 @@ export function useChatbotComp({
     userId,
     instructorId,
     messagesPerPage = MESSAGES_PER_PAGE,
+    onInsufficientCredits,
 }: UseChatbotCompOptions): UseChatbotCompReturn {
     const [messages, setMessages] = useState<CAiMessage[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -115,11 +149,9 @@ export function useChatbotComp({
             setAiLimitPerCourse(data.aiLimitPerCourse);
             setCurrentPage(page);
         } catch (err) {
-            const message =
-                axios.isAxiosError(err)
-                    ? err.response?.data?.message || err.message
-                    : 'Failed to load messages';
+            const message = getUserFacingError(err, "Failed to load messages");
             setError(message);
+            clientLogger.error("Failed to load AI chat messages", { message, error: err });
             toast.error(message);
         } finally {
             if (isInitialLoad) setIsLoading(false);
@@ -211,16 +243,14 @@ export function useChatbotComp({
 
             pendingMessageRef.current = null;
         } catch (err) {
-            if (axios.isAxiosError(err) && err.name === 'AbortError') return;
+            if (axios.isCancel(err)) return;
 
             // Remove optimistic message on error
             setMessages(prev => prev.filter(msg => msg._id !== tempId));
-            const message =
-                axios.isAxiosError(err)
-                    ? err.response?.data?.message || err.message
-                    : 'Failed to send message';
+            const message = getUserFacingError(err, "Failed to send message");
             setError(message);
             pendingMessageRef.current = content.trim();
+            clientLogger.error("Failed to send AI chat message", { message, error: err });
             toast.error(message);
         } finally {
             setIsSending(false);
@@ -257,10 +287,20 @@ export function useChatbotComp({
             router.push(`/doubts/${response.data.thread._id}/${instructorId}`)
 
         } catch (error: unknown) {
-            const message = error
-            clientLogger.error("Something went wrong with escalating to the user")
+            if (axios.isAxiosError(error) && error.response?.status === 402) {
+                onInsufficientCredits?.();
+            }
+            const message = getUserFacingError(
+                error,
+                "Something went wrong while escalating to an instructor"
+            );
+            clientLogger.error("Failed to escalate doubt to instructor", {
+                message,
+                error,
+            });
+            toast.error(message);
         }
-    }, [courseId, lessonId, userId])
+    }, [courseId, instructorId, lessonId, onInsufficientCredits, userId])
     // Cleanup on unmount
     useEffect(() => {
         return () => {

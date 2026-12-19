@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useLayoutEffect, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Send, Bot, User, Sparkles, Coins } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -55,27 +55,46 @@ export const AIChatBotComp = ({
     const router = useRouter();
     const [input, setInput] = useState('');
     const [isCreditMenuOpen, setIsCreditMenuOpen] = useState(false);
+    const openCreditPackMenu = useCallback(() => setIsCreditMenuOpen(true), []);
     const authUser = useAuthStore((state) => state.authUser)
     const fixedCredit = 2
     const { data: session, status } = useSession()
     const [lessonCurrentTimestamp, setLessonCurrentTimestamp] = useState<number>(0)
     const messagesContainerRef = useRef<HTMLDivElement>(null);
     const lastScrolledMessageIdRef = useRef<string | null>(null);
+    const walletFetchStartedRef = useRef(false);
     let messagesPerPageLimit: number = 10
     const userId = session?.user ? session?.user?.id : authUser?._id
-    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore, aiDailyLimitPerDay, aiLimitPerCourse, escalateToInstructor } = useChatbotComp({
+    const { messages, isLoading, isSending, sendMessage, sentinelRef, isLoadingMore, aiDailyLimitPerDay, aiLimitPerCourse, escalateToInstructor, error } = useChatbotComp({
         courseId: courseId,
         lessonId: lessonId,
         lessonTimestamp: lessonCurrentTimestamp,
         userId: userId,
         instructorId: instructorId,
-        messagesPerPage: messagesPerPageLimit
+        messagesPerPage: messagesPerPageLimit,
+        onInsufficientCredits: openCreditPackMenu,
     });
     const userWallet = useTranscationStore((state) => state.userWallet);
+    const isWalletLoading = useTranscationStore((state) => state.isLoading);
+    const fetchWalletWithTransactions = useTranscationStore(
+        (state) => state.fetchWalletWithTransactions
+    );
     const isDailyLimitReached = aiDailyLimitPerDay === 0;
     const isCourseLimitReached = aiLimitPerCourse === 0;
-    const isCreditShort = userWallet?.credits === 0
+    const isCreditShort = Boolean(userWallet?._id) && userWallet.credits < fixedCredit;
     console.log("These are the LLM messages ", messages)
+
+    useEffect(() => {
+        if (
+            status === "authenticated" &&
+            !userWallet?._id &&
+            !isWalletLoading &&
+            !walletFetchStartedRef.current
+        ) {
+            walletFetchStartedRef.current = true;
+            void fetchWalletWithTransactions();
+        }
+    }, [fetchWalletWithTransactions, isWalletLoading, status, userWallet?._id]);
 
     useLayoutEffect(() => {
         if (isLoading) {
@@ -168,7 +187,7 @@ export const AIChatBotComp = ({
 
             {/* Input */}
             <div className="p-4 border-t border-border bg-card">
-                {isCreditShort && isCreditMenuOpen && (
+                {isCreditMenuOpen && (
                     <CreditPackComponent
                         isCreditMenuOpen={isCreditMenuOpen}
                         setIsCreditMenuOpen={setIsCreditMenuOpen}

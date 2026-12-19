@@ -167,6 +167,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         return successResponse({ threadId: thread._id }, 201, "Thread created successfully");
     } catch (error: unknown) {
         const message = getErrorMessage(error, "Something went wrong while creating thread")
+        console.log("This is the error in api/doubts", error)
+        console.log("This is the error message", message)
         logger.error("Something went wrong while creating thread", { message, error })
         return failResponse({ message }, 400, message)
     }
