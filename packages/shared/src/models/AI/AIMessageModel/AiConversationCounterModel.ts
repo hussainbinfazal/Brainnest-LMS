@@ -1,6 +1,6 @@
 // Import the Mongoose pieces we need
-import { Schema, model, models, type Model, type Types } from "mongoose";
-
+import { Schema, model , type Model, type Types } from "mongoose";
+import mongoose from 'mongoose'
 // Single place to change the cap: questions a student can ask per lesson chat
 
 
@@ -47,7 +47,7 @@ aiConversationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 // Typed model export, reused across Next.js hot reloads
 export const AiConversation =
-    (models.AiConversation as Model<IAiConversation>) ||
+    (mongoose.models.AiConversation as Model<IAiConversation>) ||
     model<IAiConversation>("AiConversation", aiConversationSchema);
 
 export default AiConversation;

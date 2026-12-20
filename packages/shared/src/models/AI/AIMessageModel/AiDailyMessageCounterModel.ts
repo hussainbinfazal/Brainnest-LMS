@@ -1,5 +1,5 @@
-import { model, Model, models, Schema, Types } from "mongoose";
-
+import { model, Model, Schema, Types } from "mongoose";
+import mongoose from 'mongoose'
 interface IAiDailyUsage {
     userId: Types.ObjectId;
     dayKey: string;
@@ -21,6 +21,6 @@ aiDailyUsageSchema.index({ userId: 1, dayKey: 1 }, { unique: true });
 aiDailyUsageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 const AiDailyUsage =
-    (models.AiDailyUsage as Model<IAiDailyUsage>) ||
+    (mongoose.models.AiDailyUsage as Model<IAiDailyUsage>) ||
     model<IAiDailyUsage>("AiDailyUsage", aiDailyUsageSchema);
 export default AiDailyUsage

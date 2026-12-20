@@ -111,7 +111,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         }
         return successResponse({ outcome }, 200, 'Request succeeded', undefined, true);
     } catch (verifyError: unknown) {
-        console.log("This is verify credits payment error ")
+        console.log("This is verify credits payment error", verifyError)
+        console.log("This is a message in verify credits payment error", verifyError instanceof Error ? verifyError.message : verifyError)
         if (verifyError instanceof PaymentError) {
             logger.warn("Payment verify rejected", { error: verifyError });
             return failResponse(

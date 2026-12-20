@@ -1,5 +1,5 @@
 // Import Mongoose pieces we need to define the schema and model
-import { Schema, model, models } from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 // Define the AiMessage schema
 export const aiMessageSchema = new Schema(
     {
@@ -34,5 +34,5 @@ aiMessageSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 // Compound index for the escalation query (filter by user/course/lesson, sort by newest)
 aiMessageSchema.index({ userId: 1, courseId: 1, lessonId: 1, createdAt: -1 });
 // Reuse the model if it already exists (avoids OverwriteModelError in Next.js hot reload)
-const AiMessage = models.AiMessage || model("AiMessage", aiMessageSchema);                               
+const AiMessage = mongoose.models.AiMessage || model("AiMessage", aiMessageSchema);                               
 export default AiMessage

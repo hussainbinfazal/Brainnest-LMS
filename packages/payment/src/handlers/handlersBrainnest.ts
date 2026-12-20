@@ -218,7 +218,7 @@ export const brainnestHandlers: PaymentHandlers = {
                 const wallet = await Wallet.findOneAndUpdate(
                     { userId: payment.paymentBy },
                     { $inc: { credits: creditsToAdd } },
-                    { returnDocument: "after", session },
+                    { returnDocument: "after", session, upsert: true },
                 );
                 if (!wallet)
                     throw new Error(

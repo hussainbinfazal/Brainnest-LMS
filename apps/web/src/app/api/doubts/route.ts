@@ -157,10 +157,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                     backoff: { type: "exponential", delay: 5000 },
                 })
             ])
-        } catch (error: unknown) {
+        } catch (jobError: unknown) {
+            console.log("Doubt backroung job failed", jobError)
             logger.error("Doubt background jobs enqueue failed", {
                 threadId: String(thread._id),
-                error,
+                jobError,
             });
         }
         // Return the id so the UI can open the thread

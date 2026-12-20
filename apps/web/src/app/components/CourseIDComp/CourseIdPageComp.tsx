@@ -682,7 +682,7 @@ export default function CourseIdPageComp({
       toast.error(error.response?.data?.message || "Something went wrong");
     }
   };
-  
+
   useEffect((): void => {
     // Make sure cart is fetched when component mounts
     if (user) {
@@ -1142,16 +1142,33 @@ export default function CourseIdPageComp({
                       ///Section's lesson here
                       getSectionLessons(viewSectionId).map(
                         (lesson: CLesson) => {
+                          const lessonId = lesson._id ?? "";
+                          const lessonProgress = authUserProgressLessons[
+                            courseId
+                          ]?.find((progress) => progress.lessonId === lessonId);
+                          const lessonIsCompleted =
+                            authUserCompletedLessons[courseId]?.includes(
+                              lessonId
+                            ) ||
+                            lessonProgress?.status === "completed" ||
+                            lessonProgress?.progressPercentage === 100;
+                          const lessonBorderClass = lessonIsCompleted
+                            ? " border-b-green-500"
+                            : lessonProgress &&
+                                lessonProgress.progressPercentage > 0
+                              ? " border-b-amber-500"
+                              : "border-b-gray-200 dark:border-b-gray-700";
+
                           return (
                             <div
                               key={
                                 lesson._id ??
                                 `${section._id ?? section.title}-${lesson.order}`
                               }
-                              className={`w-full min-h-25 border-2 border-t-none flex justify-between px-4 ${section._id === viewSectionId
+                              className={`w-full min-h-25 border-2 border-t-none flex justify-between px-4 relative ${section._id === viewSectionId
                                 ? "rounded-b-none"
                                 : "rounded"
-                                }`}
+                                } ${lessonBorderClass}`}
                             >
                               <p className="flex items-center gap-3 ">
                                 <MdOutlineOndemandVideo className="text-xl" />{" "}
@@ -1159,7 +1176,7 @@ export default function CourseIdPageComp({
                               </p>{" "}
                               <p className="flex items-center gap-4">
                                 {user && (
-                                  <FaEye
+                                  <Button
                                     className={`${isLessonCompleted
                                       ? "text-blue-500 "
                                       : " dark:data-[state=active]:text-white"
@@ -1170,7 +1187,19 @@ export default function CourseIdPageComp({
                                         `/courses/${course?._id}/${lesson?._id}`
                                       );
                                     }}
-                                  />
+                                  >View Lecture</Button>
+                                  // <FaEye
+                                  //   className={`${isLessonCompleted
+                                  //     ? "text-blue-500 "
+                                  //     : " dark:data-[state=active]:text-white"
+                                  //     } mr-2 cursor-pointer`}
+                                  //   onClick={(e) => {
+                                  //     e.stopPropagation();
+                                  //     router.push(
+                                  //       `/courses/${course?._id}/${lesson?._id}`
+                                  //     );
+                                  //   }}
+                                  // />
                                 )}
                                 {totalMinutesOfLesson(lesson.durationInSeconds)}
                               </p>

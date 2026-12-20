@@ -45,10 +45,7 @@ app.get('/', (res: Response) => {
 app.get('/health', (res: Response) => {
   res.send('Chat server is healthy & running');
 });
-await connectDB(config.MONGODB_URI).catch((error) => {
-  console.error(error);
-  process.exit(1)
-});
+await connectDB(config.MONGODB_URI)
 
 const httpServer = createServer(app);
 initSocket(httpServer);

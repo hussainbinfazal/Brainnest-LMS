@@ -1,4 +1,4 @@
-import { Model, Schema, model, models } from 'mongoose';
+import mongoose, { Model, Schema, model } from 'mongoose';
 
 import { CourseTranscriptStatus } from './Enums';
 import { ILessonTranscript } from 'src/types';
@@ -54,6 +54,6 @@ LessonTranscriptSchema.index(
 );
 
 const LessonTranscript: Model<ILessonTranscript> =
-    models.LessonTranscript ||
+    mongoose.models.LessonTranscript ||
     model<ILessonTranscript>('LessonTranscript', LessonTranscriptSchema);
 export default LessonTranscript;
