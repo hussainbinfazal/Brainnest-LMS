@@ -4,7 +4,6 @@ import { configDotenv } from 'dotenv';
 import express, { Request, Response } from 'express';
 import { createServer } from 'http';
 
-import { loggerMiddleware } from './middleware/logger.middleware';
 import { authMiddleware } from './middleware/middleware';
 import {
   chatRateLimiter,
@@ -13,7 +12,7 @@ import {
 } from './middleware/rate.middleware';
 import chatRoutes from './routes/chat/chat.route';
 import paymentRoutes from './routes/payment/payment.routes';
-import { connectDB, getIORedisClient } from '@repo/shared/server';
+import { connectDB, getIORedisClient, loggerMiddleware } from '@repo/shared/server';
 import { config } from './config/config';
 import mongoose from 'mongoose';
 import { initSocket } from './socket';
