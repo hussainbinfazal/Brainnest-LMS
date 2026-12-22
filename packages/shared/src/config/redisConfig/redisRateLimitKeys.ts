@@ -160,6 +160,15 @@ export const INTERNAL_AUTH_IP_KEY = {
   usedIn: ['Authentication'],
 } as const;
 
+export const INTERNAL_AUTH_CHAT_IP_KEY = {
+  namespace: 'limit-internal-auth-chat:ip',
+  id: 'ip',
+  max: 300,
+  windowSec: 5 * 60,
+  description: 'Guards chat routes against secret brute-forcing from a given IP',
+  usedIn: ['Chat'],
+} as const;
+
 export const WORKER_ENQUEUE_TRANSCRIBE = {
   namespace: 'limit-worker-enqueue-transcribe',
   id: 'ip',
