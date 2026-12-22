@@ -3,7 +3,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { loggerMiddleware } from '../shared-logger-middleware/logger.middleware';
-import { checkIp, failServerResponse } from 'src/server';
+import { failServerResponse } from '../helper/controllerHelper';
+import { checkIp } from '../config/redisConfig/rate-limiters/rate-LimitIP';
 interface RateLimitConfig {
   namespace: string,
   max: number,

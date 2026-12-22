@@ -2,10 +2,10 @@ import { randomUUID } from 'crypto';
 import { IncomingMessage } from 'http';
 import { ServerResponse } from 'http';
 import pinoHttp from 'pino-http';
-import { nodeLoggerInstance } from 'src/server';
+import { loggerInstance } from '../logger/nodeLogger';
 
 export const loggerMiddleware = pinoHttp({
-  logger: nodeLoggerInstance,
+  logger: loggerInstance,
   genReqId: (req: IncomingMessage, res: ServerResponse) => {
     const id = randomUUID();
     req.id = id;
