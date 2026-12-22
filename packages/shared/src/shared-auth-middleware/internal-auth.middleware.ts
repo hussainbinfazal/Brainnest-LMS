@@ -4,7 +4,11 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 
 import { loggerMiddleware } from '../shared-logger-middleware/logger.middleware';
 import { checkIp, failServerResponse } from 'src/server';
-
+interface RateLimitConfig {
+  namespace: string,
+  max: number,
+  windowSec: number,
+}
 const sha: (s: string) => Buffer = (s: string) =>
   createHash('sha256').update(s).digest();
 
@@ -12,7 +16,7 @@ export async function requireInternalAuth(
   req: Request,
   res: Response,
   next: NextFunction,
-  internalRateLimit: Record<string, string | number>
+  internalRateLimit: RateLimitConfig
 ) {
   // const { allowed, remaining, retryAfterSec, ip } = await checkIp(
   //   req,
