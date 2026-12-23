@@ -11,7 +11,7 @@ export function validateMongooseId({
   orderId,
   creditPackId,
   walletId,
-  walletTransaction,
+  walletTransactionId,
   threadId
 }: {
   userId?: string;
@@ -24,7 +24,7 @@ export function validateMongooseId({
   orderId?: string;
   creditPackId?: string;
   walletId?: string;
-  walletTransaction?: string;
+  walletTransactionId?: string;
   threadId?: string
 }): boolean {
   if (userId && !mongoose.Types.ObjectId.isValid(userId))
@@ -47,9 +47,9 @@ export function validateMongooseId({
     throw new Error('Invalid credit pack id');
   if (walletId && !mongoose.Types.ObjectId.isValid(walletId))
     throw new Error('Invalid wallet id');
-  if (walletTransaction && !mongoose.Types.ObjectId.isValid(walletTransaction))
+  if (walletTransactionId && !mongoose.Types.ObjectId.isValid(walletTransactionId))
     throw new Error('Invalid wallet transaction id');
   if (threadId && !mongoose.Types.ObjectId.isValid(threadId))
-    throw new Error('Invalid wallet transaction id');
+    throw new Error('Invalid thread id');
   return true;
 }

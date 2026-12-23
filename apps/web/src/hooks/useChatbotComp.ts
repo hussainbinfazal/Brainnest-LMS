@@ -283,8 +283,21 @@ export function useChatbotComp({
                 lessonId,
                 timestamp: lessonTimestamp,
             });
-
-            router.push(`/doubts/${response.data.threadId}/${instructorId}`)
+            console.log("This is response from api/doubts", response);
+            const threadId = response.data.data.threadId;
+            if (!threadId) throw new Error("Processing instructor info")
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            console.log("This is the threadId", threadId)
+            router.push(`/doubts/${threadId}/${instructorId}`)
 
         } catch (error: unknown) {
             if (axios.isAxiosError(error) && error.response?.status === 402) {

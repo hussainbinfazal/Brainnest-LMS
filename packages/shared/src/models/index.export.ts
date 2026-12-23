@@ -42,7 +42,7 @@ export { default as Order } from './Cart/orderModel';
 
 // Chat Models
 export { default as Message } from './Chat/messageModel';
-export { default as Chat } from './Chat/chatModel';
+export { default as Chat } from './Chat/chatRoomModel';
 
 // AI Models
 export { default as AiMessage } from './AI/AIMessageModel/AIMessageModel';

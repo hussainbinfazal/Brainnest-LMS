@@ -129,6 +129,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 return failResponse({ message: "Thread already exists" }, 409, "Thread already exists");
             }
             logger.error('Something went wrong')
+            console.error("Something went wrong, while generating new thread", error instanceof Error ? error.message : error, 'ThreadId', thread?._id)
             // Anything else is a real bug; let the outer catch log it
             throw error;
         }
@@ -165,6 +166,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 jobError,
             });
         }
+        console.log("This is the threadId", thread)
         // Return the id so the UI can open the thread
         return successResponse({ threadId: thread._id }, 201, "Thread created successfully");
     } catch (error: unknown) {

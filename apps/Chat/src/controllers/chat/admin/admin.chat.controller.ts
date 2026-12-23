@@ -1,4 +1,4 @@
-import { USER_ROLE } from '@repo/shared';
+import { objectId, USER_ROLE } from '@repo/shared';
 import {
   Chat,
   IUser,
@@ -6,8 +6,12 @@ import {
   connectDB,
   logger,
   validateMongooseId,
+  validateBody,
+  passJobToWorker,
 } from '@repo/shared/server';
+import { workerApiLinks } from '@/utils/workerApiLinks';
 import { Request, Response } from 'express';
+import z from 'zod';
 
 export async function getChatOfAdmin(
   request: Request,
@@ -39,7 +43,32 @@ export async function getChatOfAdmin(
       .json({ message: `Error in finding chat`, status: 500 });
   }
 }
+const CreateDoubtRoomBodySchema = z.object({
+  threadId: objectId,
+  studentId: objectId,
+  instructorId: objectId,
+  aiContext: z.string(),
+})
+export async function createDoubtRoom(request: Request, response: Response): Promise<Response> {
+  const parsedBody = await validateBody(request, response, CreateDoubtRoomBodySchema);
+  if (!parsedBody.ok) return response; // response already sent by validateBody
 
+  const { threadId } = parsedBody.data;
+  try {
+    const threadId = 
+    // Queue a job to open the doubt room via the worker service
+
+    return response
+      .status(200)
+      .json({ message: 'Room creation job queued', threadId, status: 200 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    logger.error('Error in creating doubt room', { message, error });
+    return response
+      .status(500)
+      .json({ message, status: 500 });
+  }
+}
 //Chat Stats
 export async function getChatStatsAdmin(
   request: Request,

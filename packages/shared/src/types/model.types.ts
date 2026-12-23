@@ -13,7 +13,15 @@ export type TranscriptSegment = {
   end: number;
   text: string;
 };
-
+export interface IChatRoom {
+  threadId: Types.ObjectId;
+  studentId: Types.ObjectId;
+  instructorId: Types.ObjectId;
+  aiContext: string;
+  studentMessageCount: number;
+  instructorMessageCount: number;
+  lastMessageAt: number;
+}
 export interface ICourse {
   _id: Types.ObjectId;
   title: string;

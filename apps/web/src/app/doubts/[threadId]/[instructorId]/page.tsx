@@ -27,17 +27,19 @@ export default async function DoubtThreadPage({ params, searchParams }: DoubtThr
         Number.parseInt(searchParam.limit ?? "5", 10) || 5
     ));
     const skip: number = (page - 1) * limit;
-
+    console.log("This is the thread Id", threadId)
+    console.log("This is the instructor Id", instructorId)
+    console.log("This is the instructor Id", instructorId)
     // const userSession = await auth();
     const session = await auth();
     if (!session?.user?.id) {
         redirect("/login");
     };
     if (!threadId || !instructorId || !validateMongooseId({ threadId, userId: instructorId })) {
-        logger.warn("Invalid thread Id or instructor Id")
+        logger.warn("Invalid thread Id or instructor Id", { threadId, instructorId, userId: session?.user.id })
         return redirect('/')
     };
-
+    
     const [savedThread, spendTransaction, threadMessages] = await Promise.all([
         DoubtThread.findOne({
             _id: threadId,
@@ -63,11 +65,15 @@ export default async function DoubtThreadPage({ params, searchParams }: DoubtThr
         savedThread.studentId.toString() !== session.user.id ||
         !spendTransaction
     ) {
+        logger.error('Something went wrong while redering the doubt thread page', { savedThread, spendTransaction })
+        console.log("This is a savedThread", savedThread)
+        console.log("This is the thread student Id", savedThread?.studentId?.toString(), session.user.id)
+        console.log("This is a transaction Id", spendTransaction?._id.toString())
         redirect("/");
     };
     const doubtThreadMessages: CDoubtMessage[] = threadMessages.reverse()
     return (
-        <DoubtThreadPageComp
+        <DoubtThredadPageComp
             openDoubtThread={savedThread}
             doubtThreadMessages={doubtThreadMessages}
         />
