@@ -1,4 +1,4 @@
-import mongoose, { Document, HydratedDocument, Types, Model } from 'mongoose';
+import mongoose, { Document, HydratedDocument, Types, Model, Date } from 'mongoose';
 export type ILessonTranscript = {
   courseId: string;
   lessonId: string;
@@ -20,7 +20,7 @@ export interface IChatRoom {
   aiContext: string;
   studentMessageCount: number;
   instructorMessageCount: number;
-  lastMessageAt: number;
+  lastMessageAt: Date;
 }
 export interface ICourse {
   _id: Types.ObjectId;

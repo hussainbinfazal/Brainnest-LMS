@@ -111,7 +111,7 @@ import { IChat, IChatRoom } from 'src/types';
 // const Chat: Model<IChat> =
 //   mongoose.models.Chat || mongoose.model<IChat>('Chat', chatSchema);
 // export default Chat;
-export const chatRoomSchema = new mongoose.Schema<IChatRoom>(
+export const chatRoomSchema: Schema<IChatRoom> = new mongoose.Schema<IChatRoom>(
   {
     threadId: { type: Schema.Types.ObjectId, required: true },
     studentId: {
