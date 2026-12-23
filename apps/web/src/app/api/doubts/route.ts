@@ -36,6 +36,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         const userId: string = authSession.user.id
         const body = await parseNextRequestBody(request, createDoubtRequestBodySchema)
         if (!body.ok) {
+            console.error("Something went wrong with the body of api/doubts")
             return body.response
         }
         const { courseId, lessonId, timestamp } = body.data

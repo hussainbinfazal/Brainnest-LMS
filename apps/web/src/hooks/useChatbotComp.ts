@@ -284,7 +284,7 @@ export function useChatbotComp({
                 timestamp: lessonTimestamp,
             });
 
-            router.push(`/doubts/${response.data.thread._id}/${instructorId}`)
+            router.push(`/doubts/${response.data.threadId}/${instructorId}`)
 
         } catch (error: unknown) {
             if (axios.isAxiosError(error) && error.response?.status === 402) {
