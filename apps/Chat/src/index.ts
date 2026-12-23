@@ -1,6 +1,7 @@
+import { configDotenv } from 'dotenv';
+configDotenv({ path: './.env' });
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import { configDotenv } from 'dotenv';
 import express, { Request, Response } from 'express';
 import { createServer } from 'http';
 
@@ -19,7 +20,6 @@ import { initSocket } from './socket';
 
 // Export
 
-configDotenv({ path: './.env' });
 
 const app = express();
 
