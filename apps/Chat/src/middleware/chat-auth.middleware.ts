@@ -1,4 +1,4 @@
-import { logger } from '@repo/shared/server';
+import { logger, failServerResponse } from '@repo/shared/server';
 import { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 
@@ -23,9 +23,7 @@ export const authMiddleware = (
 
     if (!authHeader?.startsWith('Bearer ')) {
       logger.error('Unauthorized');
-      return res.status(401).json({
-        message: 'Unauthorized',
-      });
+      return failServerResponse(res, null, 401, 'Unauthorized');
     }
 
     const token = authHeader.split(' ')[1];
@@ -40,8 +38,6 @@ export const authMiddleware = (
     next();
   } catch (error: unknown) {
     logger.error('Invalid token');
-    return res.status(401).json({
-      message: 'Invalid token',
-    });
+    return failServerResponse(res, error, 401, 'Invalid token');
   }
 };
