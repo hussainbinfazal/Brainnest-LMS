@@ -227,16 +227,15 @@ export interface ICouponUsage {
 }
 export interface IMessage {
   _id: Types.ObjectId;
-  sender: Types.ObjectId;
-  receiver: Types.ObjectId;
+  student: Types.ObjectId;
+  instructor: Types.ObjectId;
   message: string;
-  messageofTheLimit: string;
   isReadByInstructor: boolean;
   isReadByStudent: boolean;
   senderType: string;
   isDeleted: boolean;
-  isDeletedByReceiver: boolean;
-  isDeletedBySender: boolean;
+  isDeletedByStudent: boolean;
+  isDeletedByInstructor: boolean;
 }
 export interface IOrder {
   _id: Types.ObjectId;

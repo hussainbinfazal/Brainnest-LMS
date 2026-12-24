@@ -5,7 +5,7 @@ import {
   deleteChat,
   getAllChat,
   getChat,
-} from '../../controllers/chat/chatController';
+} from '../../controllers/chat/public/chatController';
 
 const router: Router = Router();
 

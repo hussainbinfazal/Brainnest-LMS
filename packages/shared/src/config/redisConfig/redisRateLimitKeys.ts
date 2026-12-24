@@ -757,6 +757,15 @@ export const CERTIFICATE_IP_KEY = {
 // CHAT
 // ============================================================================
 
+export const GET_ALL_CHAT_MESSAGES = {
+  namespace: 'limit-get-all-chat-messages:ip',
+  id: 'ip',
+  max: 120,
+  windowSec: 60,
+  description: 'Rate limits chat message reads by client IP',
+  usedIn: ['Chat Messages API'],
+} as const;
+
 export const CHAT_TOKEN_IP_KEY = {
   namespace: 'limit-chat-token:ip',
   id: 'ip',

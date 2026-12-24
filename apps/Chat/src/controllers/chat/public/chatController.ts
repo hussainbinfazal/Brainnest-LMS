@@ -1,4 +1,4 @@
-import { connectDB, failServerResponse } from '@repo/shared/server';
+import { checkIp, connectDB, failServerResponse, GET_ALL_CHAT_MESSAGES } from '@repo/shared/server';
 import { Chat, IChat, Message, logger } from '@repo/shared/server';
 import { validateMongooseId } from '@repo/shared/server';
 import { Request as ExpressRequest, Response } from 'express';
@@ -13,18 +13,31 @@ interface AuthRequest extends ExpressRequest {
     profileImage?: string;
   };
 }
-
-export async function getChat(
+export async function getAllMessages(
   request: ExpressRequest,
   response: Response,
 ): Promise<Response> {
-  await connectDB(process.env.MONGODB_URI!);
+  const { allowed, retryAfterSec, ip } = await checkIp(request, GET_ALL_CHAT_MESSAGES.namespace, GET_ALL_CHAT_MESSAGES.max);
+  if (!allowed) {
+    return failServerResponse(response, null, 429, 'Too many requests', {
+      'Retry-After': String(retryAfterSec),
+    });
+  }
+  const searchParams = await new URLSearchParams()
+  const page = searchParams.get("page") ?? 1
+  const limit = searchParams.get("limit") ?? 10
+  const user = request.user;
+  if (!user) {
+    logger.warn("Unauthorized attempt in chat routes", { ip: ip })
+    return failServerResponse(response, { message: "Unauthorized" }, 401, "Unauthorized")
+  }
+  const { Id: userId } = request.params as { Id: string };
+  // console.log("This is the user Id", userId);
+  if (!validateMongooseId({ userId })) {
+    return failServerResponse(response, { message: 'Invalid user id', }, 400, "Inavlid User Id");
+  }
   try {
-    const { Id: userId } = request.params as { Id: string };
-    // console.log("This is the user Id", userId);
-    if (!validateMongooseId({ userId })) {
-      return response.json({ message: 'Invalid user id', status: 400 });
-    }
+    const chatMessages = await 
     const chat: IChat | null = await Chat.findOne({ sender: userId }).lean().exec();
     if (!chat) return failServerResponse({ message: 'Chat not found' }, 404, undefined, undefined, true);
     return response.json({
@@ -41,6 +54,7 @@ export async function getChat(
     });
   }
 }
+
 
 export async function getAllChat(
   request: AuthRequest,
@@ -190,3 +204,4 @@ export async function deleteChat(
     });
   }
 }
+

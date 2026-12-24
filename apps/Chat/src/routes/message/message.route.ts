@@ -1,6 +1,6 @@
 import { Router } from 'express';
 
-import '../../controllers/chat/chatController';
+import '../../controllers/chat/public/chatController';
 import {
   deleteMessage,
   generateNewMessage,
