@@ -3,24 +3,28 @@ import { Router } from 'express';
 import { requireInternalAuth } from '../../../../packages/shared/src/shared-auth-middleware/internal-auth.middleware';
 import roomRoutes from './rooms/roomRoute';
 import { globalRateLimiter } from '../middleware/rate.middleware';
-import { authMiddleware } from '../middleware/middleware';
-
+import { authMiddleware } from '../middleware/chat-auth.middleware';
+///Internal router for server to server call;
+//Use with /internal prefix
 const chatInternalRouter: Router = Router();
 chatInternalRouter.use(loggerMiddleware);
-
 chatInternalRouter.get('/health', ((req, res, next) => {
   return successServerResponse(res, { message: `Server is healthy` }, 200, 'Server is healthy')
 }))
-
 chatInternalRouter.use(
   (req, res, next) =>
     requireInternalAuth(req, res, next, INTERNAL_AUTH_CHAT_IP_KEY),
-  // 2. Which user is this?
-  authMiddleware,
-  // 3. Has this user sent too many requests?
-  globalRateLimiter
 ); // applies to everything mounted below
+chatInternalRouter.use('/rooms', roomRoutes);
 
-chatInternalRouter.use('/room', roomRoutes)
+
+///Public Router of client to server, authentication middleware authorize request, on the basis of JWT Token from request.headers
+const chatPublicRouter: Router = Router();
+///Interate logger middleware in almost every request, even the rejected ones too.
+
+chatPublicRouter.use(loggerMiddleware)
+chatPublicRouter.use((req, res) =>
+  authMiddleware, globalRateLimiter)
+// chatPublicRouter.use('/message', messageRoutes) // Only remove when you added the whole message route setup
 
 export default chatInternalRouter;

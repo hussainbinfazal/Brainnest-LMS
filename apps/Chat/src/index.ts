@@ -5,7 +5,7 @@ import cors from 'cors';
 import express, { Request, Response } from 'express';
 import { createServer } from 'http';
 
-import { authMiddleware } from './middleware/middleware';
+import { authMiddleware } from './middleware/chat-auth.middleware';
 import {
   chatRateLimiter,
   globalRateLimiter,

@@ -18,36 +18,7 @@ import {
 import { Request, Response } from 'express';
 import z from 'zod';
 
-export async function getChatOfAdmin(
-  request: Request,
-  response: Response,
-): Promise<Response> {
-  try {
-    const admin = request.user;
-    const adminId = admin?.id;
-    await connectDB(process.env.MONGODB_URI);
-    const chatOfAdmins = await Chat.find({ receiver: adminId })
-      .populate('receiver', 'name profileImage')
-      .populate('sender', 'name profileImage')
-      .populate('paymentResult', 'status update_time email_address')
-      .populate('paymentsByUser', 'amount paymentAt paymentBy')
-      .populate('allMessages')
-      .lean();
-    if (!chatOfAdmins)
-      return response
-        .status(404)
-        .json({ message: 'Chat not found', status: 404 });
-    return response
-      .status(200)
-      .json({ message: 'Chat found successfully', chatOfAdmins, status: 200 });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    logger.error('Error in finding chat', { message });
-    return response
-      .status(500)
-      .json({ message: `Error in finding chat`, status: 500 });
-  }
-}
+
 const CreateDoubtRoomBodySchema = z.object({
   threadId: objectId,
   studentId: objectId,
@@ -58,7 +29,7 @@ export async function createDoubtRoom(request: Request, response: Response): Pro
   const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_ROOM.namespace, CREATE_DOUBT_ROOM.max);
   if (!allowed) {
     logger.error("Too many attempts", { ip })
-    return failServerResponse(response, { message: "Too many attempts" }, 429, 'Too many attempts', { retryAfterSec: String(retryAfterSec) })
+    return failServerResponse(response, { message: "Forbidden" }, 429, 'Too many attempts', { retryAfterSec: String(retryAfterSec) })
   }
   const user = request.user
   const parsedBody = await validateBody(request, response, CreateDoubtRoomBodySchema);
@@ -67,7 +38,7 @@ export async function createDoubtRoom(request: Request, response: Response): Pro
   const { threadId, studentId, instructorId, aiContext } = parsedBody.data;
   if (!user || userId !== studentId) {
     logger.error("Unauthorized attempt on chat service", { ip })
-    return failServerResponse(response, { message: "Unauthorized" }, 429, "Unauthorized")
+    return failServerResponse(response, { message: "Forbidden" }, 429, "Forbidden")
   };
   try {
     if (!validateMongooseId({ userId })) {
@@ -127,3 +98,5 @@ export async function createDoubtRoom(request: Request, response: Response): Pro
 //       .json({ message: `Error in getting chat stats` });
 //   }
 // }
+
+

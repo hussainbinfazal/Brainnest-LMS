@@ -23,24 +23,24 @@ class InsufficientCreditsError extends Error { }
 
 const DOUBT_COST: number = 2
 export async function POST(request: NextRequest): Promise<NextResponse> {
+    const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_THREAD_IP_KEY.namespace, CREATE_DOUBT_THREAD_IP_KEY.max, CREATE_DOUBT_THREAD_IP_KEY.windowSec);
+    if (!allowed) {
+        logger.warn("Too many attempts by this user and ip", { ip })
+        return failResponse({ message: "Too many requests" }, 429, "Too many requests")
+    }
+    const authSession = await auth();
+    if (!authSession?.user.id) {
+        return failResponse({ message: "Unauthorized" }, 401, "Unauthorized")
+    };
+    const userId: string = authSession.user.id
+    const body = await parseNextRequestBody(request, createDoubtRequestBodySchema)
+    if (!body.ok) {
+        console.error("Something went wrong with the body of api/doubts")
+        return body.response
+    }
+    const { courseId, lessonId, timestamp } = body.data
+    //Find user wallet current balance and reduce the required credit from wallet
     try {
-        const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_THREAD_IP_KEY.namespace, CREATE_DOUBT_THREAD_IP_KEY.max, CREATE_DOUBT_THREAD_IP_KEY.windowSec);
-        if (!allowed) {
-            logger.warn("Too many attempts by this user and ip", { ip })
-            return failResponse({ message: "Too many requests" }, 429, "Too many requests")
-        }
-        const authSession = await auth();
-        if (!authSession?.user.id) {
-            return failResponse({ message: "Unauthorized" }, 401, "Unauthorized")
-        };
-        const userId: string = authSession.user.id
-        const body = await parseNextRequestBody(request, createDoubtRequestBodySchema)
-        if (!body.ok) {
-            console.error("Something went wrong with the body of api/doubts")
-            return body.response
-        }
-        const { courseId, lessonId, timestamp } = body.data
-        //Find user wallet current balance and reduce the required credit from wallet
         const [userWallet, userExistingThread, course, lesson, lessonTranscript, recentMessages] = await Promise.all([
             getCachedWallet(userId),
             DoubtThread.findOne({ studentId: userId, courseId: courseId, lessonId: lessonId, status: 'active' }),
@@ -144,11 +144,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             // Delayed job: refund if nobody replies within the SLA
             await Promise.all([
                 await passJobToWorker(workerApiLinks.doubt.refundIfUnanswered, {
+                    userId: userId.toString(),
                     threadId: thread._id.toString(),
                     delayMs: DOUBT_CONFIG.REPLY_SLA_HOURS * 3600 * 1000,
                     jobId: `refund-${thread._id}`,
                 }),
                 await passJobToWorker(workerApiLinks.doubt.openRoom, {
+                    userId: userId.toString(),
                     // The worker needs only the id; it reloads the thread from the DB
                     threadId: thread._id.toString(),
                     // Fixed id so a duplicate enqueue is ignored

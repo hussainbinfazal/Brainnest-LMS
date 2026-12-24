@@ -73,7 +73,7 @@ export default async function DoubtThreadPage({ params, searchParams }: DoubtThr
     };
     const doubtThreadMessages: CDoubtMessage[] = threadMessages.reverse()
     return (
-        <DoubtThredadPageComp
+        <DoubtThreadPageComp
             openDoubtThread={savedThread}
             doubtThreadMessages={doubtThreadMessages}
         />
