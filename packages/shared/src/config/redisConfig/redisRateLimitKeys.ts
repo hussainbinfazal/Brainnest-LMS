@@ -791,6 +791,15 @@ export const CREATE_DOUBT_THREAD_USER_KEY = {
   usedIn: ['Create doubt thread API'],
 } as const;
 
+export const CREATE_DOUBT_ROOM = {
+  namespace: 'limit-create-doubt-room',
+  id: 'ip',
+  max: 10,
+  windowSec: 15 * 60,
+  description: 'Rate limits on create doubt room by client IP',
+  usedIn: ['Create Doubt Room API'],
+} as const;
+
 // ============================================================================
 // QUICK REFERENCE (for documentation purposes)
 // ============================================================================

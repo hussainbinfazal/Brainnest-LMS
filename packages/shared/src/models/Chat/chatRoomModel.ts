@@ -111,7 +111,7 @@ import { IChat, IChatRoom } from 'src/types';
 // const Chat: Model<IChat> =
 //   mongoose.models.Chat || mongoose.model<IChat>('Chat', chatSchema);
 // export default Chat;
-export const chatRoomSchema: Schema<IChatRoom> = new mongoose.Schema<IChatRoom>(
+export const ChatRoomSchema: Schema<IChatRoom> = new mongoose.Schema<IChatRoom>(
   {
     threadId: { type: Schema.Types.ObjectId, required: true },
     studentId: {
@@ -131,10 +131,10 @@ export const chatRoomSchema: Schema<IChatRoom> = new mongoose.Schema<IChatRoom>(
   },
   { timestamps: true },
 );
-chatRoomSchema.index({ studentId: 1, lastMessageAt: -1 });
-chatRoomSchema.index({ instructorId: 1, lastMessageAt: -1 });
-mongoose
+ChatRoomSchema.index({ studentId: 1, lastMessageAt: -1 });
+ChatRoomSchema.index({ instructorId: 1, lastMessageAt: -1 });
+ChatRoomSchema.index({ threadId: 1, studentId: 1, instructorId: 1 }, { unique: true });
 
 const ChatRoom: Model<IChatRoom> =
-  mongoose.models.ChatRoom || mongoose.model<IChatRoom>('ChatRoom', chatRoomSchema);
+  mongoose.models.ChatRoom || mongoose.model<IChatRoom>('ChatRoom', ChatRoomSchema);
 export default ChatRoom;

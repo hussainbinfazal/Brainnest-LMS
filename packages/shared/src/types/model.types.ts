@@ -14,6 +14,7 @@ export type TranscriptSegment = {
   text: string;
 };
 export interface IChatRoom {
+  _id: Types.ObjectId
   threadId: Types.ObjectId;
   studentId: Types.ObjectId;
   instructorId: Types.ObjectId;

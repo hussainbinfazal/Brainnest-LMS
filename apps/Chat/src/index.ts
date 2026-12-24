@@ -17,6 +17,7 @@ import { connectDB, getIORedisClient, loggerMiddleware } from '@repo/shared/serv
 import { config } from './config/config';
 import mongoose from 'mongoose';
 import { initSocket } from './socket';
+import chatInternalRoutes from './routes';
 
 // Export
 
@@ -32,18 +33,14 @@ app.use(
   }),
 );
 app.use(express.json());
-app.use(loggerMiddleware);
 app.use(cookieParser());
-app.use(globalRateLimiter);
 app.use('/api/chat', authMiddleware, chatRateLimiter, chatRoutes);
 app.use('/api/message', authMiddleware, messageRateLimiter, chatRoutes);
 app.use('/api/chat/payemnt', authMiddleware, messageRateLimiter, paymentRoutes);
 app.get('/', (res: Response) => {
   res.send('Chat Server is  running Successfully');
 });
-app.get('/health', (res: Response) => {
-  res.send('Chat server is healthy & running');
-});
+app.use('/internal', chatInternalRoutes)
 await connectDB(config.MONGODB_URI)
 
 const httpServer = createServer(app);
