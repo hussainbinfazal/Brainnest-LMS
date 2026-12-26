@@ -9,16 +9,16 @@ import { workerApiLinks } from "@/utils/workerApiLinks";
 import { aiService } from "@repo/ai-service";
 import { DOUBT_CONFIG, getErrorMessage } from "@repo/shared";
 import {
-  AiMessage,
-  CREATE_DOUBT_THREAD_IP_KEY,
-  DoubtThread,
-  IAiMessage,
-  LessonTranscript,
-  Wallet,
-  WalletTransaction,
-  objectId,
-  passJobToWorker,
-  logger,
+    AiMessage,
+    CREATE_DOUBT_THREAD_IP_KEY,
+    DoubtThread,
+    IAiMessage,
+    LessonTranscript,
+    Wallet,
+    WalletTransaction,
+    objectId,
+    passJobToWorker,
+    logger,
 } from "@repo/shared/server";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
@@ -152,17 +152,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             // Delayed job: refund if nobody replies within the SLA
             await Promise.all([
                 await passJobToWorker(workerApiLinks.doubt.refundIfUnanswered, {
-                    userId: userId.toString(),
+                    // userId: userId.toString(),
                     threadId: thread._id.toString(),
                     delayMs: DOUBT_CONFIG.REPLY_SLA_HOURS * 3600 * 1000,
                     jobId: `refund-${thread._id}`,
                 }),
                 await passJobToWorker(workerApiLinks.doubt.openRoomJob, {
-                    userId: userId.toString(),
+                    // userId: userId.toString(),
                     // The worker needs only the id; it reloads the thread from the DB
                     threadId: thread._id.toString(),
                     // Fixed id so a duplicate enqueue is ignored
                     jobId: `room-${thread._id}`,
+                    delayMs: DOUBT_CONFIG.REPLY_SLA_HOURS,
                     // Try up to 6 times
                     attempts: 6,
                     // Wait 5s, then 10s, 20s, 40s, 80s between tries
@@ -170,7 +171,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 })
             ])
         } catch (jobError: unknown) {
-            console.log("Doubt backroung job failed", jobError)
+            console.error("Doubt backround job failed", jobError)
             logger.error("Doubt background jobs enqueue failed", {
                 threadId: String(thread._id),
                 jobError,

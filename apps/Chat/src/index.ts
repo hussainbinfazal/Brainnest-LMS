@@ -21,8 +21,6 @@ import { initSocket } from './socket';
 import chatInternalRoutes from './routes';
 
 // Export
-
-
 const app = express();
 
 app.use(

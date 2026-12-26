@@ -22,6 +22,6 @@ export const workerApiLinks = {
   },
   doubt: {
     refundIfUnanswered: "doubt/refund-if-unanswered",
-    openRoomJob: "doubt/create-room"
+    openRoomJob: "room/create-room"
   },
 };

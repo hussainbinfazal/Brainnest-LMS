@@ -64,16 +64,19 @@ function createRateLimitEnforcerServer<TContext>(
     config: RateLimitConfig,
   ) => {
     const result = await check(context, config);
-    if (result.allowed) return null;
+
+    if (result.allowed) return { ok: true, ip: result.ip, response: null };
 
     nodeLogger.warn('Rate limit exceeded', {
       identity: getIdentity(context, result),
       namespace: config.namespace,
     });
 
-    return failServerResponse(response, { message: 'Too many attempts' }, 429, 'Too many requests', {
-      'Retry-After': String(result.retryAfterSec),
-    });
+    return {
+      ok: false, ip: result.ip, response: failServerResponse(response, { message: 'Too many attempts' }, 429, 'Too many requests', {
+        'Retry-After': String(result.retryAfterSec),
+      })
+    }
   };
 }
 

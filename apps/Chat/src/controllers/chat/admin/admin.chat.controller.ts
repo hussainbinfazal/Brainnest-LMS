@@ -1,5 +1,5 @@
 import { getErrorMessage, USER_ROLE } from '@repo/shared';
-import {  objectId } from '@repo/shared/server';
+import { enforceIpRateLimitServer, objectId } from '@repo/shared/server';
 import ChatRoom from '@repo/shared/models/Chat/chatRoomModel';
 import {
   Chat,
@@ -28,18 +28,16 @@ const CreateDoubtRoomBodySchema = z.object({
 })
 
 export async function createDoubtRoom(request: Request, response: Response): Promise<Response> {
-  const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_ROOM.namespace, CREATE_DOUBT_ROOM.max);
-  if (!allowed) {
-    logger.error("Too many attempts", { ip })
-    return failServerResponse(response, { message: "Forbidden" }, 429, 'Too many attempts', { retryAfterSec: String(retryAfterSec) })
-  }
+  const roomIpRateLimitStatus = await enforceIpRateLimitServer(request, response, CREATE_DOUBT_ROOM)
+  // const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_ROOM.namespace, CREATE_DOUBT_ROOM.max);
+  if (roomIpRateLimitStatus.response) return roomIpRateLimitStatus.response;
   const user = request.user
   const parsedBody = await validateBody(request, response, CreateDoubtRoomBodySchema);
   if (!parsedBody.ok) return response; // response already sent by validateBody
   const userId: string | undefined = user?.id
   const { threadId, studentId, instructorId, aiContext } = parsedBody.data;
   if (!user || userId !== studentId) {
-    logger.error("Unauthorized attempt on chat service", { ip })
+    logger.error("Unauthorized attempt on chat service", { ip: roomIpRateLimitStatus.ip })
     return failServerResponse(response, { message: "Forbidden" }, 429, "Forbidden")
   };
   try {

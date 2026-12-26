@@ -15,7 +15,9 @@ export async function validateBody<S extends z.ZodTypeAny>(
   schema: S,
 ): Promise<ParseResult<z.infer<S>>> {
   const parsed = parseBody(request.body, schema);
+  console.log("This is the parsed object in validate body", parsed, request.body, schema, "In the enqueue room job")
   if (!parsed.success) {
+    console.log("This is the parsed data in the worker route", "boolean", parsed.success,)
     return {
       ok: false,
       response: failServerResponse(

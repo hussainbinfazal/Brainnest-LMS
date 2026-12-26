@@ -82,7 +82,7 @@ export async function getAllMessages(
     response,
     GET_ALL_CHAT_MESSAGES,
   );
-  if (rateLimitResponse) return rateLimitResponse;
+  if (rateLimitResponse.response) return rateLimitResponse.response;
 
   const userId = request.user?.id;
 
@@ -93,7 +93,7 @@ export async function getAllMessages(
       response,
       GET_ALL_CHAT_MESSAGES_USER_KEY,
     );
-    if (userRateLimitResponse) return userRateLimitResponse;
+    if (userRateLimitResponse.response) return userRateLimitResponse.response;
   }
 
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
@@ -156,7 +156,7 @@ export async function createMessage(
     response,
     CREATE_CHAT_MESSAGE_IP_KEY,
   );
-  if (rateLimitResponse) return rateLimitResponse;
+  if (rateLimitResponse.response) return rateLimitResponse.response;
 
   // Also enforce user-based rate limiting
   const userId = request.user?.id;
@@ -166,7 +166,7 @@ export async function createMessage(
       response,
       CREATE_CHAT_MESSAGE_USER_KEY,
     );
-    if (userRateLimitResponse) return userRateLimitResponse;
+    if (userRateLimitResponse.response) return userRateLimitResponse.response;
   }
 
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
@@ -212,7 +212,7 @@ export async function deleteMessage(
     response,
     DELETE_CHAT_MESSAGE_IP_KEY,
   );
-  if (rateLimitResponse) return rateLimitResponse;
+  if (rateLimitResponse.response) return rateLimitResponse.response;
 
   const userId = request.user?.id;
 
@@ -223,7 +223,7 @@ export async function deleteMessage(
       response,
       DELETE_CHAT_MESSAGE_USER_KEY,
     );
-    if (userRateLimitResponse) return userRateLimitResponse;
+    if (userRateLimitResponse.response) return userRateLimitResponse.response;
   }
 
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
@@ -284,7 +284,7 @@ export async function EditMessage(
     response,
     EDIT_CHAT_MESSAGE_IP_KEY,
   );
-  if (rateLimitResponse) return rateLimitResponse;
+  if (rateLimitResponse.response) return rateLimitResponse.response;
 
   const userId = request.user?.id;
 
@@ -295,7 +295,7 @@ export async function EditMessage(
       response,
       EDIT_CHAT_MESSAGE_USER_KEY,
     );
-    if (userRateLimitResponse) return userRateLimitResponse;
+    if (userRateLimitResponse.response) return userRateLimitResponse.response;
   }
 
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
@@ -350,7 +350,7 @@ export async function getSingleMessageById(
     response,
     GET_CHAT_MESSAGE_BY_ID_IP_KEY,
   );
-  if (rateLimitResponse) return rateLimitResponse;
+  if (rateLimitResponse.response) return rateLimitResponse.response;
 
   const userId = request.user?.id;
 
@@ -361,7 +361,7 @@ export async function getSingleMessageById(
       response,
       GET_CHAT_MESSAGE_BY_ID_USER_KEY,
     );
-    if (userRateLimitResponse) return userRateLimitResponse;
+    if (userRateLimitResponse.response) return userRateLimitResponse.response;
   }
 
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
