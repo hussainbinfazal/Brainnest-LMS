@@ -19,13 +19,7 @@ export async function requireInternalAuth(
   next: NextFunction,
   internalRateLimit: RateLimitConfig
 ) {
-  // const { allowed, remaining, retryAfterSec, ip } = await checkIp(
-  //   req,
-  //   INTERNAL_AUTH_IP_KEY.namespace,
-  //   INTERNAL_AUTH_IP_KEY.max,
-  //   INTERNAL_AUTH_IP_KEY.windowSec,
-  // );
-  const { allowed, remaining, retryAfterSec, ip } = await checkIp(
+  const { allowed, remaining, retryAfterSec } = await checkIp(
     req,
     internalRateLimit.namespace,
     internalRateLimit.max,
@@ -40,7 +34,6 @@ export async function requireInternalAuth(
   }
   const secret = process.env.INTERNAL_AUTH_SECRET;
   const provided = req.header('x-internal-secret') ?? '';
-
   //hashing first makes both buffers equal length, so timingSafeEqual can't throw error
   if (!secret || !timingSafeEqual(sha(provided), sha(secret))) {
     failServerResponse(res, null, 401, 'Unauthorized');

@@ -31,19 +31,14 @@ export async function createDoubtRoom(request: Request, response: Response): Pro
   const roomIpRateLimitStatus = await enforceIpRateLimitServer(request, response, CREATE_DOUBT_ROOM)
   // const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_ROOM.namespace, CREATE_DOUBT_ROOM.max);
   if (roomIpRateLimitStatus.response) return roomIpRateLimitStatus.response;
-  const user = request.user
   const parsedBody = await validateBody(request, response, CreateDoubtRoomBodySchema);
   if (!parsedBody.ok) return response; // response already sent by validateBody
-  const userId: string | undefined = user?.id
   const { threadId, studentId, instructorId, aiContext } = parsedBody.data;
-  if (!user || userId !== studentId) {
+  if (!studentId) {
     logger.error("Unauthorized attempt on chat service", { ip: roomIpRateLimitStatus.ip })
-    return failServerResponse(response, { message: "Forbidden" }, 429, "Forbidden")
+    return failServerResponse(response, { message: "Forbidden" }, 401, "Forbidden")
   };
   try {
-    if (!validateMongooseId({ userId })) {
-      return failServerResponse(response, { message: "Invalid Data" }, 400, 'Invalid Data')
-    };
     if (!validateMongooseId({ userId: instructorId })) {
       return failServerResponse(response, { message: "Invalid Data" }, 400, 'Invalid Data')
     };
@@ -54,7 +49,7 @@ export async function createDoubtRoom(request: Request, response: Response): Pro
       threadId,
       studentId,
       instructorId,
-    }, { $set: { aiContext } }, { returnDocument: 'after', upsert: true }).lean().exec()
+    }, { $set: { threadId, studentId, instructorId, aiContext } }, { returnDocument: 'after', upsert: true }).lean().exec()
     return successServerResponse(response, { message: "Chat room created successfully", threadId, roomId: newRoom._id }, 200, 'Chat room created successfully')
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : getErrorMessage(error, "Something went wrong while creating room");
