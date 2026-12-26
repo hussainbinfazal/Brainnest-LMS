@@ -1,18 +1,18 @@
 import { Router } from 'express';
 
-import {
-  createChat,
-  deleteChat,
-  getAllChat,
-  getChat,
-} from '../../controllers/chat/public/chatController';
+// import {
+//   createChat,
+//   deleteChat,
+//   getAllChat,
+//   getChat,
+// } from '../../controllers/chat/public/chatController';
 
-const router: Router = Router();
+const chatRoomPublicRouter: Router = Router();
 
-router.get('getChat/:Id', getChat);
-router.get('getAllChat', getAllChat);
-router.post('createChat', createChat);
-// router.put("chat/:Id", updateChat);
-router.delete('chat/:Id', deleteChat);
+// router.get('getChat/:Id', getChat);
+// router.get('getAllChat', getAllChat);
+// // router.post('createChat', createChat);
+// // router.put("chat/:Id", updateChat);
+// router.delete('chat/:Id', deleteChat);
 
-export default router;
+export default chatRoomPublicRouter;

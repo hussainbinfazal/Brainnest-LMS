@@ -8,6 +8,7 @@ import { RateLimit, fromIoredis } from './rate-limit';
 
 // Timestamp (ms) until which we skip Redis and use memory only
 let redisDownUntil = 0;
+
 export async function checkIp(
   request: { headers: RequestHeaders },
   namespace: string,

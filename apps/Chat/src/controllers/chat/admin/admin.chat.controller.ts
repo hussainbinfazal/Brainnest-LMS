@@ -1,4 +1,5 @@
-import { getErrorMessage, objectId, USER_ROLE } from '@repo/shared';
+import { getErrorMessage, USER_ROLE } from '@repo/shared';
+import {  objectId } from '@repo/shared/server';
 import ChatRoom from '@repo/shared/models/Chat/chatRoomModel';
 import {
   Chat,
@@ -25,6 +26,7 @@ const CreateDoubtRoomBodySchema = z.object({
   instructorId: objectId,
   aiContext: z.string().trim().min(1),
 })
+
 export async function createDoubtRoom(request: Request, response: Response): Promise<Response> {
   const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_ROOM.namespace, CREATE_DOUBT_ROOM.max);
   if (!allowed) {

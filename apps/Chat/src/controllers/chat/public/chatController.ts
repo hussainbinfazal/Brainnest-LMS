@@ -1,13 +1,17 @@
-import { enforceIpRateLimitServer, getMessageVisibilityFilter, getParticipantRole } from '@repo/shared';
+import { enforceIpRateLimitServer, enforceUserRateLimitServer, getMessageVisibilityFilter, getParticipantRole } from '@repo/shared/server';
 import {
-  checkIp,
   connectDB,
   CREATE_CHAT_MESSAGE_IP_KEY,
+  CREATE_CHAT_MESSAGE_USER_KEY,
   DELETE_CHAT_MESSAGE_IP_KEY,
+  DELETE_CHAT_MESSAGE_USER_KEY,
   EDIT_CHAT_MESSAGE_IP_KEY,
+  EDIT_CHAT_MESSAGE_USER_KEY,
   failServerResponse,
   GET_ALL_CHAT_MESSAGES,
+  GET_ALL_CHAT_MESSAGES_USER_KEY,
   GET_CHAT_MESSAGE_BY_ID_IP_KEY,
+  GET_CHAT_MESSAGE_BY_ID_USER_KEY,
   IMessage,
   Message,
   successServerResponse,
@@ -81,6 +85,17 @@ export async function getAllMessages(
   if (rateLimitResponse) return rateLimitResponse;
 
   const userId = request.user?.id;
+
+  // Also enforce user-based rate limiting
+  if (userId) {
+    const userRateLimitResponse = await enforceUserRateLimitServer(
+      userId,
+      response,
+      GET_ALL_CHAT_MESSAGES_USER_KEY,
+    );
+    if (userRateLimitResponse) return userRateLimitResponse;
+  }
+
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
 
   const params = messageParticipantsParamsSchema.safeParse(request.params);
@@ -143,7 +158,17 @@ export async function createMessage(
   );
   if (rateLimitResponse) return rateLimitResponse;
 
+  // Also enforce user-based rate limiting
   const userId = request.user?.id;
+  if (userId) {
+    const userRateLimitResponse = await enforceUserRateLimitServer(
+      userId,
+      response,
+      CREATE_CHAT_MESSAGE_USER_KEY,
+    );
+    if (userRateLimitResponse) return userRateLimitResponse;
+  }
+
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
 
   const parsedBody = await validateBody(request, response, createMessageBodySchema);
@@ -190,6 +215,17 @@ export async function deleteMessage(
   if (rateLimitResponse) return rateLimitResponse;
 
   const userId = request.user?.id;
+
+  // Also enforce user-based rate limiting
+  if (userId) {
+    const userRateLimitResponse = await enforceUserRateLimitServer(
+      userId,
+      response,
+      DELETE_CHAT_MESSAGE_USER_KEY,
+    );
+    if (userRateLimitResponse) return userRateLimitResponse;
+  }
+
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
 
   const parsedBody = await validateBody(request, response, messageIdBodySchema);
@@ -251,6 +287,17 @@ export async function EditMessage(
   if (rateLimitResponse) return rateLimitResponse;
 
   const userId = request.user?.id;
+
+  // Also enforce user-based rate limiting
+  if (userId) {
+    const userRateLimitResponse = await enforceUserRateLimitServer(
+      userId,
+      response,
+      EDIT_CHAT_MESSAGE_USER_KEY,
+    );
+    if (userRateLimitResponse) return userRateLimitResponse;
+  }
+
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
 
   const parsedBody = await validateBody(request, response, editMessageBodySchema);
@@ -306,6 +353,17 @@ export async function getSingleMessageById(
   if (rateLimitResponse) return rateLimitResponse;
 
   const userId = request.user?.id;
+
+  // Also enforce user-based rate limiting
+  if (userId) {
+    const userRateLimitResponse = await enforceUserRateLimitServer(
+      userId,
+      response,
+      GET_CHAT_MESSAGE_BY_ID_USER_KEY,
+    );
+    if (userRateLimitResponse) return userRateLimitResponse;
+  }
+
   if (!userId) return failServerResponse(response, null, 401, 'Unauthorized');
 
   const params = messageIdParamsSchema.safeParse(request.params);

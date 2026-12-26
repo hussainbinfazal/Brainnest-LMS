@@ -48,6 +48,7 @@ export function nextCreateRateLimitEnforcer<TContext>(
 export const enforceNextIpRateLimit = nextCreateRateLimitEnforcer<NextRequest>(
     (request, config) =>
         checkIp(request, config.namespace, config.max, config.windowSec),
+    
     (_request, result) => result.ip ?? 'unknown',
 );
 

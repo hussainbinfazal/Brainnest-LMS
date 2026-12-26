@@ -766,12 +766,30 @@ export const GET_ALL_CHAT_MESSAGES = {
   usedIn: ['Chat Messages API'],
 } as const;
 
+export const GET_ALL_CHAT_MESSAGES_USER_KEY = {
+  namespace: 'limit-get-all-chat-messages:user',
+  id: 'user',
+  max: 60,
+  windowSec: 60,
+  description: 'Rate limits chat message reads by userId',
+  usedIn: ['Chat Messages API'],
+} as const;
+
 export const GET_CHAT_MESSAGE_BY_ID_IP_KEY = {
   namespace: 'limit-get-chat-message-by-id:ip',
   id: 'ip',
   max: 120,
   windowSec: 60,
   description: 'Rate limits individual chat message reads by client IP',
+  usedIn: ['Chat Message API'],
+} as const;
+
+export const GET_CHAT_MESSAGE_BY_ID_USER_KEY = {
+  namespace: 'limit-get-chat-message-by-id:user',
+  id: 'user',
+  max: 60,
+  windowSec: 60,
+  description: 'Rate limits individual chat message reads by userId',
   usedIn: ['Chat Message API'],
 } as const;
 
@@ -784,6 +802,15 @@ export const CREATE_CHAT_MESSAGE_IP_KEY = {
   usedIn: ['Chat Messages API'],
 } as const;
 
+export const CREATE_CHAT_MESSAGE_USER_KEY = {
+  namespace: 'limit-create-chat-message:user',
+  id: 'user',
+  max: 20,
+  windowSec: 60,
+  description: 'Rate limits chat message creation by userId',
+  usedIn: ['Chat Messages API'],
+} as const;
+
 export const EDIT_CHAT_MESSAGE_IP_KEY = {
   namespace: 'limit-edit-chat-message:ip',
   id: 'ip',
@@ -793,12 +820,30 @@ export const EDIT_CHAT_MESSAGE_IP_KEY = {
   usedIn: ['Chat Messages API'],
 } as const;
 
+export const EDIT_CHAT_MESSAGE_USER_KEY = {
+  namespace: 'limit-edit-chat-message:user',
+  id: 'user',
+  max: 20,
+  windowSec: 60,
+  description: 'Rate limits chat message edits by userId',
+  usedIn: ['Chat Messages API'],
+} as const;
+
 export const DELETE_CHAT_MESSAGE_IP_KEY = {
   namespace: 'limit-delete-chat-message:ip',
   id: 'ip',
   max: 30,
   windowSec: 60,
   description: 'Rate limits chat message deletion by client IP',
+  usedIn: ['Chat Messages API'],
+} as const;
+
+export const DELETE_CHAT_MESSAGE_USER_KEY = {
+  namespace: 'limit-delete-chat-message:user',
+  id: 'user',
+  max: 20,
+  windowSec: 60,
+  description: 'Rate limits chat message deletion by userId',
   usedIn: ['Chat Messages API'],
 } as const;
 

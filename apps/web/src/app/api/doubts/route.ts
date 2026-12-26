@@ -7,13 +7,23 @@ import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { workerApiLinks } from "@/utils/workerApiLinks";
 import { aiService } from "@repo/ai-service";
-import { DOUBT_CONFIG, getErrorMessage, objectId } from "@repo/shared";
-import { passJobToWorker } from "@repo/shared/server";
-import { AiMessage, CREATE_DOUBT_THREAD_IP_KEY, DoubtThread, IAiMessage, LessonTranscript, logger, Wallet, WalletTransaction } from "@repo/shared/server";
-import mongoose from "mongoose";
+import { DOUBT_CONFIG, getErrorMessage } from "@repo/shared";
+import {
+  AiMessage,
+  CREATE_DOUBT_THREAD_IP_KEY,
+  DoubtThread,
+  IAiMessage,
+  LessonTranscript,
+  Wallet,
+  WalletTransaction,
+  objectId,
+  passJobToWorker,
+  logger,
+} from "@repo/shared/server";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
 import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
+import mongoose from "mongoose";
 
 const createDoubtRequestBodySchema = z.object({
     lessonId: objectId,
