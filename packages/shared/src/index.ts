@@ -1,6 +1,6 @@
 import z from 'zod';
 import type { Response } from 'express';
-import { checkIp, checkUser, failServerResponse, nodeLogger } from './server';
+import { checkIp, checkUser, failServerResponse, IMessage, nodeLogger } from './server';
 import type { RequestHeaders } from './utils/getClientIp';
 
 export * from './helper/getErrorMessage';
@@ -363,3 +363,18 @@ export const enforceUserRateLimitServer = createRateLimitEnforcerServer<string>(
     checkUser(userId, config.namespace, config.max, config.windowSec),
   (userId) => userId,
 );
+export function getParticipantRole(
+  userId: string,
+  message: Pick<IMessage, 'student' | 'instructor'>,
+): ParticipantRole | null {
+  if (String(message.student).toLowerCase() === userId.toLowerCase()) return 'student';
+  if (String(message.instructor).toLowerCase() === userId.toLowerCase()) return 'instructor';
+  return null;
+}
+
+export type ParticipantRole = 'student' | 'instructor';
+export function getMessageVisibilityFilter(role: ParticipantRole) {
+  return role === 'student'
+    ? { isDeletedByStudent: { $ne: true } }
+    : { isDeletedByInstructor: { $ne: true } };
+}

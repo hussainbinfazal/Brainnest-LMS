@@ -1,3 +1,4 @@
+import { enforceIpRateLimitServer, getMessageVisibilityFilter, getParticipantRole } from '@repo/shared';
 import {
   checkIp,
   connectDB,
@@ -27,7 +28,7 @@ interface AuthRequest extends ExpressRequest {
     profileImage?: string;
   };
 }
-
+//ZOD Schema
 const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid ID');
 const createMessageBodySchema = z.object({
   studentId: objectIdSchema,
@@ -45,52 +46,34 @@ const messageParticipantsParamsSchema = z.object({
   instructorId: objectIdSchema,
 });
 
-type ParticipantRole = 'student' | 'instructor';
-type IpRateLimitConfig = {
-  namespace: string;
-  max: number;
-  windowSec: number;
-};
 
-async function enforceIpRateLimit(
-  request: ExpressRequest,
-  response: Response,
-  config: IpRateLimitConfig,
-): Promise<Response | null> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    config.namespace,
-    config.max,
-    config.windowSec,
-  );
-  if (allowed) return null;
 
-  logger.warn('Chat message rate limit exceeded', { ip, namespace: config.namespace });
-  return failServerResponse(response, null, 429, 'Too many requests', {
-    'Retry-After': String(retryAfterSec),
-  });
-}
+// async function enforceIpRateLimit(
+//   request: ExpressRequest,
+//   response: Response,
+//   config: IpRateLimitConfig,
+// ): Promise<Response | null> {
+//   const { allowed, retryAfterSec, ip } = await checkIp(
+//     request,
+//     config.namespace,
+//     config.max,
+//     config.windowSec,
+//   );
+//   if (allowed) return null;
 
-function getParticipantRole(
-  userId: string,
-  message: Pick<IMessage, 'student' | 'instructor'>,
-): ParticipantRole | null {
-  if (String(message.student).toLowerCase() === userId.toLowerCase()) return 'student';
-  if (String(message.instructor).toLowerCase() === userId.toLowerCase()) return 'instructor';
-  return null;
-}
+//   logger.warn('Chat message rate limit exceeded', { ip, namespace: config.namespace });
+//   return failServerResponse(response, null, 429, 'Too many requests', {
+//     'Retry-After': String(retryAfterSec),
+//   });
+// }
 
-function getMessageVisibilityFilter(role: ParticipantRole) {
-  return role === 'student'
-    ? { isDeletedByStudent: { $ne: true } }
-    : { isDeletedByInstructor: { $ne: true } };
-}
+
 
 export async function getAllMessages(
   request: ExpressRequest,
   response: Response,
 ): Promise<Response> {
-  const rateLimitResponse = await enforceIpRateLimit(
+  const rateLimitResponse = await enforceIpRateLimitServer(
     request,
     response,
     GET_ALL_CHAT_MESSAGES,
@@ -153,7 +136,7 @@ export async function createMessage(
   request: ExpressRequest,
   response: Response,
 ): Promise<Response> {
-  const rateLimitResponse = await enforceIpRateLimit(
+  const rateLimitResponse = await enforceIpRateLimitServer(
     request,
     response,
     CREATE_CHAT_MESSAGE_IP_KEY,
@@ -199,7 +182,7 @@ export async function deleteMessage(
   request: ExpressRequest,
   response: Response,
 ): Promise<Response> {
-  const rateLimitResponse = await enforceIpRateLimit(
+  const rateLimitResponse = await enforceIpRateLimitServer(
     request,
     response,
     DELETE_CHAT_MESSAGE_IP_KEY,
@@ -260,7 +243,7 @@ export async function EditMessage(
   request: ExpressRequest,
   response: Response,
 ): Promise<Response> {
-  const rateLimitResponse = await enforceIpRateLimit(
+  const rateLimitResponse = await enforceIpRateLimitServer(
     request,
     response,
     EDIT_CHAT_MESSAGE_IP_KEY,
@@ -315,7 +298,7 @@ export async function getSingleMessageById(
   request: ExpressRequest,
   response: Response,
 ): Promise<Response> {
-  const rateLimitResponse = await enforceIpRateLimit(
+  const rateLimitResponse = await enforceIpRateLimitServer(
     request,
     response,
     GET_CHAT_MESSAGE_BY_ID_IP_KEY,
