@@ -4,17 +4,7 @@ import {
 } from "@/lib/helpers/failResponseHelper";
 // import "@/config/redis/redis"; // Make sure to import this file to use redis serverless instance
 import { NextRequest, NextResponse } from "next/server";
-import {
-  checkIp,
-  COURSE_LIKE_IP_KEY,
-  connectDB,
-  userCourse,
-  validateMongooseId,
-  logger,
-  USER_COURSE_DETAIL,
-  USER_COURSE_LIST,
-  LIKED_COURSES_BY_USER,
-} from "@repo/shared/server";
+import { COURSE_LIKE_IP_KEY, connectDB, userCourse, validateMongooseId, logger, USER_COURSE_DETAIL, USER_COURSE_LIST, LIKED_COURSES_BY_USER, getClientIp } from "@repo/shared/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 import { serializeUserCourse } from "@/utils/serializer/userCourse.Serializer";
 import {
@@ -26,25 +16,15 @@ import {
 import { CUserCourse } from "@/types/client";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function DELETE(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    COURSE_LIKE_IP_KEY.namespace,
-    COURSE_LIKE_IP_KEY.max,
-    COURSE_LIKE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, COURSE_LIKE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   try {
     const authSession: Session | null = await auth();
     if (!authSession)

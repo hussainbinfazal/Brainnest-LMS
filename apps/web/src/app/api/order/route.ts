@@ -8,17 +8,10 @@ import { CustomNextRequest, ISessionUser } from "@/types/server";
 import mongoose from "mongoose";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import {
-  Cart,
-  checkIp,
-  ICart,
-  ICourse,
-  logger,
-  ORDER_CREATE_CART_IP_KEY,
-  Order,
-} from "@repo/shared/server";
+import { Cart, ICart, ICourse, ORDER_CREATE_CART_IP_KEY, Order, getClientIp } from "@repo/shared/server";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const createCartOrderBodySchema = z
   .object({
@@ -29,20 +22,9 @@ const createCartOrderBodySchema = z
   .passthrough();
 
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ORDER_CREATE_CART_IP_KEY.namespace,
-    ORDER_CREATE_CART_IP_KEY.max,
-    ORDER_CREATE_CART_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, ORDER_CREATE_CART_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   await connectDB();
 
   try {

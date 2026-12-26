@@ -1,15 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  checkIp,
-  connectDB,
-  getCached,
-  invalidateCached,
-  IUser,
-  logger,
-  REGISTER_IP_KEY,
-  User,
-  USER_VERIFIED_FLAG,
-} from "@repo/shared/server";
+import { connectDB, getCached, invalidateCached, IUser, logger, REGISTER_IP_KEY, User, USER_VERIFIED_FLAG } from "@repo/shared/server";
 import {
   MAX_FILE_SIZE,
   PENDING_AVATAR_SUBFOLDER,
@@ -39,6 +29,7 @@ import {
   rollbackMoves,
   verifyAssets,
 } from "@/utils/CloudinaryAssets";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const registerBodySchema = signUpBase.omit({ profileImage: true }).extend({
   finalUploadResult: z.object({ public_id: z.string().max(200) }).optional(),
@@ -58,27 +49,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   let movedAvatar: MovedAsset | undefined;
 
   try {
-    const {
-      allowed,
-      remaining,
-      retryAfterSec,
-      ip: requestIp,
-    } = await checkIp(
-      request,
-      REGISTER_IP_KEY.namespace,
-      REGISTER_IP_KEY.max,
-      REGISTER_IP_KEY.windowSec
-    ); /// rate limit
-    ip = requestIp;
-    if (!allowed) {
-      logger.info(`Rate limit exceeded for IP: ${ip}`);
-      return failResponse(
-        `Too many requests. Try again in ${retryAfterSec} seconds.`,
-        429,
-        "RATE_LIMITED",
-        { "Retry-After": String(retryAfterSec) }
-      );
-    }
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, REGISTER_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
     // await setCached(USER_VERIFIED_FLAG.namespace, email, "1", 15 * 60) ///use this flag while new user registration for reminder
     const body = await parseNextRequestBody(request, registerBodySchema);
     if (!body.ok) {

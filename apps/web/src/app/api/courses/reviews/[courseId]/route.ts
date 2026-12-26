@@ -3,39 +3,21 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import { logger } from "@repo/shared/server";
+import { logger, getClientIp } from "@repo/shared/server";
 import mongoose from "mongoose";
-import {
-  checkIp,
-  COURSE_REVIEW_LIST_IP_KEY,
-  COURSE_REVIEW_MUTATION_IP_KEY,
-  Review,
-  Course,
-  connectDB,
-} from "@repo/shared/server";
+import { COURSE_REVIEW_LIST_IP_KEY, COURSE_REVIEW_MUTATION_IP_KEY, Review, Course, connectDB } from "@repo/shared/server";
 import { validateMongooseId } from "@repo/shared/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    COURSE_REVIEW_LIST_IP_KEY.namespace,
-    COURSE_REVIEW_LIST_IP_KEY.max,
-    COURSE_REVIEW_LIST_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, COURSE_REVIEW_LIST_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
   await connectDB(process.env.MONGDB_URI!);
   try {
     const params = await context.params;
@@ -150,20 +132,9 @@ export async function DELETE(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    COURSE_REVIEW_MUTATION_IP_KEY.namespace,
-    COURSE_REVIEW_MUTATION_IP_KEY.max,
-    COURSE_REVIEW_MUTATION_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse2 = await enforceNextIpRateLimit(request, COURSE_REVIEW_MUTATION_IP_KEY);
+  if (ipRateLimitResponse2) return ipRateLimitResponse2;
+  const ip = getClientIp(request.headers);
   await connectDB(process.env.MONGODB_URI);
   const session = await mongoose.startSession();
   session.startTransaction();

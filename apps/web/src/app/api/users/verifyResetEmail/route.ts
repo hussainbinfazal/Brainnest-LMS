@@ -1,11 +1,12 @@
 
 import { auth } from "@/auth";
 import { failResponse } from "@/lib/helpers/failResponseHelper";
-import { buildKey, checkIp, checkUser, getRedisClient, logger, PASSWORD_RESET_TOKEN, PASSWORD_RESET_USER, setCached, USER_EMAIL_VERIFIED_FLAG, VERIFY_RESET_EMAIL_IP_KEY } from "@repo/shared/server";
+import { buildKey, getRedisClient, logger, PASSWORD_RESET_TOKEN, PASSWORD_RESET_USER, setCached, USER_EMAIL_VERIFIED_FLAG, VERIFY_RESET_EMAIL_IP_KEY, getClientIp } from "@repo/shared/server";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { createHash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 // if (!resetUserId) return failResponse({ message: "Invalid or expired link" }, 400);
 const verifyResetEmailBodySchema = z.object({
@@ -13,11 +14,9 @@ const verifyResetEmailBodySchema = z.object({
     userId: z.string(),
 });
 export async function PUT(request: NextRequest): Promise<NextResponse> {
-    const { allowed, retryAfterSec, ip } = await checkIp(request, VERIFY_RESET_EMAIL_IP_KEY.namespace, VERIFY_RESET_EMAIL_IP_KEY.max, VERIFY_RESET_EMAIL_IP_KEY.windowSec);
-    if (!allowed) {
-        logger.warn("Too many requests", { ip: ip });
-        return failResponse({ message: "Too many requests" }, 429, "Too many requests", { "Retry-After": String(retryAfterSec) }, true);
-    };
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, VERIFY_RESET_EMAIL_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
+    const ip = getClientIp(request.headers);
     const session = await auth();
     if (!session?.user) {
         logger.error("Unauthorized");
@@ -28,11 +27,8 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
     if (!body.ok) return body.response;
     const { token, userId: requestUserId } = body.data;
     if (requestUserId === userId) return failResponse({ message: "Invalid or expired link" }, 400, "Invalid or expired link");
-    const { allowed: isUserAllowed, retryAfterSec: userRetryAfter, ip: userIp } = await checkUser(userId, VERIFY_RESET_EMAIL_IP_KEY.namespace, VERIFY_RESET_EMAIL_IP_KEY.max, VERIFY_RESET_EMAIL_IP_KEY.windowSec);
-    if (!isUserAllowed) {
-        logger.warn("Too many requests", { ip: ip });
-        return failResponse({ message: "Too many requests" }, 429, "Too many requests", { "Retry-After": String(userRetryAfter) }, true);
-    };
+    const userRateLimitResponse2 = await enforceNextUserRateLimit(userId, VERIFY_RESET_EMAIL_IP_KEY);
+    if (userRateLimitResponse2) return userRateLimitResponse2;
 
     const redis = getRedisClient();
     const incomingHash = createHash("sha256").update(token).digest("hex");

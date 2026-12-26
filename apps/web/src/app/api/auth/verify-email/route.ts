@@ -2,11 +2,12 @@ import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { workerApiLinks } from "@/utils/workerApiLinks";
-import { buildKey, CACHE_TTL, checkIp, checkUser, connectDB, getRedisClient, logger, passJobToWorker, SEND_CODE_EMAIL_IP_KEY, setCached, User, USER_EMAIL_VERIFIED_FLAG, VERIFY_EMAIL_IP_KEY, VERIFY_EMAIL_USER_KEY } from "@repo/shared/server";
+import { buildKey, CACHE_TTL, connectDB, getRedisClient, logger, passJobToWorker, SEND_CODE_EMAIL_IP_KEY, setCached, User, USER_EMAIL_VERIFIED_FLAG, VERIFY_EMAIL_IP_KEY, VERIFY_EMAIL_USER_KEY } from "@repo/shared/server";
 import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
 import crypto from "crypto";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const sendEmailBodySchema = z.object({
     email: z.string().email()
@@ -16,20 +17,8 @@ const verifyEmailBodySchema = z.object({
     otp: z.string().regex(/^\d{6}$/, "Code must contain exactly 6 digits")
 })
 export async function POST(request: NextRequest): Promise<NextResponse> {
-    const { allowed: ipAllowed, retryAfterSec, ip } = await checkIp(
-        request,
-        SEND_CODE_EMAIL_IP_KEY.namespace,
-        SEND_CODE_EMAIL_IP_KEY.max,
-        SEND_CODE_EMAIL_IP_KEY.windowSec
-    )
-    if (!ipAllowed) {
-        logger.warn('Too many attempts', {
-            ip: ip
-        })
-        return failResponse({
-            message: "Too many attempts"
-        }, 429, "Too many attempts", undefined, true)
-    };
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, SEND_CODE_EMAIL_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
 
     const parsedBody = await parseNextRequestBody(request, sendEmailBodySchema);
     if (!parsedBody.ok) {
@@ -123,20 +112,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
 }
 export async function PUT(request: NextRequest): Promise<NextResponse> {
-    const { allowed: ipAllowed, retryAfterSec, ip } = await checkIp(
-        request,
-        VERIFY_EMAIL_IP_KEY.namespace,
-        VERIFY_EMAIL_IP_KEY.max,
-        VERIFY_EMAIL_IP_KEY.windowSec
-    )
-    if (!ipAllowed) {
-        logger.warn('Too many attempts', {
-            ip: ip
-        })
-        return failResponse({
-            message: "Too many attempts"
-        }, 429, "Too many attempts", undefined, true)
-    };
+    const ipRateLimitResponse2 = await enforceNextIpRateLimit(request, VERIFY_EMAIL_IP_KEY);
+    if (ipRateLimitResponse2) return ipRateLimitResponse2;
 
     const parsedBody = await parseNextRequestBody(request, verifyEmailBodySchema);
     if (!parsedBody.ok) {

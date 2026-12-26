@@ -1,10 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  checkIp,
-  logger,
-  UPLOAD_COMPLETE_IP_KEY,
-  UPLOAD_SESSION,
-} from "@repo/shared/server";
+import { logger, UPLOAD_COMPLETE_IP_KEY, UPLOAD_SESSION } from "@repo/shared/server";
 import { CustomNextRequest } from "@/types/server";
 import {
   getCached,
@@ -17,6 +12,7 @@ import {
 } from "@/lib/helpers/failResponseHelper";
 import z from "zod";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 interface UploadSession {
   uploadId: string;
@@ -37,21 +33,8 @@ const completeRequestBodySchema: z.ZodType<{ uploadId: string; url: string }> =
 
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   try {
-    const { allowed, remaining, retryAfterSec, ip } = await checkIp(
-      request,
-      UPLOAD_COMPLETE_IP_KEY.namespace,
-      UPLOAD_COMPLETE_IP_KEY.max,
-      UPLOAD_COMPLETE_IP_KEY.windowSec
-    ); /// rate limit
-
-    if (!allowed) {
-      return failResponse(
-        `Too many requests. Try again in ${retryAfterSec} seconds.`,
-        429,
-        "RATE_LIMITED",
-        { "Retry-After": String(retryAfterSec) }
-      );
-    }
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, UPLOAD_COMPLETE_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
     const body = await parseNextRequestBody(request, completeRequestBodySchema); // This validate and parse the body according to the schema
     if (!body.ok) return body.response;
     const { uploadId, url } = body.data;

@@ -4,12 +4,7 @@ import {
 } from "@/lib/helpers/failResponseHelper";
 
 import { NextResponse } from "next/server";
-import {
-  connectDB,
-  COURSE_EXISTS,
-  INSTRUCTOR_COURSES_ALL,
-  LIKED_COURSES_BY_USER,
-} from "@repo/shared/server";
+import { connectDB, COURSE_EXISTS, INSTRUCTOR_COURSES_ALL, LIKED_COURSES_BY_USER, getClientIp } from "@repo/shared/server";
 import { Course, ICourse, validateMongooseId } from "@repo/shared/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 import { logger } from "@repo/shared/server";
@@ -17,27 +12,17 @@ import { invalidateCached } from "@repo/shared/config/redisConfig/cache-helper";
 import { getInstructorCoursesWithCache } from "@/lib/cachedHelpers/adminCached/getAdminCachedCourse";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { ADMIN_INSTRUCTOR_COURSES_IP_KEY, checkIp } from "@repo/shared/server";
+import { ADMIN_INSTRUCTOR_COURSES_IP_KEY } from "@repo/shared/server";
 import { USER_ROLE } from "@repo/shared";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function GET(
   request: CustomNextRequest,
   context: { params: Promise<{ InstructorId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_INSTRUCTOR_COURSES_IP_KEY.namespace,
-    ADMIN_INSTRUCTOR_COURSES_IP_KEY.max,
-    ADMIN_INSTRUCTOR_COURSES_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, ADMIN_INSTRUCTOR_COURSES_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   const { searchParams } = new URL(request.url);
   const page = parseInt(searchParams?.get("page") || "1") || 1;
   const limit = parseInt(searchParams?.get("limit") || "5") || 5;
@@ -187,20 +172,9 @@ export async function DELETE(
   request: CustomNextRequest,
   context: { params: Promise<{ InstructorId: string | string[] }> }
 ) {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_INSTRUCTOR_COURSES_IP_KEY.namespace,
-    ADMIN_INSTRUCTOR_COURSES_IP_KEY.max,
-    ADMIN_INSTRUCTOR_COURSES_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse2 = await enforceNextIpRateLimit(request, ADMIN_INSTRUCTOR_COURSES_IP_KEY);
+  if (ipRateLimitResponse2) return ipRateLimitResponse2;
+  const ip = getClientIp(request.headers);
   const { searchParams } = new URL(request.url);
   const page: number = parseInt(searchParams?.get("page") || "1") || 1;
   const limit: number = parseInt(searchParams?.get("limit") || "5") || 5;

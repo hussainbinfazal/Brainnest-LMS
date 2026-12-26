@@ -6,17 +6,7 @@ import { auth } from "@/auth";
 import { CUserCourse } from "@/types/client";
 import { CustomNextRequest } from "@/types/server";
 import { serializeUserCourse } from "@/utils/serializer/userCourse.Serializer";
-import {
-  checkIp,
-  connectDB,
-  ISessionUser,
-  IUserCourse,
-  logger,
-  USER_COURSE_DETAIL,
-  USER_COURSE_DETAIL_IP_KEY,
-  userCourse,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { connectDB, ISessionUser, IUserCourse, logger, USER_COURSE_DETAIL, USER_COURSE_DETAIL_IP_KEY, userCourse, validateMongooseId, getClientIp } from "@repo/shared/server";
 import {
   CACHE_TTL,
   getCached,
@@ -24,25 +14,15 @@ import {
 } from "@repo/shared/config/redisConfig/cache-helper";
 import { Session } from "next-auth";
 import { NextResponse } from "next/server";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function GET(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    USER_COURSE_DETAIL_IP_KEY.namespace,
-    USER_COURSE_DETAIL_IP_KEY.max,
-    USER_COURSE_DETAIL_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, USER_COURSE_DETAIL_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   const authSession: Session | null = await auth();
   if (!authSession)
     return failResponse(

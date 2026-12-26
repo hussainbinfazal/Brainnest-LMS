@@ -21,29 +21,7 @@ const updateUserBodySchema = z.object({
     })
     .passthrough(),
 });
-import {
-  User,
-  connectDB,
-  IUser,
-  logger,
-  validateMongooseId,
-  UserDocument,
-  checkIp,
-  UPDATE_PROFILE_IP_KEY,
-  checkUser,
-  FETCH_PROFILE_USER_KEY,
-  FETCH_PROFILE_IP_KEY,
-  ISessionUser,
-  UPDATE_PROFILE_USER_KEY,
-  getCached,
-  USER_EMAIL_VERIFIED_FLAG,
-  getRedisClient,
-  USER_UPDATE_PROFILE_LOCK,
-  buildKey,
-  AUTH_USER,
-  invalidateCached,
-  USER_BY_ID,
-} from "@repo/shared/server"; // Ensure the path is correct
+import { User, connectDB, IUser, logger, validateMongooseId, UserDocument, UPDATE_PROFILE_IP_KEY, FETCH_PROFILE_USER_KEY, FETCH_PROFILE_IP_KEY, ISessionUser, UPDATE_PROFILE_USER_KEY, getCached, USER_EMAIL_VERIFIED_FLAG, getRedisClient, USER_UPDATE_PROFILE_LOCK, buildKey, AUTH_USER, invalidateCached, USER_BY_ID, getClientIp } from "@repo/shared/server"; // Ensure the path is correct
 import bcrypt from "bcryptjs";
 import { CustomNextRequest } from "@/types/server";
 import { auth } from "@/auth";
@@ -53,6 +31,7 @@ import { isPendingId, MovedAsset, PENDING_AVATAR_SUBFOLDER, TOPIC_FOLDER, upload
 import { moveAssets, PendingAsset, rollbackMoves, verifyAssets } from "@/utils/CloudinaryAssets";
 import { freshTarget } from "../../(admin)/admin/course/[courseId]/route";
 import { deleteStaleAvatarAssets } from "@/utils/deleteStaleCourseAssets/deleteStaleCourseAssets";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 
 
@@ -68,20 +47,9 @@ export async function PUT(
   let moved: Map<string, MovedAsset> = new Map()
 
 
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    UPDATE_PROFILE_IP_KEY.namespace,
-    UPDATE_PROFILE_IP_KEY.max,
-    UPDATE_PROFILE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, UPDATE_PROFILE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   const authSession: Session | null = await auth();
   if (!authSession)
     return failResponse(
@@ -93,21 +61,8 @@ export async function PUT(
     );
   const sessionUser: ISessionUser | null = authSession?.user;
   const sessionUserId: string = sessionUser.id;
-  const { allowed: userAllowed, retryAfterSec: userRetryAfterSec } =
-    await checkUser(
-      sessionUserId,
-      UPDATE_PROFILE_USER_KEY.namespace,
-      UPDATE_PROFILE_USER_KEY.max,
-      UPDATE_PROFILE_USER_KEY.windowSec
-    );
-  if (!userAllowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(userRetryAfterSec) },
-      true
-    );
+  const userRateLimitResponse2 = await enforceNextUserRateLimit(sessionUserId, UPDATE_PROFILE_USER_KEY);
+  if (userRateLimitResponse2) return userRateLimitResponse2;
   //Redis lock key to prevent race condition 
   // Declared above the try so the finally block can see it
   let lockAcquired = false;

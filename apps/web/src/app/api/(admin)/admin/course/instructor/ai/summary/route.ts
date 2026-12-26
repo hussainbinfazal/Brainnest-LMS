@@ -8,19 +8,11 @@ import { LEVELS } from "@/locales/locales";
 import { ISessionUser } from "@/types/server";
 import { workerApiLinks } from "@/utils/workerApiLinks";
 import { getErrorMessage, USER_ROLE } from "@repo/shared";
-import {
-  ADMIN_AI_LESSON_DRAFT_IP_KEY,
-  ADMIN_AI_LESSON_DRAFT_USER_KEY,
-  checkIp,
-  checkUser,
-  GENERATE_DESCRIPTION_STATUS,
-  getCachedHash,
-  logger,
-  passJobToWorker,
-} from "@repo/shared/server";
+import { ADMIN_AI_LESSON_DRAFT_IP_KEY, ADMIN_AI_LESSON_DRAFT_USER_KEY, GENERATE_DESCRIPTION_STATUS, getCachedHash, logger, passJobToWorker, getClientIp } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const CourseSummaryRequestSchema = z
   .array(
@@ -42,20 +34,9 @@ const CourseSummaryRequestSchema = z
 
 export async function POST(request: NextRequest) {
   try {
-    const { allowed, retryAfterSec, ip } = await checkIp(
-      request,
-      COURSE_SUMMARY_IP_KEY.namespace,
-      COURSE_SUMMARY_IP_KEY_IP_KEY.max,
-      COURSE_SUMMARY_IP_KEY_IP_KEY.windowSec
-    );
-    if (!allowed)
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        { "Retry-After": String(retryAfterSec) },
-        true
-      );
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, COURSE_SUMMARY_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
+    const ip = getClientIp(request.headers);
     const authSession: Session | null = await auth();
     if (!authSession)
       return failResponse(
@@ -79,21 +60,8 @@ export async function POST(request: NextRequest) {
       );
     }
     const userId: string = sessionUser.id;
-    const { allowed: userAllowed, retryAfterSec: userRetryAfterSec } =
-      await checkUser(
-        userId,
-        ADMIN_AI_LESSON_DRAFT_USER_KEY.namespace,
-        ADMIN_AI_LESSON_DRAFT_USER_KEY.max,
-        ADMIN_AI_LESSON_DRAFT_USER_KEY.windowSec
-      );
-    if (!userAllowed)
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        { "Retry-After": String(userRetryAfterSec) },
-        true
-      );
+    const userRateLimitResponse2 = await enforceNextUserRateLimit(userId, ADMIN_AI_LESSON_DRAFT_USER_KEY);
+    if (userRateLimitResponse2) return userRateLimitResponse2;
 
     const body = await parseNextRequestBody(request, CourseSummaryRequestSchema);
     if (!body.ok) return body.response;

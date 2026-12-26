@@ -9,10 +9,11 @@ import { workerApiLinks } from "@/utils/workerApiLinks";
 import { aiService } from "@repo/ai-service";
 import { DOUBT_CONFIG, getErrorMessage, objectId } from "@repo/shared";
 import { passJobToWorker } from "@repo/shared/server";
-import { AiMessage, checkIp, CREATE_DOUBT_THREAD_IP_KEY, DoubtThread, IAiMessage, LessonTranscript, logger, Wallet, WalletTransaction } from "@repo/shared/server";
+import { AiMessage, CREATE_DOUBT_THREAD_IP_KEY, DoubtThread, IAiMessage, LessonTranscript, logger, Wallet, WalletTransaction } from "@repo/shared/server";
 import mongoose from "mongoose";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const createDoubtRequestBodySchema = z.object({
     lessonId: objectId,
@@ -23,11 +24,8 @@ class InsufficientCreditsError extends Error { }
 
 const DOUBT_COST: number = 2
 export async function POST(request: NextRequest): Promise<NextResponse> {
-    const { allowed, retryAfterSec, ip } = await checkIp(request, CREATE_DOUBT_THREAD_IP_KEY.namespace, CREATE_DOUBT_THREAD_IP_KEY.max, CREATE_DOUBT_THREAD_IP_KEY.windowSec);
-    if (!allowed) {
-        logger.warn("Too many attempts by this user and ip", { ip })
-        return failResponse({ message: "Too many requests" }, 429, "Too many requests")
-    }
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, CREATE_DOUBT_THREAD_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
     const authSession = await auth();
     if (!authSession?.user.id) {
         return failResponse({ message: "Unauthorized" }, 401, "Unauthorized")
@@ -149,7 +147,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                     delayMs: DOUBT_CONFIG.REPLY_SLA_HOURS * 3600 * 1000,
                     jobId: `refund-${thread._id}`,
                 }),
-                await passJobToWorker(workerApiLinks.doubt.openRoom, {
+                await passJobToWorker(workerApiLinks.doubt.openRoomJob, {
                     userId: userId.toString(),
                     // The worker needs only the id; it reloads the thread from the DB
                     threadId: thread._id.toString(),

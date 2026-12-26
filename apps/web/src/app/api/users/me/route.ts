@@ -2,17 +2,7 @@ import {
   failResponse,
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
-import {
-  AUTH_USER,
-  checkIp,
-  connectDB,
-  IUser,
-  IUserCourse,
-  logger,
-  User,
-  USER_PROFILE_IP_KEY,
-  userCourse,
-} from "@repo/shared/server";
+import { AUTH_USER, connectDB, IUser, IUserCourse, logger, User, USER_PROFILE_IP_KEY, userCourse, getClientIp } from "@repo/shared/server";
 import { NextResponse } from "next/server";
 
 import { CustomNextRequest, ISessionUser } from "@/types/server";
@@ -25,23 +15,13 @@ import {
 import { CAuthUser } from "@/types/client";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 //Look into this
 export async function GET(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    USER_PROFILE_IP_KEY.namespace,
-    USER_PROFILE_IP_KEY.max,
-    USER_PROFILE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, USER_PROFILE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   try {
     const authSession: Session | null = await auth();

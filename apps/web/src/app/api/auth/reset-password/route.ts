@@ -2,12 +2,13 @@ import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { getErrorMessage } from "@repo/shared";
-import { CHANGE_PASSWORD_IP_KEY, checkIp, connectDB, getCached, logger, PASSWORD_RESET_TOKEN, RESET_PASSWORD_IP_KEY, User } from "@repo/shared/server";
+import { CHANGE_PASSWORD_IP_KEY, connectDB, getCached, logger, PASSWORD_RESET_TOKEN, RESET_PASSWORD_IP_KEY, User } from "@repo/shared/server";
 import bcrypt from "bcryptjs";
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import z from "zod";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 
 const resetPasswordBodySchema = z.object({
@@ -32,22 +33,8 @@ const changePasswordBodySchema = z.object({
 });
 export async function POST(req: NextRequest): Promise<NextResponse> {
     try {
-        const { allowed, retryAfterSec, ip } = await checkIp(
-            req,
-            RESET_PASSWORD_IP_KEY.namespace,
-            RESET_PASSWORD_IP_KEY.max,
-            RESET_PASSWORD_IP_KEY.windowSec
-        )
-        if (!allowed) {
-            logger.error("Too many requests", { ip: ip });
-            return failResponse(
-                { message: "Too many requests" },
-                429,
-                "Too many requests",
-                { "Retry-After": String(retryAfterSec) },
-                true
-            );
-        };
+        const ipRateLimitResponse1 = await enforceNextIpRateLimit(req, RESET_PASSWORD_IP_KEY);
+        if (ipRateLimitResponse1) return ipRateLimitResponse1;
 
         const parsedBody = await parseNextRequestBody(req, resetPasswordBodySchema);
         if (!parsedBody.ok) {
@@ -73,22 +60,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 }
 export async function PUT(req: NextRequest): Promise<NextResponse> {
     try {
-        const { allowed, retryAfterSec, ip } = await checkIp(
-            req,
-            CHANGE_PASSWORD_IP_KEY.namespace,
-            CHANGE_PASSWORD_IP_KEY.max,
-            CHANGE_PASSWORD_IP_KEY.windowSec
-        )
-        if (!allowed) {
-            logger.error("Too many requests", { ip: ip });
-            return failResponse(
-                { message: "Too many requests" },
-                429,
-                "Too many requests",
-                { "Retry-After": String(retryAfterSec) },
-                true
-            );
-        };
+        const ipRateLimitResponse2 = await enforceNextIpRateLimit(req, CHANGE_PASSWORD_IP_KEY);
+        if (ipRateLimitResponse2) return ipRateLimitResponse2;
         const session: Session | null = await auth();
         // No session means not logged in
         if (!session?.user?.id) return failResponse({ message: "Unauthorized" }, 401, "Unauthorized", undefined, true);

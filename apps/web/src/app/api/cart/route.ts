@@ -3,33 +3,15 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  Cart,
-  CART_IP_KEY,
-  checkIp,
-  connectDB,
-  User,
-  logger,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { Cart, CART_IP_KEY, connectDB, User, logger, validateMongooseId, getClientIp } from "@repo/shared/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 export async function GET(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    CART_IP_KEY.namespace,
-    CART_IP_KEY.max,
-    CART_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, CART_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   await connectDB(process.env.MONGODB_URI!);
   // logger.debug('Fetch cart controller called');
   try {

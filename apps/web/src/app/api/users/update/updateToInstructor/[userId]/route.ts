@@ -4,22 +4,10 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { getErrorMessage } from "@repo/shared";
-import {
-  AUTH_USER,
-  checkIp,
-  checkUser,
-  connectDB,
-  invalidateCached,
-  ISessionUser,
-  IUser,
-  logger,
-  UPDATE_TO_INSTRUCTOR_IP_KEY,
-  UPDATE_TO_INSTRUCTOR_USER_KEY,
-  User,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { AUTH_USER, connectDB, invalidateCached, ISessionUser, IUser, logger, UPDATE_TO_INSTRUCTOR_IP_KEY, UPDATE_TO_INSTRUCTOR_USER_KEY, User, validateMongooseId } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { NextRequest } from "next/server";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function PUT(
   request: NextRequest,
@@ -50,50 +38,11 @@ export async function PUT(
     const authUser: ISessionUser = authSession.user;
     const authUserId = authUser.id;
 
-    const { allowed, remaining, retryAfterSec, ip } = await checkIp(
-      request,
-      UPDATE_TO_INSTRUCTOR_IP_KEY.namespace,
-      UPDATE_TO_INSTRUCTOR_IP_KEY.max,
-      UPDATE_TO_INSTRUCTOR_IP_KEY.windowSec
-    ); //Rate Limiting
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, UPDATE_TO_INSTRUCTOR_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
 
-    if (!allowed)
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        {
-          "Retry-After": String(retryAfterSec),
-          "Remaining-Attempts": String(remaining),
-        },
-        true
-      );
-
-    const {
-      allowed: isUserAllowed,
-      remaining: remainingAttempts,
-      retryAfterSec: retryAfter,
-      ip: userIp,
-    } = await checkUser(
-      authUserId,
-      UPDATE_TO_INSTRUCTOR_USER_KEY.namespace,
-      UPDATE_TO_INSTRUCTOR_USER_KEY.max,
-      UPDATE_TO_INSTRUCTOR_USER_KEY.windowSec
-    ); //Rate Limiting
-
-    if (!isUserAllowed) {
-      logger.error("QUOTA EXCEEDED", { userIp });
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        {
-          "Retry-After": String(retryAfter),
-          "Remaining-Attempts": String(remainingAttempts),
-        },
-        true
-      );
-    }
+    const userRateLimitResponse2 = await enforceNextUserRateLimit(authUserId, UPDATE_TO_INSTRUCTOR_USER_KEY);
+    if (userRateLimitResponse2) return userRateLimitResponse2;
     if (authUserId !== paramsUserId)
       return failResponse(
         { message: "Unauthorized" },

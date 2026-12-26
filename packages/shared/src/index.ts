@@ -350,7 +350,7 @@ function createRateLimitEnforcerServer<TContext>(
   };
 }
 
-const enforceIpRateLimitServer = createRateLimitEnforcerServer<{
+export const enforceIpRateLimitServer = createRateLimitEnforcerServer<{
   headers: RequestHeaders;
 }>(
   (request, config) =>
@@ -358,7 +358,7 @@ const enforceIpRateLimitServer = createRateLimitEnforcerServer<{
   (_request, result) => result.ip ?? 'unknown',
 );
 
-const enforceUserRateLimitServer = createRateLimitEnforcerServer<string>(
+export const enforceUserRateLimitServer = createRateLimitEnforcerServer<string>(
   (userId, config) =>
     checkUser(userId, config.namespace, config.max, config.windowSec),
   (userId) => userId,

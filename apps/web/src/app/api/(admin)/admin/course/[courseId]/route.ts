@@ -3,31 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextResponse } from "next/server";
-import {
-  Section,
-  Course,
-  connectDB,
-  ICourse,
-  ILesson,
-  ISection,
-  IUser,
-  Lesson,
-  validateMongooseId,
-  ICategory,
-  logger,
-  checkUser,
-  ADMIN_COURSE_UPDATE_USER_KEY,
-  ADMIN_COURSE_UPDATE_IP_KEY,
-  ADMIN_COURSE_DETAIL_IP_KEY,
-  Category,
-  ITopic,
-  Topic,
-  Enrollment,
-  invalidateCached,
-  COURSES_ALL,
-  INSTRUCTOR_COURSE_WITH_ID,
-
-} from "@repo/shared/server";
+import { Section, Course, connectDB, ICourse, ILesson, ISection, IUser, Lesson, validateMongooseId, ICategory, logger, ADMIN_COURSE_UPDATE_USER_KEY, ADMIN_COURSE_UPDATE_IP_KEY, ADMIN_COURSE_DETAIL_IP_KEY, Category, ITopic, Topic, Enrollment, invalidateCached, COURSES_ALL, INSTRUCTOR_COURSE_WITH_ID, getClientIp } from "@repo/shared/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 import mongoose, { Types } from "mongoose";
 import { diffDocuments } from "@/lib/helpers/genericDiff";
@@ -35,7 +11,7 @@ import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { updateCourseSchema } from "@/utils/fieldsValidation/Client/courseSchemaValidation";
-import { checkIp } from "@repo/shared/server";
+
 import {
   IMovedAsset,
   PENDING_LECTURES_SUBFOLDER,
@@ -72,6 +48,7 @@ import {
 } from "./updateCourseHelpers";
 import axios from "axios";
 import { deleteStaleCourseAssets } from "@/utils/deleteStaleCourseAssets/deleteStaleCourseAssets";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const COVER_PENDING_PREFIX = uploadFolder(
   TOPIC_FOLDER["thumbnail"],
@@ -97,20 +74,9 @@ export async function GET(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_COURSE_DETAIL_IP_KEY.namespace,
-    ADMIN_COURSE_DETAIL_IP_KEY.max,
-    ADMIN_COURSE_DETAIL_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, ADMIN_COURSE_DETAIL_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   try {
     const session: Session | null = await auth();
     if (!session)
@@ -263,20 +229,9 @@ export async function DELETE(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_COURSE_DETAIL_IP_KEY.namespace,
-    ADMIN_COURSE_DETAIL_IP_KEY.max,
-    ADMIN_COURSE_DETAIL_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse2 = await enforceNextIpRateLimit(request, ADMIN_COURSE_DETAIL_IP_KEY);
+  if (ipRateLimitResponse2) return ipRateLimitResponse2;
+  const ip = getClientIp(request.headers);
   try {
     const params = await context.params;
     const courseId = Array.isArray(params.courseId)
@@ -369,20 +324,9 @@ export async function PATCH(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_COURSE_UPDATE_IP_KEY.namespace,
-    ADMIN_COURSE_UPDATE_IP_KEY.max,
-    ADMIN_COURSE_UPDATE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse3 = await enforceNextIpRateLimit(request, ADMIN_COURSE_UPDATE_IP_KEY);
+  if (ipRateLimitResponse3) return ipRateLimitResponse3;
+  const ip = getClientIp(request.headers);
   const authSession: Session | null = await auth();
   if (!authSession)
     return failResponse(
@@ -404,21 +348,8 @@ export async function PATCH(
     );
   }
   const userId: string = sessionUser.id;
-  const { allowed: userAllowed, retryAfterSec: userRetryAfterSec } =
-    await checkUser(
-      userId,
-      ADMIN_COURSE_UPDATE_USER_KEY.namespace,
-      ADMIN_COURSE_UPDATE_USER_KEY.max,
-      ADMIN_COURSE_UPDATE_USER_KEY.windowSec
-    );
-  if (!userAllowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(userRetryAfterSec) },
-      true
-    );
+  const userRateLimitResponse4 = await enforceNextUserRateLimit(userId, ADMIN_COURSE_UPDATE_USER_KEY);
+  if (userRateLimitResponse4) return userRateLimitResponse4;
 
   const params = await context.params;
   const courseId = Array.isArray(params.courseId)

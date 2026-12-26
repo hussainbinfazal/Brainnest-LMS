@@ -3,16 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { CustomNextRequest } from "@/types/server";
-import {
-  checkIp,
-  connectDB,
-  ISessionUser,
-  IUserCourse,
-  logger,
-  USER_COURSE_BATCH_IP_KEY,
-  USER_COURSE_DETAIL,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { connectDB, ISessionUser, IUserCourse, logger, USER_COURSE_BATCH_IP_KEY, USER_COURSE_DETAIL, validateMongooseId, getClientIp } from "@repo/shared/server";
 import { NextRequest, NextResponse } from "next/server";
 import { userCourse as UserCourse } from "@repo/shared/server";
 import {
@@ -29,26 +20,16 @@ import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const batchUserCoursesBodySchema = z.object({
   courseIds: z.array(z.string()),
 });
 
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    USER_COURSE_BATCH_IP_KEY.namespace,
-    USER_COURSE_BATCH_IP_KEY.max,
-    USER_COURSE_BATCH_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, USER_COURSE_BATCH_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   try {
     const authSession: Session | null = await auth();
     if (!authSession)

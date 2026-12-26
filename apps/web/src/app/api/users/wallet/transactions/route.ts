@@ -2,9 +2,10 @@ import { auth } from "@/auth";
 import { getCachedWallet, getCachedWalletTransactions } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { CWallet } from "@/types/client";
-import { checkIp, GET_CREDIT_TRANSACTION_IP_KEY, GET_CREDIT_TRANSACTION_USER_KEY, IWallet, IWalletTransaction, logger } from "@repo/shared/server";
+import { GET_CREDIT_TRANSACTION_IP_KEY, GET_CREDIT_TRANSACTION_USER_KEY, IWallet, IWalletTransaction, logger } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 type responseResult = {
     message: string;
     data: {
@@ -29,17 +30,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const page = parseInt(searchParams?.get("page") || "1") || 1;
     const limit = parseInt(searchParams?.get("limit") || "5") || 5;
 
-    const { allowed, retryAfterSec, ip } = await checkIp(request, GET_CREDIT_TRANSACTION_IP_KEY.namespace, GET_CREDIT_TRANSACTION_IP_KEY.max, GET_CREDIT_TRANSACTION_IP_KEY.windowSec,);
-    if (!allowed)
-        return failResponse(
-            {
-                message: "Too many requests",
-            },
-            429,
-            "Too many requests",
-            { "Retry-After": String(retryAfterSec) },
-            true
-        );
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, GET_CREDIT_TRANSACTION_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
 
     try {
         const userWallet = await getCachedWallet(userId)

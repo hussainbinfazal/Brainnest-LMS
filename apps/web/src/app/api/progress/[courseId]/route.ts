@@ -6,15 +6,7 @@ import {
 import { CProgress } from "@/types/client";
 import { CustomNextRequest } from "@/types/server";
 import { serializeDocument } from "@/utils/serializer/serializeDocument";
-import {
-  connectDB,
-  ILessonProgress,
-  ISessionUser,
-  logger,
-  Progress,
-  PROGRESS_BY_USER_COURSE,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { connectDB, ILessonProgress, ISessionUser, logger, Progress, PROGRESS_BY_USER_COURSE, validateMongooseId, getClientIp } from "@repo/shared/server";
 import {
   CACHE_TTL,
   getCached,
@@ -24,26 +16,16 @@ import { LessonProgress } from "@repo/shared/server";
 import { NextResponse } from "next/server";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import { checkIp, PROGRESS_COURSE_IP_KEY } from "@repo/shared/server";
+import { PROGRESS_COURSE_IP_KEY } from "@repo/shared/server";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function GET(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    PROGRESS_COURSE_IP_KEY.namespace,
-    PROGRESS_COURSE_IP_KEY.max,
-    PROGRESS_COURSE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, PROGRESS_COURSE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   const params = await context.params;
   const courseId = Array.isArray(params.courseId)
     ? params.courseId[0]

@@ -3,42 +3,21 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import { Course, User, connectDB } from "@repo/shared/server";
+import { Course, User, connectDB, getClientIp } from "@repo/shared/server";
 import { CustomNextRequest, ISessionUser } from "../../../../types/server";
-import {
-  checkIp,
-  CERTIFICATE_IP_KEY,
-  ICertificate,
-  ICourse,
-  IProgress,
-  IUser,
-  logger,
-  Progress,
-  Certificate,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { CERTIFICATE_IP_KEY, ICertificate, ICourse, IProgress, IUser, logger, Progress, Certificate, validateMongooseId } from "@repo/shared/server";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
 import UserCourse from "@repo/shared/models/User/userCourse";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function GET(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse | Response> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    CERTIFICATE_IP_KEY.namespace,
-    CERTIFICATE_IP_KEY.max,
-    CERTIFICATE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, CERTIFICATE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   try {
     await connectDB(process.env.MONGODB_URI!);
     const authSession: Session | null = await auth();

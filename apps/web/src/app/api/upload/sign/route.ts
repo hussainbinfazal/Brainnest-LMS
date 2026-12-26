@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
-import { logger } from "@repo/shared/server";
+import { logger, getClientIp } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
 import cloudinary from "@repo/shared/config/cloudinary/cloudinary";
@@ -8,16 +8,11 @@ import {
   failResponse,
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
-import {
-  AVATAR_SIGN_IP_KEY,
-  checkIp,
-  checkUser,
-  UPLOAD_SIGN_IP_KEY,
-  UPLOAD_SIGN_USER_KEY,
-} from "@repo/shared/server";
+import { AVATAR_SIGN_IP_KEY, UPLOAD_SIGN_IP_KEY, UPLOAD_SIGN_USER_KEY } from "@repo/shared/server";
 import { UPLOAD_POLICIES, UPLOAD_PURPOSES, uploadFolder } from "@repo/shared";
 import z from "zod";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 export const uploadSignRequestBodySchema = z
   .object({
     purpose: z.enum(UPLOAD_PURPOSES),
@@ -38,26 +33,9 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       : AVATAR_SIGN_IP_KEY;
     //Rate limit by IP In every case
 
-    const {
-      allowed,
-      remaining,
-      retryAfterSec,
-      ip: requestIp,
-    } = await checkIp(
-      request,
-      UPLOADIPKEY.namespace,
-      UPLOADIPKEY.max,
-      UPLOADIPKEY.windowSec
-    ); /// rate limit
-    ip = requestIp;
-    if (!allowed) {
-      return failResponse(
-        `Too many requests. Try again in ${retryAfterSec} seconds.`,
-        429,
-        "RATE_LIMITED",
-        { "Retry-After": String(retryAfterSec) }
-      );
-    }
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, UPLOADIPKEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
+    const requestIp = getClientIp(request.headers);
     let userId: string | undefined;
     if (policy.requiresAuth) {
       const session = await auth();
@@ -77,19 +55,8 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       userId = session.user.id;
 
       //Per user limit, only reachable when a user exists
-      const userLimit = await checkUser(
-        userId,
-        UPLOAD_SIGN_USER_KEY.namespace,
-        UPLOAD_SIGN_USER_KEY.max,
-        UPLOAD_SIGN_USER_KEY.windowSec
-      );
-      if (!userLimit.allowed)
-        return failResponse(
-          `Too many requests. Try again in ${userLimit.retryAfterSec} seconds.`,
-          429,
-          "RATE_LIMITED",
-          { "Retry-After": String(userLimit.retryAfterSec) }
-        );
+      const userRateLimitResponse2 = await enforceNextUserRateLimit(userId, UPLOAD_SIGN_USER_KEY);
+      if (userRateLimitResponse2) return userRateLimitResponse2;
     }
     let timestamp: number = Math.floor(new Date().getTime() / 1000);
     let paramsToSign: Record<string, string | number> = {

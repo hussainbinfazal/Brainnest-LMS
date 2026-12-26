@@ -1,22 +1,5 @@
 import { auth } from '@/auth';
-import {
-    AI_CHAT_MESSAGE,
-    AI_CHAT_MESSAGE_IP_KEY,
-    AI_CHAT_MESSAGE_USER_KEY,
-    AiConversation,
-    AiMessage,
-    checkIp,
-    checkUser,
-    connectDB,
-    invalidateCached,
-    LessonTranscript,
-    logger,
-    refundCourseMessage,
-    refundDailyAiMessage,
-    reserveCourseMessage,
-    reserveDailyAiMessage,
-    validateMongooseId,
-} from '@repo/shared/server';
+import { AI_CHAT_MESSAGE, AI_CHAT_MESSAGE_IP_KEY, AI_CHAT_MESSAGE_USER_KEY, AiConversation, AiMessage, connectDB, invalidateCached, LessonTranscript, logger, refundCourseMessage, refundDailyAiMessage, reserveCourseMessage, reserveDailyAiMessage, validateMongooseId, getClientIp } from '@repo/shared/server';
 import { aiService } from '@repo/ai-service';
 import { IAiMessage, ISessionUser } from '@repo/shared/types';
 import { Session } from 'next-auth';
@@ -27,6 +10,7 @@ import { Types } from 'mongoose';
 import { failResponse, successResponse } from '@/lib/helpers/failResponseHelper';
 import { parseNextRequestBody } from '@/lib/helpers/bodyValidatoryHelper';
 import { getUserCourseByIdWithCache } from '@/lib/cachedHelpers/non-Admin-Cached/getCachedUserCourse';
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 const objectId = z.string().regex(/^[a-f\d]{24}$/i);
 
 // Request body schema with strict bounds
@@ -43,20 +27,9 @@ const getChatMessageRequestSchema = z.object({
 export async function POST(request: NextRequest): Promise<NextResponse> {
     try {
         // Rate limiting by IP
-        const { allowed, retryAfterSec, ip } = await checkIp(
-            request,
-            AI_CHAT_MESSAGE_IP_KEY.namespace,
-            AI_CHAT_MESSAGE_IP_KEY.max,
-            AI_CHAT_MESSAGE_IP_KEY.windowSec
-        );
-        if (!allowed)
-            return failResponse(
-                { message: 'Too many requests' },
-                429,
-                'Too many requests',
-                { 'Retry-After': String(retryAfterSec) },
-                true
-            );
+        const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, AI_CHAT_MESSAGE_IP_KEY);
+        if (ipRateLimitResponse1) return ipRateLimitResponse1;
+        const ip = getClientIp(request.headers);
 
         const authSession: Session | null = await auth();
         if (!authSession)
@@ -79,20 +52,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             );
         // Also check user-based rate limit
         const userId: string = sessionUser.id;
-        const { allowed: userAllowed, retryAfterSec: userRetryAfterSec } = await checkUser(
-            userId,
-            AI_CHAT_MESSAGE_USER_KEY.namespace,
-            AI_CHAT_MESSAGE_USER_KEY.max,
-            AI_CHAT_MESSAGE_USER_KEY.windowSec,
-        );
-        if (!userAllowed)
-            return failResponse(
-                { message: 'Too many requests' },
-                429,
-                'Too many requests',
-                { 'Retry-After': String(userRetryAfterSec) },
-                true
-            );
+        const userRateLimitResponse2 = await enforceNextUserRateLimit(userId, AI_CHAT_MESSAGE_USER_KEY);
+        if (userRateLimitResponse2) return userRateLimitResponse2;
 
         const parsedBody = await parseNextRequestBody(request, getChatMessageRequestSchema);
         if (!parsedBody.ok) return parsedBody.response;

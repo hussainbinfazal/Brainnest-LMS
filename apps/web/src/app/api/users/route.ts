@@ -3,13 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextResponse } from "next/server";
-import {
-  checkIp,
-  ISessionUser,
-  User,
-  UserToken,
-  USER_PASSWORD_RESET_IP_KEY,
-} from "@repo/shared/server";
+import { ISessionUser, User, UserToken, USER_PASSWORD_RESET_IP_KEY, getClientIp } from "@repo/shared/server";
 import { connectDB } from "@repo/shared/server";
 import { logger } from "@repo/shared/server";
 import { CustomNextRequest } from "@/types/server";
@@ -19,23 +13,13 @@ import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 const resetPasswordBodySchema = z.object({ email: z.string().email() });
 
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    USER_PASSWORD_RESET_IP_KEY.namespace,
-    USER_PASSWORD_RESET_IP_KEY.max,
-    USER_PASSWORD_RESET_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, USER_PASSWORD_RESET_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   await connectDB(process.env.MONGODB_URI!);
   const session = await mongoose.startSession();

@@ -1,21 +1,9 @@
 import { NextResponse } from "next/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
-import { logger } from "@repo/shared/server";
+import { logger, getClientIp } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
-import {
-  acquireSlot,
-  buildKey,
-  checkIp,
-  checkUser,
-  releaseSlot,
-  setCached,
-  UPLOAD_INIT_IP_KEY,
-  UPLOAD_INIT_USER_KEY,
-  UPLOAD_SESSION,
-  UPLOAD_SESSION_ACTIVE,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { acquireSlot, buildKey, releaseSlot, setCached, UPLOAD_INIT_IP_KEY, UPLOAD_INIT_USER_KEY, UPLOAD_SESSION, UPLOAD_SESSION_ACTIVE, validateMongooseId } from "@repo/shared/server";
 import {
   MAX_ACTIVE_SESSIONS,
   MAX_FILE_SIZE,
@@ -30,6 +18,7 @@ import {
 } from "@/lib/helpers/failResponseHelper";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import z from "zod";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 // import from shared config, same value as the client
 const uploadInitRequestBodySchema = z
@@ -55,26 +44,9 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   let sessionKey = "";
   let userId: string | null = null;
   try {
-    const {
-      allowed,
-      retryAfterSec,
-      ip: requestIp,
-    } = await checkIp(
-      request,
-      UPLOAD_INIT_IP_KEY.namespace,
-      UPLOAD_INIT_IP_KEY.max,
-      UPLOAD_INIT_IP_KEY.windowSec
-    ); /// rate limit
-    ip = requestIp;
-    if (!allowed) {
-      logger.info(`Rate limit exceeded for IP: ${ip}`);
-      return failResponse(
-        `Too many requests. Try again in ${retryAfterSec} seconds.`,
-        429,
-        "RATE_LIMITED",
-        { "Retry-After": String(retryAfterSec) }
-      );
-    }
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, UPLOAD_INIT_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
+    ip = getClientIp(request.headers);
 
     //Auth
     const authSession: Session | null = await auth(); //  check user session
@@ -84,21 +56,8 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       return failResponse("Unauthorized", 401, "UNAUTHORIZED");
     }
     const authUser: ISessionUser | null = authSession?.user; /// check if user is authenticated
-    const userLimit = await checkUser(
-      authUser.id,
-      UPLOAD_INIT_USER_KEY.namespace,
-      UPLOAD_INIT_USER_KEY.max,
-      UPLOAD_INIT_USER_KEY.windowSec
-    );
-    if (!userLimit.allowed) {
-      logger.info(`Rate limit exceeded for user`, { user: authUser.id, ip });
-      return failResponse(
-        `Too many requests. Try again in ${userLimit.retryAfterSec} seconds.`,
-        429,
-        "RATE_LIMITED",
-        { "Retry-After": String(userLimit.retryAfterSec) }
-      );
-    }
+    const userRateLimitResponse2 = await enforceNextUserRateLimit(authUser.id, UPLOAD_INIT_USER_KEY);
+    if (userRateLimitResponse2) return userRateLimitResponse2;
 
     let body = await parseNextRequestBody(request, uploadInitRequestBodySchema);
     if (!body.ok) return body.response;

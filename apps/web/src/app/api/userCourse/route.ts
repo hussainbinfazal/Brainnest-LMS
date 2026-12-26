@@ -6,32 +6,16 @@ import { auth } from "@/auth";
 import { getAllUserCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserCourse";
 import { CUserCourse } from "@/types/client";
 import { CustomNextRequest } from "@/types/server";
-import {
-  checkIp,
-  ISessionUser,
-  logger,
-  USER_COURSE_LIST,
-  USER_COURSE_LIST_IP_KEY,
-} from "@repo/shared/server";
+import { ISessionUser, logger, USER_COURSE_LIST, USER_COURSE_LIST_IP_KEY, getClientIp } from "@repo/shared/server";
 import { getCached } from "@repo/shared/config/redisConfig/cache-helper";
 import { Session } from "next-auth";
 import { NextResponse } from "next/server";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function GET(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    USER_COURSE_LIST_IP_KEY.namespace,
-    USER_COURSE_LIST_IP_KEY.max,
-    USER_COURSE_LIST_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, USER_COURSE_LIST_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   const authSession: Session | null = await auth();
   if (!authSession)

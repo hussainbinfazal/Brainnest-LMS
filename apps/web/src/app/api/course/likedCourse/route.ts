@@ -3,7 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import { checkIp, COURSE_LIKED_IP_KEY, connectDB } from "@repo/shared/server";
+import { COURSE_LIKED_IP_KEY, connectDB, getClientIp } from "@repo/shared/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 import { userCourse } from "@repo/shared/server";
 import mongoose from "mongoose";
@@ -11,22 +11,12 @@ import { logger } from "@repo/shared/server";
 import { validateMongooseId } from "@repo/shared/server";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function GET(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    COURSE_LIKED_IP_KEY.namespace,
-    COURSE_LIKED_IP_KEY.max,
-    COURSE_LIKED_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, COURSE_LIKED_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   await connectDB(process.env.MONGODB_URI!);
   try {
     const authSession: Session | null = await auth();

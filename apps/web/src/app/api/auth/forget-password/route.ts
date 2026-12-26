@@ -1,11 +1,12 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { CACHE_TTL, checkIp, connectDB, FORGET_PASSWORD_IP_KEY, getRedisClient, logger, passJobToWorker, PASSWORD_RESET_TOKEN, setCached, User } from "@repo/shared/server";
+import { CACHE_TTL, connectDB, FORGET_PASSWORD_IP_KEY, getRedisClient, logger, passJobToWorker, PASSWORD_RESET_TOKEN, setCached, User } from "@repo/shared/server";
 import z from "zod";
 import { getErrorMessage } from "@repo/shared";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { workerApiLinks } from "@/utils/workerApiLinks";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 
 const forgetPasswordBodySchema = z.object({
@@ -13,22 +14,8 @@ const forgetPasswordBodySchema = z.object({
 });
 export async function POST(req: NextRequest): Promise<NextResponse> {
     try {
-        const { allowed, retryAfterSec, ip } = await checkIp(
-            req,
-            FORGET_PASSWORD_IP_KEY.namespace,
-            FORGET_PASSWORD_IP_KEY.max,
-            FORGET_PASSWORD_IP_KEY.windowSec
-        )
-        if (!allowed) {
-            logger.error("Too many requests", { ip: ip });
-            return failResponse(
-                { message: "Too many requests" },
-                429,
-                "Too many requests",
-                { "Retry-After": String(retryAfterSec) },
-                true
-            );
-        };
+        const ipRateLimitResponse1 = await enforceNextIpRateLimit(req, FORGET_PASSWORD_IP_KEY);
+        if (ipRateLimitResponse1) return ipRateLimitResponse1;
 
         const parsedBody = await parseNextRequestBody(req, forgetPasswordBodySchema);
         if (!parsedBody.ok) {

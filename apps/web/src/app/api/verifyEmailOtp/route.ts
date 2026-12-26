@@ -3,18 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  ATTEMPT_EMAIL_VERIFICATION,
-  checkIp,
-  COOLDOWN_VERIFICATION_EMAIL,
-  EMAIL_OTP_LOCK,
-  getRedisClient,
-  MAX_ATTEMPTS,
-  OTP_VERIFICATION_EMAIL,
-  User,
-  USER_VERIFIED_FLAG,
-  validateEmail,
-} from "@repo/shared/server";
+import { ATTEMPT_EMAIL_VERIFICATION, COOLDOWN_VERIFICATION_EMAIL, EMAIL_OTP_LOCK, getRedisClient, MAX_ATTEMPTS, OTP_VERIFICATION_EMAIL, User, USER_VERIFIED_FLAG, validateEmail, getClientIp } from "@repo/shared/server";
 import { getErrorMessage } from "@repo/shared";
 import { connectDB } from "@repo/shared/server";
 import { logger } from "@repo/shared/server";
@@ -31,26 +20,13 @@ import { hashOtp } from "@/lib/OtpValidators";
 import { OTP_VERIFY_EMAIL_IP_KEY } from "@repo/shared/config/redisConfig/redisRateLimitKeys";
 import { verifyEmailBodySchema } from "@repo/shared/server";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 ///on first registration, there will be no email and user id
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, remaining, retryAfterSec, ip } = await checkIp(
-    request,
-    OTP_VERIFY_EMAIL_IP_KEY.namespace,
-    OTP_VERIFY_EMAIL_IP_KEY.max,
-    OTP_VERIFY_EMAIL_IP_KEY.windowSec
-  );
-  if (!allowed) {
-    return failResponse(
-      {
-        message: `Too many requests, please try again later after ${retryAfterSec}`,
-      },
-      429,
-      `Too many requests, please try again later after ${retryAfterSec}`,
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
-  }
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, OTP_VERIFY_EMAIL_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   const body = await parseNextRequestBody(request, verifyEmailBodySchema);
   if (!body.ok) {

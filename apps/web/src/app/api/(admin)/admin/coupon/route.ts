@@ -3,7 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from "@repo/shared/server";
+import { connectDB, getClientIp } from "@repo/shared/server";
 import {
   Coupon,
   ICoupon,
@@ -16,7 +16,8 @@ import { auth } from "@/auth";
 import { Session } from "next-auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
-import { ADMIN_COUPON_IP_KEY, checkIp } from "@repo/shared/server";
+import { ADMIN_COUPON_IP_KEY } from "@repo/shared/server";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const createCouponBodySchema = z.object({
   code: z.string(),
@@ -38,20 +39,9 @@ const updateCouponBodySchema = z.object({
   }),
 });
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_COUPON_IP_KEY.namespace,
-    ADMIN_COUPON_IP_KEY.max,
-    ADMIN_COUPON_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, ADMIN_COUPON_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   await connectDB(process.env.MONGODB_URI!);
   try {
     const session: Session | null = await auth();
@@ -126,20 +116,9 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
 }
 
 export async function GET(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_COUPON_IP_KEY.namespace,
-    ADMIN_COUPON_IP_KEY.max,
-    ADMIN_COUPON_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse2 = await enforceNextIpRateLimit(request, ADMIN_COUPON_IP_KEY);
+  if (ipRateLimitResponse2) return ipRateLimitResponse2;
+  const ip = getClientIp(request.headers);
   try {
     const session: Session | null = await auth();
     if (!session)
@@ -176,20 +155,9 @@ export async function GET(request: CustomNextRequest): Promise<NextResponse> {
 export async function DELETE(
   request: CustomNextRequest
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_COUPON_IP_KEY.namespace,
-    ADMIN_COUPON_IP_KEY.max,
-    ADMIN_COUPON_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse3 = await enforceNextIpRateLimit(request, ADMIN_COUPON_IP_KEY);
+  if (ipRateLimitResponse3) return ipRateLimitResponse3;
+  const ip = getClientIp(request.headers);
   try {
     const session: Session | null = await auth();
     if (!session)
@@ -252,20 +220,9 @@ export async function DELETE(
 }
 
 export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_COUPON_IP_KEY.namespace,
-    ADMIN_COUPON_IP_KEY.max,
-    ADMIN_COUPON_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse4 = await enforceNextIpRateLimit(request, ADMIN_COUPON_IP_KEY);
+  if (ipRateLimitResponse4) return ipRateLimitResponse4;
+  const ip = getClientIp(request.headers);
   try {
     const body = await parseNextRequestBody(request, updateCouponBodySchema);
     if (!body.ok) return body.response;

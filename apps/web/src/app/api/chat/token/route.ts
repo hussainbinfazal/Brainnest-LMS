@@ -7,7 +7,8 @@ import jwt from "jsonwebtoken";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
-import { CHAT_TOKEN_IP_KEY, CHAT_TOKEN_USER_KEY, checkIp, checkUser } from "@repo/shared/server";
+import { CHAT_TOKEN_IP_KEY, CHAT_TOKEN_USER_KEY } from "@repo/shared/server";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 // never cache this route, every call must mint a fresh token
 export const dynamic = "force-dynamic";
@@ -19,31 +20,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // ASSUMPTION: session.user has id and role, adjust to your callbacks
   const user = session?.user
   if (!user?.id) return failResponse({ message: "Unautorized", error: "unauthorized" }, 401, "Unautorized", undefined, true);
-  const { allowed, retryAfterSec, ip } = await checkIp(req, CHAT_TOKEN_IP_KEY.namespace, CHAT_TOKEN_IP_KEY.max, CHAT_TOKEN_IP_KEY.windowSec)
-  if (!allowed) {
-    return failResponse(
-      { message: "Too many requests", error: "rate_limited" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
-  }
-  const { allowed: userAllowed, retryAfterSec: userRetryAfterSec } = await checkUser(
-    user.id,
-    CHAT_TOKEN_USER_KEY.namespace,
-    CHAT_TOKEN_USER_KEY.max,
-    CHAT_TOKEN_USER_KEY.windowSec
-  )
-  if (!userAllowed) {
-    return failResponse(
-      { message: "Too many requests", error: "rate_limited" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(userRetryAfterSec) },
-      true
-    );
-  }
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(req, CHAT_TOKEN_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const userRateLimitResponse2 = await enforceNextUserRateLimit(user.id, CHAT_TOKEN_USER_KEY);
+  if (userRateLimitResponse2) return userRateLimitResponse2;
   // sign directly here so the web app does not import chat-service (which needs chat-only env vars)
   const token = jwt.sign(
     // payload must match what chat-service/auth.ts expects

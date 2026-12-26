@@ -4,35 +4,17 @@ import {
 } from "@/lib/helpers/failResponseHelper";
 // app/api/cron/reconcile/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import {
-  checkIp,
-  connectDB,
-  CRON_RECONCILE_IP_KEY,
-  Order,
-  Payment,
-  logger,
-  OrderDocument,
-} from "@repo/shared/server";
+import { connectDB, CRON_RECONCILE_IP_KEY, Order, Payment, logger, OrderDocument, getClientIp } from "@repo/shared/server";
 import { RazorpayService, reconcilePayment } from "@repo/payment";
 import { CustomNextRequest } from "@/types/server";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const razorpayService = new RazorpayService();
 
 export async function GET(request: CustomNextRequest) {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    CRON_RECONCILE_IP_KEY.namespace,
-    CRON_RECONCILE_IP_KEY.max,
-    CRON_RECONCILE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, CRON_RECONCILE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   // ✅ Protect the cron endpoint
   const authHeader = request.headers.get("authorization");

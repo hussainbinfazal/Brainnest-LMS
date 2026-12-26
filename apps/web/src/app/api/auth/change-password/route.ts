@@ -2,17 +2,11 @@ import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { getErrorMessage } from "@repo/shared";
-import {
-  CHANGE_PASSWORD_IP_KEY,
-  checkIp,
-  checkUser,
-  connectDB,
-  logger,
-  User,
-} from "@repo/shared/server";
+import { CHANGE_PASSWORD_IP_KEY, connectDB, logger, User, getClientIp } from "@repo/shared/server";
 import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const changePasswordBodySchema = z
   .object({
@@ -32,21 +26,9 @@ const changePasswordBodySchema = z
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    const { allowed, retryAfterSec, ip } = await checkIp(
-      request,
-      CHANGE_PASSWORD_IP_KEY.namespace,
-      CHANGE_PASSWORD_IP_KEY.max,
-      CHANGE_PASSWORD_IP_KEY.windowSec
-    );
-    if (!allowed) {
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        { "Retry-After": String(retryAfterSec) },
-        true
-      );
-    }
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, CHANGE_PASSWORD_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
+    const ip = getClientIp(request.headers);
 
     const session = await auth();
     const userId = session?.user?.id;
@@ -59,25 +41,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         true
       );
     }
-    const { allowed: isUserAllowed, retryAfterSec: retryAfter } =
-      await checkUser(
-        userId,
-        CHANGE_PASSWORD_USER_KEY.namespace,
-        CHANGE_PASSWORD_USER_KEY.max,
-        CHANGE_PASSWORD_USER_KEY.windowSec
-      );
-    if (!isUserAllowed) {
-      logger.warn("Too many requests in order status route", {
-        user: userId,
-      });
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        { "Retry-After": String(retryAfter) },
-        true
-      );
-    }
+    const userRateLimitResponse2 = await enforceNextUserRateLimit(userId, CHANGE_PASSWORD_USER_KEY);
+    if (userRateLimitResponse2) return userRateLimitResponse2;
     const body = await parseNextRequestBody(request, changePasswordBodySchema);
     if (!body.ok) return body.response;
 

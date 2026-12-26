@@ -3,9 +3,10 @@ import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { getUserCourseWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { serializeCourses } from "@/utils/serializer/course.Serializer";
-import { checkIp, connectDB, ENROLLED_USER_COURSES_IP_KEY, ISessionUser, logger } from "@repo/shared/server";
+import { connectDB, ENROLLED_USER_COURSES_IP_KEY, ISessionUser, logger } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
@@ -37,20 +38,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         throw new Error("Invalid parameters for fetching courses");
     }
     //Custom query to fetch course by on the basis of params.
-    const { allowed, retryAfterSec, ip } = await checkIp(
-        request,
-        ENROLLED_USER_COURSES_IP_KEY.namespace,
-        ENROLLED_USER_COURSES_IP_KEY.max,
-        ENROLLED_USER_COURSES_IP_KEY.windowSec
-    );
-    if (!allowed)
-        return failResponse(
-            { message: "Too many requests" },
-            429,
-            "Too many requests",
-            { "Retry-After": String(retryAfterSec) },
-            true
-        );
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, ENROLLED_USER_COURSES_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
     try {
         const response = await getUserCourseWithCache(userId, page, limit);
         return successResponse(

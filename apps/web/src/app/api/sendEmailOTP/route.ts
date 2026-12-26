@@ -6,12 +6,7 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import otpGenerator from "otp-generator";
 import { logger } from "@repo/shared";
-import {
-  ATTEMPT_EMAIL_VERIFICATION,
-  checkIp,
-  COOLDOWN_VERIFICATION_EMAIL,
-  OTP_VERIFICATION_EMAIL,
-} from "@repo/shared/server";
+import { ATTEMPT_EMAIL_VERIFICATION, COOLDOWN_VERIFICATION_EMAIL, OTP_VERIFICATION_EMAIL, getClientIp } from "@repo/shared/server";
 import { getErrorMessage } from "@repo/shared";
 import { sendEmailBodySchema } from "@repo/shared/client";
 import {
@@ -26,6 +21,7 @@ import { passJobToWorker } from "@repo/shared/server";
 import axios from "axios";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { workerApiLinks } from "@/utils/workerApiLinks";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 function generateOTP(): string {
   return otpGenerator.generate(6, {
@@ -37,21 +33,9 @@ function generateOTP(): string {
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const { allowed, remaining, retryAfterSec, ip } = await checkIp(
-    request,
-    OTP_SEND_EMAIL_IP_KEY.namespace,
-    OTP_SEND_EMAIL_IP_KEY.max,
-    OTP_SEND_EMAIL_IP_KEY.windowSec
-  );
-  if (!allowed) {
-    return failResponse(
-      { message: "Too many requests, please try again later" },
-      429,
-      "Too many requests, please try again later",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
-  }
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, OTP_SEND_EMAIL_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   ///If user is registering first time
   const body = await parseNextRequestBody(request, sendEmailBodySchema);
   if (!body.ok) {

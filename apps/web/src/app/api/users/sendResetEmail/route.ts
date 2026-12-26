@@ -5,13 +5,14 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 
-import { buildKey, CACHE_TTL, checkIp, checkUser, getCached, getRedisClient, logger, PASSWORD_RESET_TOKEN, PASSWORD_RESET_USER, RESET_EMAIL_IP_KEY, RESET_EMAIL_USER_KEY, setUpsertCached, UserToken } from "@repo/shared/server";
+import { buildKey, CACHE_TTL, getCached, getRedisClient, logger, PASSWORD_RESET_TOKEN, PASSWORD_RESET_USER, RESET_EMAIL_IP_KEY, RESET_EMAIL_USER_KEY, setUpsertCached, UserToken, getClientIp } from "@repo/shared/server";
 import { NextRequest, NextResponse } from "next/server";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { passJobToWorker } from "@repo/shared/server";
 import { workerApiLinks } from "@/utils/workerApiLinks";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const sendResetEmailBodySchema = z.object({
   // email: z.string().email(),
@@ -33,39 +34,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         true
       );
     }
-    const { allowed, retryAfterSec, ip } = await checkIp(
-      request,
-      RESET_EMAIL_IP_KEY.namespace,
-      RESET_EMAIL_IP_KEY.max,
-      RESET_EMAIL_IP_KEY.windowSec
-    )
-    if (!allowed) {
-      logger.error("Too many requests", { ip: ip });
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        { "Retry-After": String(retryAfterSec) },
-        true
-      );
-    };
-    const { allowed: isUserAllowed, retryAfterSec: retryAfter, userId: authUserId } = await checkUser(
-      session.user.id,
-      RESET_EMAIL_USER_KEY.namespace,
-      RESET_EMAIL_USER_KEY.max,
-      RESET_EMAIL_USER_KEY.windowSec
-
-    );
-    if (!isUserAllowed) {
-      logger.warn("Too many requests", { ip: ip, userId: authUserId });
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        { "Retry-After": String(retryAfter) },
-        true
-      );
-    }
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, RESET_EMAIL_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
+    const ip = getClientIp(request.headers);
+    const userRateLimitResponse2 = await enforceNextUserRateLimit(session.user.id, RESET_EMAIL_USER_KEY);
+    if (userRateLimitResponse2) return userRateLimitResponse2;
+    const authUserId = session.user.id;
     const body = await parseNextRequestBody(request, sendResetEmailBodySchema);
     if (!body.ok) return body.response;
     const { emailType } = body.data;

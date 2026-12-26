@@ -3,16 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  Payment,
-  logger,
-  connectDB,
-  checkIp,
-  VERIFY_PAYMENT_IP_KEY,
-  checkUser,
-  VERIFY_PAYMENT_USER_KEY,
-  passJobToWorker,
-} from "@repo/shared/server";
+import { Payment, logger, connectDB, VERIFY_PAYMENT_IP_KEY, VERIFY_PAYMENT_USER_KEY, passJobToWorker, getClientIp } from "@repo/shared/server";
 import {
   getRazorpay,
   PaymentError,
@@ -24,6 +15,7 @@ import { z } from "zod";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { workerApiLinks } from "@/utils/workerApiLinks";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 const verifyPaymentBodySchema = z.object({
   orderId: z.string().regex(/^order_[A-Za-z0-9]+$/),
   paymentId: z.string().regex(/^pay_[A-Za-z0-9]+$/),
@@ -31,21 +23,9 @@ const verifyPaymentBodySchema = z.object({
 });
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    VERIFY_PAYMENT_IP_KEY.namespace,
-    VERIFY_PAYMENT_IP_KEY.max,
-    VERIFY_PAYMENT_IP_KEY.windowSec
-  );
-
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, VERIFY_PAYMENT_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   const authSession: Session | null = await auth();
   if (!authSession)
@@ -58,24 +38,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     );
 
   const userId: string = authSession.user.id;
-  const { allowed: isUserAllowed, retryAfterSec: retryAfter } = await checkUser(
-    authSession.user.id,
-    VERIFY_PAYMENT_USER_KEY.namespace,
-    VERIFY_PAYMENT_USER_KEY.max,
-    VERIFY_PAYMENT_USER_KEY.windowSec
-  );
-  if (!isUserAllowed) {
-    logger.warn("Too many requests in order status route", {
-      user: authSession.user.id,
-    });
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfter) },
-      true
-    );
-  }
+  const userRateLimitResponse2 = await enforceNextUserRateLimit(authSession.user.id, VERIFY_PAYMENT_USER_KEY);
+  if (userRateLimitResponse2) return userRateLimitResponse2;
   const body = await parseNextRequestBody(request, verifyPaymentBodySchema);
   if (!body.ok) return body.response;
   const { orderId, paymentId, signature } = body.data;

@@ -2,20 +2,20 @@ import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { failResponse, successResponse } from "@/lib/helpers/failResponseHelper";
 import { getRazorpay, ORDER_STATUS, PAYMENT_STATUS } from "@repo/payment";
-import { checkIp, checkUser, connectDB, CreditPack, ICreditPack, INIT_CREDITS_PAYMENT_IP_KEY, INIT_CREDITS_PAYMENT_USER_KEY, ISessionUser, logger, Order, Payment, validateMongooseId } from "@repo/shared/server";
+import { connectDB, CreditPack, ICreditPack, INIT_CREDITS_PAYMENT_IP_KEY, INIT_CREDITS_PAYMENT_USER_KEY, ISessionUser, logger, Order, Payment, validateMongooseId, getClientIp } from "@repo/shared/server";
 import mongoose, { Types } from "mongoose";
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import z from "zod";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const createBuyCreditOrderBodySchema = z.object({
     creditPackId: z.string().min(1),
 })
 export async function POST(request: NextRequest): Promise<NextResponse> {
-    const { allowed, retryAfterSec, ip } = await checkIp(request, INIT_CREDITS_PAYMENT_IP_KEY.namespace, INIT_CREDITS_PAYMENT_IP_KEY.max, INIT_CREDITS_PAYMENT_IP_KEY.windowSec);
-    if (!allowed) {
-        return failResponse({ message: 'Too many requests' }, 429, 'Too many requests', { "Retry-After": String(retryAfterSec) }, true);
-    };
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, INIT_CREDITS_PAYMENT_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
+    const ip = getClientIp(request.headers);
     const authSession: Session | null = await auth();
     if (!authSession)
         return failResponse(
@@ -26,24 +26,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             true
         );
 
-    const { allowed: isUserAllowed, retryAfterSec: retryAfter } = await checkUser(
-        authSession.user.id,
-        INIT_CREDITS_PAYMENT_USER_KEY.namespace,
-        INIT_CREDITS_PAYMENT_USER_KEY.max,
-        INIT_CREDITS_PAYMENT_USER_KEY.windowSec
-    );
-    if (!isUserAllowed) {
-        logger.warn("Too many requests in init credit payment route", {
-            user: authSession.user.id,
-        });
-        return failResponse(
-            { message: "Too many requests" },
-            429,
-            "Too many requests",
-            { "Retry-After": String(retryAfter) },
-            true
-        );
-    }
+    const userRateLimitResponse2 = await enforceNextUserRateLimit(authSession.user.id, INIT_CREDITS_PAYMENT_USER_KEY);
+    if (userRateLimitResponse2) return userRateLimitResponse2;
     const user: ISessionUser = authSession?.user;
     const userId = user?.id;
     try {

@@ -3,21 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  Topic,
-  Section,
-  Lesson,
-  connectDB,
-  Course,
-  Category,
-  IFaq,
-  CreateSectionType,
-  checkUser,
-  ADMIN_COURSE_CREATE_USER_KEY,
-  invalidateCached,
-  COURSES_ALL,
-  passJobToWorker,
-} from "@repo/shared/server";
+import { Topic, Section, Lesson, connectDB, Course, Category, IFaq, CreateSectionType, ADMIN_COURSE_CREATE_USER_KEY, invalidateCached, COURSES_ALL, passJobToWorker, getClientIp } from "@repo/shared/server";
 import {
   ICategory,
   ICourse,
@@ -32,7 +18,7 @@ import { validateMongooseId } from "@/utils/fieldsValidation/idValidator/idValid
 import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
-import { ADMIN_COURSE_CREATE_IP_KEY, checkIp } from "@repo/shared/server";
+import { ADMIN_COURSE_CREATE_IP_KEY } from "@repo/shared/server";
 // import { uploadFolder } from "@/utils/upload/uploadSubFolderCreation";
 import {
   PENDING_LECTURES_SUBFOLDER,
@@ -56,6 +42,7 @@ import {
   verifyAssets,
 } from "@/utils/CloudinaryAssets";
 import { workerApiLinks } from "@/utils/workerApiLinks";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 ///TODO
 //1) Implement pending video, lesson and coverImage functionality;
@@ -64,20 +51,9 @@ import { workerApiLinks } from "@/utils/workerApiLinks";
 ///Slug Helper
 
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ADMIN_COURSE_CREATE_IP_KEY.namespace,
-    ADMIN_COURSE_CREATE_IP_KEY.max,
-    ADMIN_COURSE_CREATE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, ADMIN_COURSE_CREATE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   let createdCourse: unknown;
   let transcriptionQueued = false;
 
@@ -114,26 +90,8 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
   });
   const sessionUserId: string = userInSession.id;
 
-  const {
-    allowed: isUserAllowed,
-    remaining: remainingAttempts,
-    retryAfterSec: retryAfter,
-  } = await checkUser(
-    userInSession.id,
-    ADMIN_COURSE_CREATE_USER_KEY.namespace,
-    ADMIN_COURSE_CREATE_USER_KEY.max,
-    ADMIN_COURSE_CREATE_USER_KEY.windowSec
-  );
-
-  if (!isUserAllowed) {
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfter) },
-      true
-    );
-  }
+  const userRateLimitResponse2 = await enforceNextUserRateLimit(userInSession.id, ADMIN_COURSE_CREATE_USER_KEY);
+  if (userRateLimitResponse2) return userRateLimitResponse2;
   const pendingAssets: PendingAsset[] = [
     ///Course cover is an image ( the old code treated it as a video)
     {

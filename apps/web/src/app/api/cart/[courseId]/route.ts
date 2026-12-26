@@ -3,14 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  CartDocument,
-  checkIp,
-  CART_COURSE_IP_KEY,
-  connectDB,
-  logger,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { CartDocument, CART_COURSE_IP_KEY, connectDB, logger, validateMongooseId, getClientIp } from "@repo/shared/server";
 import {
   Course,
   Cart,
@@ -21,25 +14,15 @@ import {
 import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { CustomNextRequest } from "@/types/server";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function POST(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    CART_COURSE_IP_KEY.namespace,
-    CART_COURSE_IP_KEY.max,
-    CART_COURSE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, CART_COURSE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   try {
     const authSession: Session | null = await auth();
     if (!authSession)
@@ -202,20 +185,9 @@ export async function DELETE(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    CART_COURSE_IP_KEY.namespace,
-    CART_COURSE_IP_KEY.max,
-    CART_COURSE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse2 = await enforceNextIpRateLimit(request, CART_COURSE_IP_KEY);
+  if (ipRateLimitResponse2) return ipRateLimitResponse2;
+  const ip = getClientIp(request.headers);
   await connectDB();
   try {
     const authSession: Session | null = await auth();

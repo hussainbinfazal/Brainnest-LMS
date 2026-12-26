@@ -3,20 +3,11 @@ import {
   failResponse,
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
-import {
-  checkIp,
-  checkUser,
-  connectDB,
-  ISessionUser,
-  logger,
-  Order,
-  Payment,
-  PAYMENT_STATUS_IP_KEY,
-  PAYMENT_STATUS_USER_KEY,
-} from "@repo/shared/server";
+import { connectDB, ISessionUser, logger, Order, Payment, PAYMENT_STATUS_IP_KEY, PAYMENT_STATUS_USER_KEY, getClientIp } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 // Next must never cache this route: its answer changes when the webhook settles
 export const dynamic = "force-dynamic";
 
@@ -28,27 +19,9 @@ export const orderStatusQuerySchema = z.object({
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
-    const {
-      allowed: ipAllowed,
-      retryAfterSec,
-      ip,
-    } = await checkIp(
-      request,
-      PAYMENT_STATUS_IP_KEY.namespace,
-      PAYMENT_STATUS_IP_KEY.max,
-      PAYMENT_STATUS_IP_KEY.windowSec
-    );
-
-    if (!ipAllowed) {
-      logger.warn("Too many requests in order status route", { ip: ip });
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        { "Retry-After": String(retryAfterSec) },
-        true
-      );
-    }
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, PAYMENT_STATUS_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
+    const ip = getClientIp(request.headers);
     const authSession: Session | null = await auth();
     const userInSession: ISessionUser | null = authSession?.user ?? null;
     if (!userInSession?.id)
@@ -73,25 +46,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    const { allowed: isUserAllowed, retryAfterSec: retryAfter } =
-      await checkUser(
-        userInSession.id,
-        PAYMENT_STATUS_USER_KEY.namespace,
-        PAYMENT_STATUS_USER_KEY.max,
-        PAYMENT_STATUS_USER_KEY.windowSec
-      );
-    if (!isUserAllowed) {
-      logger.warn("Too many requests in order status route", {
-        user: userInSession.id,
-      });
-      return failResponse(
-        { message: "Too many requests" },
-        429,
-        "Too many requests",
-        { "Retry-After": String(retryAfter) },
-        true
-      );
-    }
+    const userRateLimitResponse2 = await enforceNextUserRateLimit(userInSession.id, PAYMENT_STATUS_USER_KEY);
+    if (userRateLimitResponse2) return userRateLimitResponse2;
     await connectDB(process.env.MONGODB_URI!);
     const payment = await Payment.findOne({
       // Razorpay order id from the validated query

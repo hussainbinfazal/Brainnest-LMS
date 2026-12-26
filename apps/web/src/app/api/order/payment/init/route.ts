@@ -2,19 +2,7 @@ import {
   failResponse,
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
-import {
-  Order,
-  Course,
-  checkIp,
-  connectDB,
-  validateMongooseId,
-  logger,
-  Enrollment,
-  Payment,
-  INIT_PAYMENT_USER_KEY,
-  checkUser,
-  INIT_PAYMENT_IP_KEY,
-} from "@repo/shared/server";
+import { Order, Course, connectDB, validateMongooseId, logger, Enrollment, Payment, INIT_PAYMENT_USER_KEY, INIT_PAYMENT_IP_KEY, getClientIp } from "@repo/shared/server";
 import { NextResponse } from "next/server";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 
@@ -24,26 +12,15 @@ import { Session } from "next-auth";
 import { auth } from "@/auth";
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
+import { enforceNextIpRateLimit, enforceNextUserRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 const createOrderBodySchema = z.object({
   courseId: z.string().min(1),
 });
 
 export async function POST(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    INIT_PAYMENT_IP_KEY.namespace,
-    INIT_PAYMENT_IP_KEY.max,
-    INIT_PAYMENT_IP_KEY.windowSec
-  );
-
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, INIT_PAYMENT_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   const authSession: Session | null = await auth();
   if (!authSession)
@@ -55,24 +32,8 @@ export async function POST(request: CustomNextRequest): Promise<NextResponse> {
       true
     );
 
-  const { allowed: isUserAllowed, retryAfterSec: retryAfter } = await checkUser(
-    authSession.user.id,
-    INIT_PAYMENT_USER_KEY.namespace,
-    INIT_PAYMENT_USER_KEY.max,
-    INIT_PAYMENT_USER_KEY.windowSec
-  );
-  if (!isUserAllowed) {
-    logger.warn("Too many requests in init payment route", {
-      user: authSession.user.id,
-    });
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfter) },
-      true
-    );
-  }
+  const userRateLimitResponse2 = await enforceNextUserRateLimit(authSession.user.id, INIT_PAYMENT_USER_KEY);
+  if (userRateLimitResponse2) return userRateLimitResponse2;
   const user: ISessionUser | null = authSession?.user;
   const userId: string | null = user.id;
   if (!user || !validateMongooseId({ userId })) {

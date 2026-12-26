@@ -4,18 +4,7 @@ import {
 } from "@/lib/helpers/failResponseHelper";
 // import "@/config/redis/redis"; // Make sure to import this file to use redis serverless instance
 import { NextRequest, NextResponse } from "next/server";
-import {
-  connectDB,
-  COURSE_EXISTS,
-  COURSE_LIKERS,
-  COURSE_LIKERS_STATUS,
-  getRedisClient,
-  LIKED_COURSES_BY_USER,
-  logger,
-  SYNC_LIKES,
-  USER_COURSE_DETAIL,
-  USER_COURSE_LIST,
-} from "@repo/shared/server";
+import { connectDB, COURSE_EXISTS, COURSE_LIKERS, COURSE_LIKERS_STATUS, getRedisClient, LIKED_COURSES_BY_USER, logger, SYNC_LIKES, USER_COURSE_DETAIL, USER_COURSE_LIST, getClientIp } from "@repo/shared/server";
 import {
   Course,
   User,
@@ -35,28 +24,18 @@ import {
 import { CUserCourse } from "@/types/client";
 import { serializeUserCourse } from "@/utils/serializer/userCourse.Serializer";
 import { auth } from "@/auth";
-import { checkIp, COURSE_LIKE_IP_KEY } from "@repo/shared/server";
+import { COURSE_LIKE_IP_KEY } from "@repo/shared/server";
 import { Session } from "next-auth";
 import axios from "axios";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function POST(
   request: CustomNextRequest,
   context: { params: Promise<{ courseId: string | string[] }> }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    COURSE_LIKE_IP_KEY.namespace,
-    COURSE_LIKE_IP_KEY.max,
-    COURSE_LIKE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, COURSE_LIKE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   try {
     const authSession: Session | null = await auth();

@@ -3,19 +3,7 @@ import {
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
 import { NextRequest, NextResponse } from "next/server";
-import {
-  checkIp,
-  COURSE_LIKES_LIST_IP_KEY,
-  COURSES_FILTERED_BY_PARAMS,
-  Course,
-  ISessionUser,
-  IUserCourse,
-  LIKED_COURSES_BY_USER,
-  connectDB,
-  logger,
-  userCourse,
-  validateMongooseId,
-} from "@repo/shared/server";
+import { COURSE_LIKES_LIST_IP_KEY, COURSES_FILTERED_BY_PARAMS, Course, ISessionUser, IUserCourse, LIKED_COURSES_BY_USER, connectDB, logger, userCourse, validateMongooseId, getClientIp } from "@repo/shared/server";
 import { ICourse } from "@repo/shared/server";
 import {
   CustomNextRequest,
@@ -30,22 +18,12 @@ import {
 import { serializeCourses } from "@/utils/serializer/course.Serializer";
 import { Session } from "next-auth";
 import { auth } from "@/auth";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    COURSE_LIKES_LIST_IP_KEY.namespace,
-    COURSE_LIKES_LIST_IP_KEY.max,
-    COURSE_LIKES_LIST_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, COURSE_LIKES_LIST_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
 
   const authSession: Session | null = await auth();
   if (!authSession)

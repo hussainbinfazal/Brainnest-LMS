@@ -4,17 +4,13 @@ import {
 } from "@/lib/helpers/failResponseHelper";
 import { auth } from "@/auth";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
-import {
-  checkIp,
-  IOrder,
-  ORDER_UPDATE_IP_KEY,
-  Order,
-} from "@repo/shared/server";
+import { IOrder, ORDER_UPDATE_IP_KEY, Order, getClientIp } from "@repo/shared/server";
 import { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
 import { parseNextRequestBody } from "@/lib/helpers/bodyValidatoryHelper";
 import { z } from "zod";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const updateOrderBodySchema = z.object({
   orderId: z.string(),
@@ -22,20 +18,9 @@ const updateOrderBodySchema = z.object({
 });
 
 export async function PUT(request: CustomNextRequest): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    ORDER_UPDATE_IP_KEY.namespace,
-    ORDER_UPDATE_IP_KEY.max,
-    ORDER_UPDATE_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, ORDER_UPDATE_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   try {
     const body = await parseNextRequestBody(request, updateOrderBodySchema);
     if (!body.ok) return body.response;

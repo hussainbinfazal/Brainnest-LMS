@@ -2,22 +2,7 @@ import {
   failResponse,
   successResponse,
 } from "@/lib/helpers/failResponseHelper";
-import {
-  checkIp,
-  Lesson,
-  LessonProgress,
-  LessonProgressStatus,
-  Progress,
-  PROGRESS_BY_USER_COURSE,
-  PROGRESS_LESSON_IP_KEY,
-  USER_COURSE_DETAIL,
-  USER_COURSE_LIST,
-  connectDB,
-  logger,
-  userCourse as UserCourse,
-  passJobToWorker,
-  User,
-} from "@repo/shared/server";
+import { Lesson, LessonProgress, LessonProgressStatus, Progress, PROGRESS_BY_USER_COURSE, PROGRESS_LESSON_IP_KEY, USER_COURSE_DETAIL, USER_COURSE_LIST, connectDB, logger, userCourse as UserCourse, passJobToWorker, User, getClientIp } from "@repo/shared/server";
 import { invalidateCached } from "@repo/shared/config/redisConfig/cache-helper";
 import { CustomNextRequest, ISessionUser } from "@/types/server";
 import { validateMongooseId } from "@/utils/fieldsValidation/idValidator/idValidator";
@@ -30,6 +15,7 @@ import { NextResponse } from "next/server";
 import { workerApiLinks } from "@/utils/workerApiLinks";
 import { getCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { getUserByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUser";
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 const updateProgressBodySchema = z.object({
   progressValue: z.number().min(0).max(100),
@@ -133,20 +119,9 @@ export async function POST(
     }>;
   }
 ): Promise<NextResponse> {
-  const { allowed, retryAfterSec, ip } = await checkIp(
-    request,
-    PROGRESS_LESSON_IP_KEY.namespace,
-    PROGRESS_LESSON_IP_KEY.max,
-    PROGRESS_LESSON_IP_KEY.windowSec
-  );
-  if (!allowed)
-    return failResponse(
-      { message: "Too many requests" },
-      429,
-      "Too many requests",
-      { "Retry-After": String(retryAfterSec) },
-      true
-    );
+  const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, PROGRESS_LESSON_IP_KEY);
+  if (ipRateLimitResponse1) return ipRateLimitResponse1;
+  const ip = getClientIp(request.headers);
   try {
     const params = await context.params;
     const courseId = Array.isArray(params.courseId)

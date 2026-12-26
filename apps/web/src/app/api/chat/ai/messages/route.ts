@@ -1,5 +1,5 @@
 import { auth } from '@/auth';
-import { AI_CHAT_MESSAGE, AiConversation, AiMessage, CACHE_TTL, MAX_DAILY_AI_MESSAGES, MAX_USER_MESSAGES_PER_COURSE, checkIp, connectDB, getCached, logger, setCached } from '@repo/shared/server';
+import { AI_CHAT_MESSAGE, AiConversation, AiMessage, CACHE_TTL, MAX_DAILY_AI_MESSAGES, MAX_USER_MESSAGES_PER_COURSE, connectDB, getCached, logger, setCached } from '@repo/shared/server';
 import { AI_CHAT_MESSAGE_IP_KEY, AI_CHAT_MESSAGE_USER_KEY } from '@repo/shared/server';
 import { ISessionUser } from '@repo/shared/types';
 import { Session } from 'next-auth';
@@ -8,6 +8,7 @@ import { CAiMessage } from '@/types/client';
 import { failResponse, successResponse } from '@/lib/helpers/failResponseHelper';
 import { serializeDocument } from '@/utils/serializer/serializeDocument';
 import AiDailyUsage from '@repo/shared/models/AI/AIMessageModel/AiDailyMessageCounterModel';
+import { enforceNextIpRateLimit } from '@/lib/helpers/NextRateLimitHelpers';
 
 type MessagesResponse = {
   messages: CAiMessage[],
@@ -21,20 +22,8 @@ type MessagesResponse = {
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     // Rate limiting
-    const { allowed, retryAfterSec, ip } = await checkIp(
-      request,
-      AI_CHAT_MESSAGE_IP_KEY.namespace,
-      AI_CHAT_MESSAGE_IP_KEY.max,
-      AI_CHAT_MESSAGE_IP_KEY.windowSec
-    );
-    if (!allowed)
-      return failResponse(
-        { message: 'Too many requests' },
-        429,
-        'Too many requests',
-        { 'Retry-After': String(retryAfterSec) },
-        true
-      );
+    const ipRateLimitResponse1 = await enforceNextIpRateLimit(request, AI_CHAT_MESSAGE_IP_KEY);
+    if (ipRateLimitResponse1) return ipRateLimitResponse1;
 
     const authSession: Session | null = await auth();
     if (!authSession)
