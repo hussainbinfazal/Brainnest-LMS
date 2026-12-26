@@ -1,19 +1,19 @@
 import { Router } from 'express';
 
-import '../../controllers/chat/public/chatController';
 import {
+  createMessage,
   deleteMessage,
-  generateNewMessage,
+  EditMessage,
   getAllMessages,
-  updateMessage,
-} from '../../controllers/message/messageController';
+  getSingleMessageById,
+} from '../../controllers/chat/public/chatController';
 
 const router: Router = Router();
 
-router.post('/createMessage', generateNewMessage);
-router.put('updateMessage', updateMessage);
-router.delete('deleteMessage', deleteMessage);
-// router.put("chat/:Id", updateChat);
-router.get('all/:skip/:limit', getAllMessages);
+router.post('/createMessage', createMessage);
+router.put('/editMessage', EditMessage);
+router.delete('/deleteMessage', deleteMessage);
+router.get('/all/:studentId/:instructorId', getAllMessages);
+router.get('/:messageId', getSingleMessageById);
 
 export default router;

@@ -1,4 +1,7 @@
 import z from 'zod';
+import type { Response } from 'express';
+import { checkIp, checkUser, failServerResponse, nodeLogger } from './server';
+import type { RequestHeaders } from './utils/getClientIp';
 
 export * from './helper/getErrorMessage';
 // Union type derived from the array, so a new purpose is added in one place only
@@ -304,3 +307,59 @@ export const DOUBT_CONFIG = {
 } as const
 
 export const objectId = z.string().regex(/^[a-f\d]{24}$/i);
+type RateLimitConfig = {
+  namespace: string;
+  max: number;
+  windowSec: number;
+};
+
+type RateLimitResult = {
+  allowed: boolean;
+  retryAfterSec: number;
+  ip?: string;
+  userId?: string;
+};
+
+//For express servers
+function createRateLimitEnforcerServer<TContext>(
+  check: (
+    context: TContext,
+    config: RateLimitConfig,
+  ) => Promise<RateLimitResult>,
+  getIdentity: (
+    context: TContext,
+    result: RateLimitResult,
+  ) => string,
+) {
+  return async (
+    context: TContext,
+    response: Response,
+    config: RateLimitConfig,
+  ) => {
+    const result = await check(context, config);
+    if (result.allowed) return null;
+
+    nodeLogger.warn('Rate limit exceeded', {
+      identity: getIdentity(context, result),
+      namespace: config.namespace,
+    });
+
+    return failServerResponse(response, { message: 'Too many attempts' }, 429, 'Too many requests', {
+      'Retry-After': String(result.retryAfterSec),
+    });
+  };
+}
+
+const enforceIpRateLimitServer = createRateLimitEnforcerServer<{
+  headers: RequestHeaders;
+}>(
+  (request, config) =>
+    checkIp(request, config.namespace, config.max, config.windowSec),
+  (_request, result) => result.ip ?? 'unknown',
+);
+
+const enforceUserRateLimitServer = createRateLimitEnforcerServer<string>(
+  (userId, config) =>
+    checkUser(userId, config.namespace, config.max, config.windowSec),
+  (userId) => userId,
+);

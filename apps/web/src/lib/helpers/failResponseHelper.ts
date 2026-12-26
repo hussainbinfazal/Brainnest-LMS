@@ -1,14 +1,26 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
+import { createResponseHelpers } from '@repo/shared/server';
+
+const nextResponseHelpers = createResponseHelpers<void, NextResponse>(
+  (_context, body, status, headers) =>
+    NextResponse.json(body, { status, headers }),
+);
 
 export function failResponse(
   error: unknown,
   status: number,
   message?: string,
   headers?: Record<string, string>,
-  preserveShape = false
+  preserveShape = false,
 ) {
-  if (preserveShape) return NextResponse.json(error, { status, headers });
-  return NextResponse.json({ error, message }, { status, headers });
+  return nextResponseHelpers.failResponse(
+    undefined,
+    error,
+    status,
+    message,
+    headers,
+    preserveShape,
+  );
 }
 
 export function successResponse<T>(
@@ -16,9 +28,14 @@ export function successResponse<T>(
   status: number,
   message?: string,
   headers?: Record<string, string>,
-  preserveShape = false
+  preserveShape = false,
 ) {
-  /// return success response data, message, status, headers
-  if (preserveShape) return NextResponse.json(data, { status, headers });
-  return NextResponse.json({ data, message }, { status, headers });
+  return nextResponseHelpers.successResponse(
+    undefined,
+    data,
+    status,
+    message,
+    headers,
+    preserveShape,
+  );
 }

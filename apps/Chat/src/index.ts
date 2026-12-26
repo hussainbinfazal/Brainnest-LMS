@@ -12,6 +12,7 @@ import {
   messageRateLimiter,
 } from './middleware/rate.middleware';
 import chatRoutes from './routes/chat/chat.route';
+import messageRoutes from './routes/message/message.route';
 import paymentRoutes from './routes/payment/payment.routes';
 import { connectDB, getIORedisClient, loggerMiddleware } from '@repo/shared/server';
 import { config } from './config/config';
@@ -35,7 +36,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/chat', authMiddleware, chatRateLimiter, chatRoutes);
-app.use('/api/message', authMiddleware, messageRateLimiter, chatRoutes);
+app.use('/api/message', authMiddleware, messageRateLimiter, messageRoutes);
 app.use('/api/chat/payemnt', authMiddleware, messageRateLimiter, paymentRoutes);
 app.get('/', (res: Response) => {
   res.send('Chat Server is  running Successfully');

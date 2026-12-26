@@ -766,6 +766,42 @@ export const GET_ALL_CHAT_MESSAGES = {
   usedIn: ['Chat Messages API'],
 } as const;
 
+export const GET_CHAT_MESSAGE_BY_ID_IP_KEY = {
+  namespace: 'limit-get-chat-message-by-id:ip',
+  id: 'ip',
+  max: 120,
+  windowSec: 60,
+  description: 'Rate limits individual chat message reads by client IP',
+  usedIn: ['Chat Message API'],
+} as const;
+
+export const CREATE_CHAT_MESSAGE_IP_KEY = {
+  namespace: 'limit-create-chat-message:ip',
+  id: 'ip',
+  max: 30,
+  windowSec: 60,
+  description: 'Rate limits chat message creation by client IP',
+  usedIn: ['Chat Messages API'],
+} as const;
+
+export const EDIT_CHAT_MESSAGE_IP_KEY = {
+  namespace: 'limit-edit-chat-message:ip',
+  id: 'ip',
+  max: 30,
+  windowSec: 60,
+  description: 'Rate limits chat message edits by client IP',
+  usedIn: ['Chat Messages API'],
+} as const;
+
+export const DELETE_CHAT_MESSAGE_IP_KEY = {
+  namespace: 'limit-delete-chat-message:ip',
+  id: 'ip',
+  max: 30,
+  windowSec: 60,
+  description: 'Rate limits chat message deletion by client IP',
+  usedIn: ['Chat Messages API'],
+} as const;
+
 export const CHAT_TOKEN_IP_KEY = {
   namespace: 'limit-chat-token:ip',
   id: 'ip',
@@ -873,6 +909,11 @@ export const CREATE_DOUBT_ROOM = {
  * limit-worker-settle-payment:{ip}            | 30   | 60s | Settle payments in worker
  * limit-worker-sync-likes:{ip}                | 30   | 60s | Sync course likes in worker
  * limit-chat-token:ip:{ip}                    | 20   | 15m | Chat token requests
+ * limit-get-all-chat-messages:ip:{ip}         | 120  | 60s | Chat message listing
+ * limit-get-chat-message-by-id:ip:{ip}        | 120  | 60s | Individual chat message reads
+ * limit-create-chat-message:ip:{ip}            | 30   | 60s | Create chat messages
+ * limit-edit-chat-message:ip:{ip}              | 30   | 60s | Edit chat messages
+ * limit-delete-chat-message:ip:{ip}            | 30   | 60s | Delete chat messages
  *
  * USER-BASED LIMITS (key pattern | max requests | window | purpose)
  * limit-verify-email:user:{userId}            | 20   | 15m | Verify email
@@ -960,6 +1001,11 @@ limit-worker-enqueue-transcribe:{ip}        | 30   | 15m | Enqueue transcription
 limit-worker-settle-payment:{ip}            | 30   | 60s | Settle payments in worker
 limit-worker-sync-likes:{ip}                | 30   | 60s | Sync course likes in worker
 limit-chat-token:ip:{ip}                    | 20   | 15m | Chat token requests
+limit-get-all-chat-messages:ip:{ip}         | 120  | 60s | Chat message listing
+limit-get-chat-message-by-id:ip:{ip}        | 120  | 60s | Individual chat message reads
+limit-create-chat-message:ip:{ip}            | 30   | 60s | Create chat messages
+limit-edit-chat-message:ip:{ip}              | 30   | 60s | Edit chat messages
+limit-delete-chat-message:ip:{ip}            | 30   | 60s | Delete chat messages
 
 USER-BASED LIMITS (key pattern | max requests | window | purpose)
 limit-verify-email:user:{userId}            | 20   | 15m | Verify email
