@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { clientLogger } from '@/utils/clientLogger/clientLogger';
 import { useRouter } from 'next/navigation';
 import { useTranscationStore } from '@/lib/store/usersStore/useWalletStore';
+import { getUserFacingError } from '@repo/shared/client';
 
 interface UseChatbotCompOptions {
     courseId: string;
@@ -40,37 +41,7 @@ interface UseChatbotCompReturn {
 
 const MESSAGES_PER_PAGE = 20;
 
-function getUserFacingError(error: unknown, fallback: string): string {
-    if (axios.isAxiosError(error)) {
-        const responseData: unknown = error.response?.data;
-        if (typeof responseData === "string" && responseData.trim()) {
-            return responseData;
-        }
-        if (typeof responseData === "object" && responseData !== null) {
-            const data = responseData as Record<string, unknown>;
-            for (const candidate of [data.message, data.error, data.detail]) {
-                if (typeof candidate === "string" && candidate.trim()) {
-                    return candidate;
-                }
-                if (typeof candidate === "object" && candidate !== null) {
-                    const nested = candidate as Record<string, unknown>;
-                    if (typeof nested.message === "string" && nested.message.trim()) {
-                        return nested.message;
-                    }
-                }
-            }
-        }
-        return error.message || fallback;
-    }
 
-    if (error instanceof Error && error.message.trim()) {
-        return error.message;
-    }
-    if (typeof error === "string" && error.trim()) {
-        return error;
-    }
-    return fallback;
-}
 
 export function useChatbotComp({
     courseId,

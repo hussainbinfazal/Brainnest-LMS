@@ -3,14 +3,13 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { 
+import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
     SidebarHeader,
 } from "@/components/ui/sidebar";
-import Image from "next/image";
 import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -32,6 +31,7 @@ import { Socket } from "socket.io-client";
 // import { ISelectedPlan } from "../ChatPageComp";
 import { useSession } from "next-auth/react";
 import { ISelectedPlan } from "../../ChatComp/ChatPageComp";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 // openDoubtThread = { savedThread }
 // doubtThreadMessages = { doubtThreadMessages }
 type DoubtThreadPageCompProps = {
@@ -116,13 +116,13 @@ export default function DoubtThreadPageComp({ openDoubtThread, doubtThreadMessag
         setIsLoading(false);
     }, []);
     return (
-        <div className="w-full min-h-screen flex flex-col items-center bg-white dark:bg-black justify-start h-screen ">
-            <div className="w-full h-[95%] flex justify-between items-start ">
-                <div className="flex flex-col items-center justify-start h-full w-1/3 bg-gray-100 dark:bg-black p-4">
+        <div className="w-full min-h-screen flex flex-col items-center bg-white dark:bg-black justify-start h-screen lg:w-[90%]">
+            <div className="w-full h-[90%] flex justify-start items-start ">
+                <div className="flex flex-col items-center justify-start h-container  bg-white dark:bg-black p-4 pt-0">
                     {isLoading ? (
-                        <Skeleton className="w-full h-full py-3" />
+                        <Skeleton className="w-full h-full py-3 " />
                     ) : (
-                        <div className="min-h-screen h-full  overflow-y-auto border-r ">
+                        <div className="min-h-screen overflow-y-auto border-r ">
                             <SidebarProvider
                                 defaultOpen={isSidebarOpen}
                                 className="min-h-screen h-full"
@@ -190,12 +190,17 @@ export default function DoubtThreadPageComp({ openDoubtThread, doubtThreadMessag
                     )} */}
                     <div className="w-full h-20  flex items-center justify-start gap-4 z-0">
                         <div className="w-15 h-15  relative">
-                            <Image
-                                alt=''
-                                src={user?.profileImage ?? ""}
-                                fill
-                                className="object-cover rounded-full"
-                            />
+                            <Avatar className="size-full">
+                                {user?.profileImage && (
+                                    <AvatarImage
+                                        src={user.profileImage}
+                                        alt={user.name ?? "User"}
+                                    />
+                                )}
+                                <AvatarFallback>
+                                    {user?.name?.charAt(0).toUpperCase() || "?"}
+                                </AvatarFallback>
+                            </Avatar>
                         </div>{" "}
                         <p>{user?.name}</p>
                     </div>
