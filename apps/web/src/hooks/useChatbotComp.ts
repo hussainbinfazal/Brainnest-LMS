@@ -10,6 +10,7 @@ import { clientLogger } from '@/utils/clientLogger/clientLogger';
 import { useRouter } from 'next/navigation';
 import { useTranscationStore } from '@/lib/store/usersStore/useWalletStore';
 import { getUserFacingError } from '@repo/shared/client';
+import { useDoubtStore } from '@/lib/store/doubtThreadStore/useDoubtThreadStore';
 
 interface UseChatbotCompOptions {
     courseId: string;
@@ -63,6 +64,7 @@ export function useChatbotComp({
         CClientToServerEvents
     > | null>(null);
     const userWallet = useTranscationStore((state) => state.userWallet);
+    const fetchDoubtThread = useDoubtStore((state) => state.fetchDoubtThread)
 
     // Pagination state
     const [currentPage, setCurrentPage] = useState(1);
@@ -248,6 +250,10 @@ export function useChatbotComp({
             router.push('/wallet')
             return
         }
+        if (!instructorId || !userId) {
+            toast.error("Unable to identify the instructor or your account")
+            return
+        }
         try {
             const response = await axios.post('/api/doubts', {
                 courseId,
@@ -257,6 +263,7 @@ export function useChatbotComp({
             console.log("This is response from api/doubts", response);
             const threadId = response.data.data.threadId;
             if (!threadId) throw new Error("Processing instructor info")
+            await fetchDoubtThread(threadId, instructorId, userId)
             console.log("This is the threadId", threadId)
             router.push(`/doubts/${threadId}/${instructorId}`)
 
@@ -274,7 +281,7 @@ export function useChatbotComp({
             });
             toast.error(message);
         }
-    }, [courseId, instructorId, lessonId, onInsufficientCredits, userId])
+    }, [courseId, fetchDoubtThread, instructorId, lessonId, onInsufficientCredits, userId])
     // Cleanup on unmount
     useEffect(() => {
         return () => {

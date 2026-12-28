@@ -115,7 +115,7 @@ export async function getCachedCreditPacks(): Promise<CCreditPack[]> {
 
         const creditPacks: CCreditPack[] = allActiveCreditPacks.map((creditPack) => ({
             _id: creditPack._id.toString(),
-            name: creditPack.name,
+            name: creditPack.name.toString(),
             credits: creditPack.credits,
             priceInr: creditPack.priceInr,
             active: creditPack.active,

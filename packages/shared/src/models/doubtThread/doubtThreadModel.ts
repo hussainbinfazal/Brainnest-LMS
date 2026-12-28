@@ -44,9 +44,9 @@ const doubtThreadSchema = new mongoose.Schema<IDoubtThread>({
     firstReplyAt: {
         type: Date
     },
-    expiresAt: {
-        type: Date
-    },
+    // expiresAt: {
+    //     type: Date
+    // },
     aiContext: {
         type: String // JSON string snapshot of student context
     },

@@ -527,6 +527,23 @@ export const EDIT_AUTH_USER = {
   usedIn: ['Authentication'],
 };
 
+/**
+ * namespace: "userDoubtThread"
+ * id: userId:studentId:instructorId (composite key format)
+ * ttl: MEDIUM (15min)
+ * Usage: User's cached doubt thread
+ * Set by: apps/web/src/lib/cachedHelpers/auth-session-cached/getCachedDoubtThread.ts
+ * Used by: Doubt thread detail page, doubt thread API
+ * Full Key: userDoubtThread:userId:studentId:instructorId
+ */
+export const USER_DOUBT_THREAD = {
+  namespace: 'userDoubtThread',
+  id: 'userId:studentId:instructorId',
+  ttl: 'MEDIUM',
+  description: "User's cached doubt thread",
+  usedIn: ['Doubt Thread API'],
+};
+
 // ============================================================================
 // QUEUE/JOB KEYS (BullMQ)
 // ============================================================================
@@ -703,6 +720,7 @@ export const ALL_CACHE_KEYS = [
   USER_WALLET,
   USER_WALLET_TRANSACTIONS,
   CREDIT_PACK_ALL,
+  USER_DOUBT_THREAD,
 ];
 
 // ============================================================================
@@ -754,6 +772,11 @@ email-otp-cooldown:{email}                         | SHORT     | Email OTP coold
 email-verified:{email}                             | SHORT     | Email verified flag
 email-otp-verification:{email}                     | SHORT     | Email OTP verification value
 email-verified:{email}                             | MEDIUM    | ATTEMPT_EMAIL_VERIFICATION (collides with email-verified flag)
+
+USER DOUBT THREAD
+userDoubtThread:{userId:studentId:instructorId}    | MEDIUM    | User's cached doubt thread
+
+BULLMQ QUEUES (queue name | TTL)
 
 BULLMQ QUEUES (queue name | TTL)
 email                                               | Managed by BullMQ
