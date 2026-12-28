@@ -19,7 +19,8 @@ const doubtThreadSchema = new mongoose.Schema<IDoubtThread>({
     },
     lessonId: {
         type: Schema.Types.ObjectId,
-        ref: 'Lesson'
+        ref: 'Lesson',
+
     },
     title: {
         type: String,
@@ -44,9 +45,9 @@ const doubtThreadSchema = new mongoose.Schema<IDoubtThread>({
     firstReplyAt: {
         type: Date
     },
-    // expiresAt: {
-    //     type: Date
-    // },
+    expiresAt: {
+        type: Date
+    },
     aiContext: {
         type: String // JSON string snapshot of student context
     },
@@ -55,6 +56,9 @@ const doubtThreadSchema = new mongoose.Schema<IDoubtThread>({
 
 // Compound index for efficient queries
 doubtThreadSchema.index({ studentId: 1, courseId: 1, status: 1 });
+doubtThreadSchema.index({ studentId: 1, courseId: 1, status: 1, lessonId: 1 });
+doubtThreadSchema.index({ studentId: 1, courseId: 1, lessonId: 1, instructorId: 1 });
+doubtThreadSchema.index({ studentId: 1, courseId: 1, lessonId: 1, instructorId: 1, roomStatus: 1 });
 
 export const DoubtThread: Model<IDoubtThread> =
     mongoose.models.DoubtThread || mongoose.model<IDoubtThread>('DoubtThread', doubtThreadSchema);

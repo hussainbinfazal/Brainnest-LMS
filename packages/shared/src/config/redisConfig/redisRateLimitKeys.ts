@@ -881,6 +881,15 @@ export const CREATE_DOUBT_THREAD_USER_KEY = {
   usedIn: ['Create doubt thread API'],
 } as const;
 
+export const GET_DOUBT_THREAD_IP_KEY = {
+  namespace: 'limit-get-doubt-thread:ip',
+  id: 'ip',
+  max: 30,
+  windowSec: 60,
+  description: 'Rate limits getting doubt thread by client IP',
+  usedIn: ['Get Doubt Thread API'],
+} as const;
+
 export const CREATE_DOUBT_ROOM = {
   namespace: 'limit-create-doubt-room',
   id: 'ip',
@@ -1051,6 +1060,7 @@ limit-get-chat-message-by-id:ip:{ip}        | 120  | 60s | Individual chat messa
 limit-create-chat-message:ip:{ip}            | 30   | 60s | Create chat messages
 limit-edit-chat-message:ip:{ip}              | 30   | 60s | Edit chat messages
 limit-delete-chat-message:ip:{ip}            | 30   | 60s | Delete chat messages
+limit-get-doubt-thread:ip:{ip}               | 30   | 60s | Get doubt thread by IP
 
 USER-BASED LIMITS (key pattern | max requests | window | purpose)
 limit-verify-email:user:{userId}            | 20   | 15m | Verify email

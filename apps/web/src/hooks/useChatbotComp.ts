@@ -250,6 +250,10 @@ export function useChatbotComp({
             router.push('/wallet')
             return
         }
+        const existingDoubtThread = await axios.get('/api/doubts')
+        if (existingDoubtThread) {
+
+        }
         if (!instructorId || !userId) {
             toast.error("Unable to identify the instructor or your account")
             return
