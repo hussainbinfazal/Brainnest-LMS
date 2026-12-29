@@ -59,6 +59,13 @@ doubtThreadSchema.index({ studentId: 1, courseId: 1, status: 1 });
 doubtThreadSchema.index({ studentId: 1, courseId: 1, status: 1, lessonId: 1 });
 doubtThreadSchema.index({ studentId: 1, courseId: 1, lessonId: 1, instructorId: 1 });
 doubtThreadSchema.index({ studentId: 1, courseId: 1, lessonId: 1, instructorId: 1, roomStatus: 1 });
+doubtThreadSchema.index(
+    { studentId: 1, courseId: 1, lessonId: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { status: { $in: ['awaiting_instructor', 'active'] } },
+    },
+);
 
 export const DoubtThread: Model<IDoubtThread> =
     mongoose.models.DoubtThread || mongoose.model<IDoubtThread>('DoubtThread', doubtThreadSchema);

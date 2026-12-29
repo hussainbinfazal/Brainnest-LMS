@@ -100,13 +100,11 @@ export const AIChatBotComp = ({
             lastScrolledMessageIdRef.current = null;
             return;
         }
-
         const latestMessage = messages[messages.length - 1];
         if (!latestMessage || latestMessage._id === lastScrolledMessageIdRef.current) return;
 
         const container = messagesContainerRef.current;
         if (!container) return;
-
         container.scrollTop = container.scrollHeight;
         lastScrolledMessageIdRef.current = latestMessage._id;
     }, [isLoading, messages]);

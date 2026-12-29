@@ -59,7 +59,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     try {
         const [userWallet, userExistingThread, course, lesson, lessonTranscript, recentMessages] = await Promise.all([
             getCachedWallet(userId),
-            DoubtThread.findOne({ studentId: userId, courseId: courseId, lessonId: lessonId, status: 'active' }),
+            DoubtThread.findOne({
+                studentId: userId,
+                courseId,
+                lessonId,
+                status: { $in: ['awaiting_instructor', 'active'] },
+            }),
             getCourseByIdWithCache(courseId),
             getLessonByIdWithCache(courseId, lessonId),
             getCachedActiveLessonTranscriptById(courseId, lessonId),
@@ -72,19 +77,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
                 .lean()
         ]);
         if (userExistingThread) {
-            return failResponse({
-                message: "Thread already exists",
-            }, 400, "Thread already exists")
+            return successResponse({
+                message: "Thread already exists", threadId: userExistingThread._id,
+            }, 200, "Thread already exists")
         };
         if (!userWallet) {
             return failResponse({
                 message: "Wallet not found",
             }, 400, "Wallet not found")
         }
-        //Create doubt thread
         if (userWallet.credits < DOUBT_COST) {
             return failResponse({ message: "You are short of credit" }, 400, "You are short of credit")
         }
+        //Create doubt thread
         const latestUserMessage = recentMessages.find(
             (message: IAiMessage) => message.role === "user"
         )
