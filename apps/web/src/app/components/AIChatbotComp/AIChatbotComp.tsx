@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Send, Bot, User, Sparkles, Coins } from 'lucide-react';
+import { Send, Bot, User, Sparkles, Coins, LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useChatbotComp } from '@/hooks/useChatbotComp';
 import { useAuthStore } from '@/lib/store/usersStore/useAuthStore';
@@ -73,6 +73,8 @@ export const AIChatBotComp = ({
         messagesPerPage: messagesPerPageLimit,
         onInsufficientCredits: openCreditPackMenu,
     });
+    const [isEscalating, setIsEscalating] = useState(false);
+    const escalateChatLoadingRef = useRef(false);
     const userWallet = useTranscationStore((state) => state.userWallet);
     const isWalletLoading = useTranscationStore((state) => state.isLoading);
     const fetchWalletWithTransactions = useTranscationStore(
@@ -123,7 +125,16 @@ export const AIChatBotComp = ({
             setIsCreditMenuOpen(true);
             return;
         }
-        await escalateToInstructor()
+        if (escalateChatLoadingRef.current) return;
+
+        escalateChatLoadingRef.current = true;
+        setIsEscalating(true);
+        try {
+            await escalateToInstructor();
+        } finally {
+            escalateChatLoadingRef.current = false;
+            setIsEscalating(false);
+        }
     };
 
     return (
@@ -176,8 +187,16 @@ export const AIChatBotComp = ({
                     </div>
                 ))}
                 {isSending && (
-                    <div role="status" aria-label="AI assistant is responding">
-                        <ChatMessageSkeleton />
+                    <div role="status" aria-label="AI assistant is thinking" className="flex gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                            <Bot size={16} aria-hidden="true" />
+                        </div>
+                        <div className="flex items-center gap-1 rounded-2xl rounded-tl-none bg-muted px-4 py-3 text-sm text-muted-foreground">
+                            <span className="sr-only">AI Tutor is thinking</span>
+                            <span aria-hidden="true" className="size-1.5 rounded-full bg-current motion-safe:animate-bounce" />
+                            <span aria-hidden="true" className="size-1.5 rounded-full bg-current motion-safe:animate-bounce [animation-delay:150ms]" />
+                            <span aria-hidden="true" className="size-1.5 rounded-full bg-current motion-safe:animate-bounce [animation-delay:300ms]" />
+                        </div>
                     </div>
                 )}
             </div>
@@ -201,9 +220,20 @@ export const AIChatBotComp = ({
                         <button
                             type="button"
                             onClick={handleChatWithInstructor}
-                            className="w-full rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90"
+                            disabled={isEscalating}
+                            aria-busy={isEscalating}
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
                         >
-                            {isCreditShort ? 'Buy credits to chat with instructor' : `Chat with Instructor (${fixedCredit} credits)`}
+                            {isEscalating ? (
+                                <>
+                                    <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                                    <span>Starting instructor chat...</span>
+                                </>
+                            ) : isCreditShort ? (
+                                'Buy credits to chat with instructor'
+                            ) : (
+                                `Chat with Instructor (${fixedCredit} credits)`
+                            )}
                         </button>
                     </div>
                 )}

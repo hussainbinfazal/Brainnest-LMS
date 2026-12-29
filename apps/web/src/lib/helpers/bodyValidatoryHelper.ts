@@ -14,8 +14,8 @@ export async function parseNextRequestBody<S extends z.ZodTypeAny>(
   try {
     raw = await request.json();
     logger.info("Parsed request body.");
-  } catch {
-    logger.error("Failed to parse request body.");
+  } catch (error: unknown) {
+    logger.error("Failed to parse request body.", { error, message: error instanceof Error ? error.message : error });
     return {
       ok: false,
       response: failResponse("Invalid request body.", 400, "INVALID_BODY"),

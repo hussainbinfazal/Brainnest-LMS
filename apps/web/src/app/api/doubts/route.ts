@@ -58,7 +58,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     //Find user wallet current balance and reduce the required credit from wallet
     try {
         const [userWallet, userExistingThread, course, lesson, lessonTranscript, recentMessages] = await Promise.all([
-            getCachedWallet(userId),
+            getCachedWallet(userId    ),
             DoubtThread.findOne({
                 studentId: userId,
                 courseId,
