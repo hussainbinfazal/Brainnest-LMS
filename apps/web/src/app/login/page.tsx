@@ -3,6 +3,7 @@ import { AuthPageComp } from "../components/AuthPage/AuthPage";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import type { Session } from "next-auth";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 type AuthPageProps = {
   searchParams?: Promise<{ callbackUrl?: string }>
 };
