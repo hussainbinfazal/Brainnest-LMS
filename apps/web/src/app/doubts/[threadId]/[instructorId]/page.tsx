@@ -1,6 +1,7 @@
 import DoubtThreadPageComp from "@/app/components/DoubtComp/thread/DoubtThreadComp";
 import { auth } from "@/auth";
 import { CDoubtMessage, CDoubtThread } from "@/types/client";
+import { serializeDocument } from "@/utils/serializer/serializeDocument";
 import { DoubtMessage, DoubtThread, logger, validateMongooseId, WalletTransaction } from "@repo/shared/server";
 import { redirect } from "next/navigation";
 import { JSX } from "react";
@@ -39,7 +40,7 @@ export default async function DoubtThreadPage({ params, searchParams }: DoubtThr
         logger.warn("Invalid thread Id or instructor Id", { threadId, instructorId, userId: session?.user.id })
         return redirect('/')
     };
-    
+
     const [savedThread, spendTransaction, threadMessages] = await Promise.all([
         DoubtThread.findOne({
             _id: threadId,
@@ -74,8 +75,8 @@ export default async function DoubtThreadPage({ params, searchParams }: DoubtThr
     const doubtThreadMessages: CDoubtMessage[] = threadMessages.reverse()
     return (
         <DoubtThreadPageComp
-            openDoubtThread={savedThread}
-            doubtThreadMessages={doubtThreadMessages}
+            openDoubtThread={serializeDocument(savedThread)}
+            doubtThreadMessages={serializeDocument(doubtThreadMessages)}
         />
     );
 }
