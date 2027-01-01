@@ -1,4 +1,4 @@
-import { getErrorMessage, USER_ROLE } from '@repo/shared';
+import { getErrorMessage, paramsPositiveInt, USER_ROLE } from '@repo/shared';
 import {
   enforceIpRateLimitServer,
   GET_CHAT_ROOMS_IP,
@@ -107,14 +107,16 @@ const getDoubtRoomBodySchema = z.object({
   userId: objectId.optional(),
 })
 export async function getAllDoubtRoomsforUser(request: Request, response: Response): Promise<Response> {
+
+
+  const page = paramsPositiveInt(request.query.page, 1);
+  const limit = Math.min(100, paramsPositiveInt(request.query.limit, 20));
+  const userId = request.query.userId as string | undefined;
   try {
     await connectDB(process.env.MONGODB_URI!);
     const getAllRoomIpRateLimitStatus = await enforceIpRateLimitServer(request, response, GET_CHAT_ROOMS_IP);
     // const { allowed, retryAfterSec, ip } = await checkIp(request, GET_CHAT_ROOMS_IP.namespace, GET_CHAT_ROOMS_IP.max);
     if (getAllRoomIpRateLimitStatus.response) return getAllRoomIpRateLimitStatus.response;
-    const parsedBody = await validateBody(request, response, getDoubtRoomBodySchema);
-    if (!parsedBody.ok) return response;
-    const userId = parsedBody.data.userId ?? request.user?.id;
     const cacheKey = `chat-rooms-${userId}`;
     const cachedRooms = await getCachedIO(USER_CHAT_ROOMS.namespace, cacheKey);
     if (cachedRooms) {
@@ -128,6 +130,8 @@ export async function getAllDoubtRoomsforUser(request: Request, response: Respon
       $or: [{ studentId: userId }, { instructorId: userId }],
     })
       .sort({ lastMessageAt: -1 })
+      .limit(limit)
+      .skip((page - 1) * limit)
       .lean()
       .exec();
     await setCachedIO(USER_CHAT_ROOMS.namespace, cacheKey, sharedSerializeDocument(rooms), CACHE_TTL.MEDIUM); // Cache for 5 minutes

@@ -420,3 +420,9 @@ export interface IMovedAsset {
 export const reconcileMovedAssets = (): void => {
   // TODO: Implement asset reconciliation logic
 };
+
+
+export const paramsPositiveInt = (value: unknown, fallback: number): number => {
+  const parsed = typeof value === "string" ? Number.parseInt(value, 10) : NaN;
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
+};

@@ -52,7 +52,7 @@ const doubtThreadSchema = new mongoose.Schema<IDoubtThread>({
         type: String // JSON string snapshot of student context
     },
     roomStatus: { type: String, enum: ["pending", "ready"], default: "pending", index: true },
-});
+}, { timestamps: true });
 
 // Compound index for efficient queries
 doubtThreadSchema.index({ studentId: 1, courseId: 1, status: 1 });
@@ -66,6 +66,7 @@ doubtThreadSchema.index(
         partialFilterExpression: { status: { $in: ['awaiting_instructor', 'active'] } },
     },
 );
+doubtThreadSchema.index({ updatedAt: -1, _id: -1 });
 
 export const DoubtThread: Model<IDoubtThread> =
     mongoose.models.DoubtThread || mongoose.model<IDoubtThread>('DoubtThread', doubtThreadSchema);

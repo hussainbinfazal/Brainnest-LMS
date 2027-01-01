@@ -179,6 +179,7 @@ export const AuthPageComp = ({
       });
       toast.error(message);
       setIsSigningUp(false);
+      return;
     }
     const res = await signIn("credentials", {
       email: data.email,
