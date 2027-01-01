@@ -14,18 +14,6 @@ import { useAuthStore } from "@/lib/store/usersStore/useAuthStore";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AiOutlineSend } from "react-icons/ai";
-import { connectSocket } from "@/lib/socket";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-import axios from "axios";
 import { CAuthUser, CDoubtMessage, CDoubtThread, CChat, CClientToServerEvents, CMessage, CServerToClientEvents } from "@/types/client";
 import { Socket } from "socket.io-client";
 // import { ISelectedPlan } from "../ChatPageComp";
@@ -288,7 +276,7 @@ export default function DoubtThreadPageComp({ openDoubtThread, doubtThreadMessag
                                     </SidebarHeader>
                                     <SidebarContent className="pl-4 h-full">
                                         {MOCK_CHAT_ROOMS.map((chatRooom) => <div>
-                                            
+
                                         </div>)}
                                     </SidebarContent>
                                     <SidebarFooter className="" />

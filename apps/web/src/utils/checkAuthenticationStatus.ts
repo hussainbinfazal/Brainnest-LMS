@@ -73,7 +73,7 @@ export async function generateUserWallet(
           walletAddress: randomUUID(),
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     return {
       ok: true,

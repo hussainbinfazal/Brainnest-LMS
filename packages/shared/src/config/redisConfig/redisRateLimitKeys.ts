@@ -899,6 +899,15 @@ export const CREATE_DOUBT_ROOM = {
   usedIn: ['Create Doubt Room API'],
 } as const;
 
+export const GET_CHAT_ROOMS_IP = {
+  namespace: 'limit-get-chat-rooms',
+  id: 'ip',
+  max: 60,
+  windowSec: 60,
+  description: 'Rate limits on get all chat rooms for a user by client IP',
+  usedIn: ['Get Chat Rooms API'],
+} as const;
+
 // ============================================================================
 // QUICK REFERENCE (for documentation purposes)
 // ============================================================================

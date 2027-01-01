@@ -1,5 +1,15 @@
 import { getErrorMessage, USER_ROLE } from '@repo/shared';
-import { enforceIpRateLimitServer, objectId } from '@repo/shared/server';
+import {
+  enforceIpRateLimitServer,
+  GET_CHAT_ROOMS_IP,
+  getCachedIO,
+  objectId,
+  USER_CHAT_ROOMS,
+  buildKey,
+  sharedSerializeDocument,
+  setCachedIO,
+  CACHE_TTL,
+} from '@repo/shared/server';
 import ChatRoom from '@repo/shared/models/Chat/chatRoomModel';
 import {
   Chat,
@@ -93,5 +103,43 @@ export async function createDoubtRoom(request: Request, response: Response): Pro
 //       .json({ message: `Error in getting chat stats` });
 //   }
 // }
+const getDoubtRoomBodySchema = z.object({
+  userId: objectId.optional(),
+})
+export async function getAllDoubtRoomsforUser(request: Request, response: Response): Promise<Response> {
+  try {
+    await connectDB(process.env.MONGODB_URI!);
+    const getAllRoomIpRateLimitStatus = await enforceIpRateLimitServer(request, response, GET_CHAT_ROOMS_IP);
+    // const { allowed, retryAfterSec, ip } = await checkIp(request, GET_CHAT_ROOMS_IP.namespace, GET_CHAT_ROOMS_IP.max);
+    if (getAllRoomIpRateLimitStatus.response) return getAllRoomIpRateLimitStatus.response;
+    const parsedBody = await validateBody(request, response, getDoubtRoomBodySchema);
+    if (!parsedBody.ok) return response;
+    const userId = parsedBody.data.userId ?? request.user?.id;
+    const cacheKey = `chat-rooms-${userId}`;
+    const cachedRooms = await getCachedIO(USER_CHAT_ROOMS.namespace, cacheKey);
+    if (cachedRooms) {
+      return successServerResponse(response, { rooms: cachedRooms }, 200, 'Chat rooms fetched successfully (from cache)');
+    }
+    if (!validateMongooseId({ userId })) {
+      logger.warn('Invalid user id', { userId });
+      return failServerResponse(response, { message: 'Invalid user id' }, 400, 'Invalid user id');
+    }
+    const rooms: IChatRoom[] = await ChatRoom.find({
+      $or: [{ studentId: userId }, { instructorId: userId }],
+    })
+      .sort({ lastMessageAt: -1 })
+      .lean()
+      .exec();
+    await setCachedIO(USER_CHAT_ROOMS.namespace, cacheKey, sharedSerializeDocument(rooms), CACHE_TTL.MEDIUM); // Cache for 5 minutes
+    return successServerResponse(response, { rooms }, 200, 'Chat rooms fetched successfully');
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    logger.error('Error in getting doubt rooms', { message });
+    // return response
+    //   .status(500)
+    //   .json({ message: `Error in getting doubt rooms` });
+    return failServerResponse(response, { message }, 500, message);
+  }
+}
 
 

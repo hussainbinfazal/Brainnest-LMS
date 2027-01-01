@@ -653,6 +653,14 @@ export const AI_LESSON_TRANSCTPT = {
   usedIn: ['Lesson Transcript'],
 };
 
+export const USER_CHAT_ROOMS = {
+  namespace: 'chat-rooms',
+  id: 'userId',
+  ttl: 'MEDIUM',
+  description: 'User\'s chat rooms listing with sort by last message time and unread count',
+  usedIn: ['Chat Rooms API'],
+};
+
 
 
 /**
