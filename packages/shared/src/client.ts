@@ -2,6 +2,7 @@ import axios from 'axios';
 
 ///Schemas
 export * from './schemas/auth.schema';
+export { getErrorMessage } from './helper/getErrorMessage';
 
 export const USER_ROLE: Record<string, string> = {
   ADMIN: 'admin',

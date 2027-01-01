@@ -4,7 +4,19 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // the shared socket
 import { getSocket } from "@/lib/chat/socket";
 
-// one chat message as the UI sees it
+/**
+ * Represents a chat message in the UI.
+ *
+ * @interface ChatMessage
+ * @property {string} id - Server message ID, or "pending:<clientMsgId>" for unconfirmed messages
+ * @property {string} courseId - The course room this message belongs to
+ * @property {string} clientMsgId - Client-generated UUID for idempotent retries
+ * @property {string} senderId - ID of the message sender
+ * @property {string} senderName - Display name of the sender
+ * @property {string} body - Message text content
+ * @property {string} createdAt - ISO timestamp string
+ * @property {"sending" | "failed"} [status] - Only present on unconfirmed messages from current user
+ */
 export interface ChatMessage {
     // server id, or "pending:<clientMsgId>" until the server confirms
     id: string;
@@ -23,16 +35,40 @@ export interface ChatMessage {
     status?: "sending" | "failed";
 }
 
-// the envelope every server ack uses
+/**
+ * Standard acknowledgment envelope used by server responses.
+ *
+ * @interface Ack
+ * @template T
+ * @property {boolean} ok - Whether the operation succeeded
+ * @property {string} [error] - Error message if failed
+ * @property {T} [data] - Response data if successful
+ */
 interface Ack<T = unknown> {
     ok: boolean;
     error?: string;
     data?: T;
 }
 
-// page size for history
+// page size for history fetches
 const PAGE = 30;
 
+/**
+ * Merges incoming messages into the existing message list.
+ *
+ * Handles deduplication by clientMsgId - replaces pending messages
+ * with their confirmed server versions.
+ *
+ * @param list - Current array of messages
+ * @param incoming - New messages to merge in
+ * @returns New merged array sorted by createdAt (oldest first)
+ *
+ * @example
+ * const merged = merge(existingMessages, newMessagesFromServer);
+ *
+ * @complexity O(n * m) where n = list.length, m = incoming.length
+ *           Typically small since PAGE = 30
+ */
 function merge(list: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
     // index current messages by id
     const byId = new Map(list.map((m) => [m.id, m]));
@@ -51,6 +87,55 @@ function merge(list: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
 }
 
 
+/**
+ * Custom hook for managing real-time chat in a course.
+ *
+ * This hook:
+ * - Connects to the Socket.io server and joins the course room
+ * - Loads message history with pagination (loadOlder)
+ * - Handles real-time message sending/receiving with optimistic updates
+ * - Manages typing indicators with auto-hide timer
+ * - Provides retry mechanism for failed messages
+ * - Handles connection state (connecting/online/offline/forbidden)
+ * - Cleans up listeners on unmount
+ *
+ * @param courseId - The MongoDB ObjectId string of the course
+ * @returns Object containing:
+ *   - messages: ChatMessage[] - Current messages in the room
+ *   - status: "connecting" | "online" | "offline" | "forbidden" - Connection state
+ *   - typingUser: string | null - Name of user currently typing
+ *   - hasMore: boolean - Whether more history is available
+ *   - send: (body: string, retryId?: string) => void - Send a new message
+ *   - retry: (message: ChatMessage) => void - Retry a failed message
+ *   - notifyTyping: () => void - Notify server user is typing (throttled)
+ *   - loadOlder: () => void - Load older messages (pagination)
+ *
+ * @example
+ * // In a course chat component
+ * const {
+ *   messages,
+ *   status,
+ *   send,
+ *   retry,
+ *   typingUser,
+ *   hasMore,
+ *   loadOlder,
+ *   notifyTyping
+ * } = useCourseChat(courseId);
+ *
+ * return (
+ *   <div>
+ *     {messages.map(m => <Message key={m.id} {...m} />)}
+ *     {typingUser && <span>{typingUser} is typing...</span>}
+ *     <input onKeyDown={e => e.key === 'Enter' && send(e.target.value)} />
+ *   </div>
+ * );
+ *
+ * @complexity
+ * - Setup: O(1) socket connection
+ * - Message handling: O(n) per message for merge
+ * - Memory: O(messages in room)
+ */
 export function useCourseChat(courseId: string) {
     // all messages of this room
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -66,10 +151,15 @@ export function useCourseChat(courseId: string) {
     const lastTypingSent = useRef(0);
     // connect, join, load history, subscribe to events
     useEffect(() => {
-        // shared socket
+        // shared socket instance
         const socket = getSocket();
 
-        // runs on EVERY connect: rooms live on the server per socket id, so a reconnect loses them
+        /**
+         * Joins the course room and loads initial message history.
+         *
+         * Called on every socket connect (including reconnects) since
+         * rooms are per-socket and lost on disconnect.
+         */
         const joinAndSync = () => {
             // ask to enter the room (server checks enrollment)
             socket.emit("room:join", { courseId }, (res: Ack) => {
@@ -82,7 +172,8 @@ export function useCourseChat(courseId: string) {
                 }
                 // we are in the room
                 setStatus("online");
-                // backfill: socket.io does not replay messages missed while offline, so fetch the latest page
+                // backfill: socket.io does not replay messages missed while offline,
+                // so fetch the latest page
                 socket.emit("message:history", { courseId, limit: PAGE }, (h: Ack<ChatMessage[]>) => {
                     // ignore failures
                     if (!h?.ok || !h.data) return;
@@ -94,14 +185,29 @@ export function useCourseChat(courseId: string) {
             });
         };
 
-        // a message arrived from the room (including my own, broadcast back to me)
+        /**
+         * Handler for incoming messages from the room.
+         *
+         * Ignores messages from other rooms, merges new messages
+         * (replacing any pending copy of the same message).
+         *
+         * @param m - The received chat message
+         */
         const onNew = (m: ChatMessage) => {
             // ignore other rooms
             if (m.courseId !== courseId) return;
             // add it (merge replaces my pending copy)
             setMessages((prev) => merge(prev, [m]));
         };
-        // somebody started typing
+
+        /**
+         * Handler for typing indicator from another user.
+         *
+         * Shows the typing user's name and starts a 3-second timer
+         * to auto-hide if no further typing events arrive.
+         *
+         * @param t - Object containing the typing user's name
+         */
         const onTyping = (t: { name: string }) => {
             // show their name
             setTypingUser(t.name);
@@ -110,7 +216,8 @@ export function useCourseChat(courseId: string) {
             // hide after 3 seconds of silence
             typingTimer.current = setTimeout(() => setTypingUser(null), 3000);
         };
-        // connection dropped
+
+        // connection dropped - update status
         const onDisconnect = () => setStatus("offline");
 
         // wire the listeners
@@ -120,7 +227,8 @@ export function useCourseChat(courseId: string) {
         socket.on("message:new", onNew);
         socket.on("typing", onTyping);
 
-        // already connected (another screen opened it)? join now. Otherwise connect, "connect" event will join
+        // already connected (another screen opened it)? join now.
+        // Otherwise connect, "connect" event will join
         if (socket.connected) joinAndSync();
         else socket.connect();
 
@@ -137,7 +245,30 @@ export function useCourseChat(courseId: string) {
             // stop the typing timer
             clearTimeout(typingTimer.current);
         };
-    }, [courseId]); const send = useCallback(
+    }, [courseId]);
+
+    /**
+     * Sends a chat message with optimistic UI update and retry support.
+     *
+     * Flow:
+     * 1. Creates a pending message with unique clientMsgId (or reuses on retry)
+     * 2. Immediately adds to messages state (optimistic update)
+     * 3. Sends via socket with 5-second timeout
+     * 4. On success: replaces pending with confirmed message
+     * 5. On failure: marks pending as "failed" (user can retry)
+     *
+     * @param body - The message text to send
+     * @param retryId - Optional clientMsgId to reuse for retry (idempotency)
+     *
+     * @example
+     * // Send new message
+     * send("Hello everyone!");
+     *
+     * @example
+     * // Retry failed message (called by retry function)
+     * retry(failedMessage); // internally calls send(body, failedMessage.clientMsgId)
+     */
+    const send = useCallback(
         (body: string, retryId?: string) => {
             // shared socket
             const socket = getSocket();
@@ -172,10 +303,22 @@ export function useCourseChat(courseId: string) {
         [courseId]
     );
 
-    // retry a failed message with its original id
+    /**
+     * Retries a failed message using its original clientMsgId.
+     *
+     * This ensures idempotency - the server will recognize the duplicate
+     * clientMsgId and return the original message instead of creating a new one.
+     *
+     * @param m - The failed ChatMessage to retry
+     */
     const retry = useCallback((m: ChatMessage) => send(m.body, m.clientMsgId), [send]);
 
-    // tell others I am typing, at most once every 2 seconds
+    /**
+     * Notifies the server that the current user is typing.
+     *
+     * Throttled to at most once every 2 seconds to avoid spamming
+     * the server with typing events.
+     */
     const notifyTyping = useCallback(() => {
         // current time
         const now = Date.now();
@@ -187,7 +330,13 @@ export function useCourseChat(courseId: string) {
         getSocket().emit("typing", { courseId });
     }, [courseId]);
 
-    // load the page before the oldest confirmed message
+    /**
+     * Loads older messages (pagination).
+     *
+     * Uses the oldest confirmed message as a cursor to fetch the
+     * previous page of messages. Updates hasMore when the beginning
+     * of history is reached.
+     */
     const loadOlder = useCallback(() => {
         // the cursor is the oldest message that has a real server id
         const oldest = messages.find((m) => !m.status);

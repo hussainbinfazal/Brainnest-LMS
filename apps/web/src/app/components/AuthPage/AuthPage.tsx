@@ -38,12 +38,18 @@ import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import { useUsernameAvailability } from "@/hooks/userUsernameAvailability";
 import { validatePhoneNumber } from "@/utils/phoneValidators";
 import { validateEmail } from "@/utils/phoneValidators";
-import { getErrorMessage } from "@repo/shared";
+import { getErrorMessage } from "@repo/shared/client";
 import { CUploadResult } from "@/types/client";
 
+
+type AuthPageCompProps = {
+  returnTo: string;
+};
 export const AuthPageComp = ({
+  returnTo,
   className,
 }: {
+  returnTo: string;
   className?: string;
 }): JSX.Element => {
   const router = useRouter();
@@ -115,7 +121,7 @@ export const AuthPageComp = ({
         return;
       }
       toast.success("Log in successfull");
-      router.replace("/");
+      router.replace(returnTo);
       // if (loginTimerRef.current) {
       //     clearTimeout(loginTimerRef.current);
       // }
@@ -190,7 +196,7 @@ export const AuthPageComp = ({
       return;
     }
     toast.success("Signup successful");
-    router.replace("/");
+    router.replace(returnTo);
     // if (signupTimerRef.current) {
     //     clearTimeout(signupTimerRef.current);
     // }
@@ -379,7 +385,7 @@ export const AuthPageComp = ({
                   type="button"
                   onClick={() => {
                     sessionStorage.setItem("justLoggedIn", "true");
-                    signIn("google", { callbackUrl: "/" });
+                    signIn("google", { callbackUrl: returnTo });
                   }}
                   className="w-full p-2 bg-red-500 text-white rounded"
                 >
@@ -394,7 +400,7 @@ export const AuthPageComp = ({
                   type="button"
                   onClick={() => {
                     sessionStorage.setItem("justLoggedIn", "true");
-                    signIn("github", { callbackUrl: "/" });
+                    signIn("github", { callbackUrl: returnTo });
                   }}
                   className="w-full p-2 bg-black text-white rounded"
                 >
@@ -679,7 +685,7 @@ export const AuthPageComp = ({
                   type="button"
                   onClick={() => {
                     sessionStorage.setItem("justLoggedIn", "true");
-                    signIn("google", { callbackUrl: "/" });
+                    signIn("google", { callbackUrl: returnTo });
                   }}
                   className="w-full p-2 bg-red-500 text-white rounded"
                 >
@@ -692,7 +698,7 @@ export const AuthPageComp = ({
                   type="button"
                   onClick={() => {
                     sessionStorage.setItem("justLoggedIn", "true");
-                    signIn("github", { callbackUrl: "/" });
+                    signIn("github", { callbackUrl: returnTo });
                   }}
                   className="w-full p-2 bg-red-500 text-white rounded"
                 >

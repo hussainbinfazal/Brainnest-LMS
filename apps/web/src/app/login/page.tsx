@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { Session } from "next-auth";
 import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 type AuthPageProps = {
-  searchParams?: Promise<{ callbackUrl?: string }>
+  searchParams: Promise<{ callbackUrl?: string | string[] }>
 };
 
 const AuthPage = async ({ searchParams }: AuthPageProps): Promise<JSX.Element> => {
