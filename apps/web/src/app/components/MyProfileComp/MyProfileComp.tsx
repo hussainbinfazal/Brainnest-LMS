@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import Image from "next/image";
 import axios from "axios";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { toast } from "sonner";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { CAuthUser, CCourse, CLesson, CUserCourse } from "@/types/client";
@@ -97,7 +98,8 @@ export const MyProfilePageComp = ({ completedCourseIds, pendingCourseIds, enroll
     try {
       if (!session?.user?.id) {
         toast.error("Please login first");
-        router.push("/login");
+        const safeReturnTo = safeCallback("/auth/change-password");
+        router.push(safeReturnTo);
         return;
       }
 

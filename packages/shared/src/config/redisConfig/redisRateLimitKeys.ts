@@ -793,6 +793,24 @@ export const GET_CHAT_MESSAGE_BY_ID_USER_KEY = {
   usedIn: ['Chat Message API'],
 } as const;
 
+export const GET_ALL_CHAT_MESSAGES_BY_ROOM_IP_KEY = {
+  namespace: 'limit-get-all-chat-messages-by-room:ip',
+  id: 'ip',
+  max: 120,
+  windowSec: 60,
+  description: 'Rate limits chat message reads by room by client IP',
+  usedIn: ['Chat Messages By Room API'],
+} as const;
+
+export const GET_ALL_CHAT_MESSAGES_BY_ROOM_USER_KEY = {
+  namespace: 'limit-get-all-chat-messages-by-room:user',
+  id: 'user',
+  max: 60,
+  windowSec: 60,
+  description: 'Rate limits chat message reads by room by userId',
+  usedIn: ['Chat Messages By Room API'],
+} as const;
+
 export const CREATE_CHAT_MESSAGE_IP_KEY = {
   namespace: 'limit-create-chat-message:ip',
   id: 'ip',
@@ -809,6 +827,24 @@ export const CREATE_CHAT_MESSAGE_USER_KEY = {
   windowSec: 60,
   description: 'Rate limits chat message creation by userId',
   usedIn: ['Chat Messages API'],
+} as const;
+
+export const CHAT_ROOM_NEW_MESSAGE_IP_KEY = {
+  namespace: 'limit-chat-room-new-message:ip',
+  id: 'ip',
+  max: 30,
+  windowSec: 60,
+  description: 'Rate limits new chat room message creation by client IP',
+  usedIn: ['Chat Room New Message API'],
+} as const;
+
+export const CHAT_ROOM_NEW_MESSAGE_USER_KEY = {
+  namespace: 'limit-chat-room-new-message:user',
+  id: 'user',
+  max: 20,
+  windowSec: 60,
+  description: 'Rate limits new chat room message creation by userId',
+  usedIn: ['Chat Room New Message API'],
 } as const;
 
 export const EDIT_CHAT_MESSAGE_IP_KEY = {
@@ -908,6 +944,24 @@ export const GET_CHAT_ROOMS_IP = {
   usedIn: ['Get Chat Rooms API'],
 } as const;
 
+export const GET_ALL_CHAT_ROOM_BY_USER_ID_IP_KEY = {
+  namespace: 'limit-get-all-chat-room-by-user-id:ip',
+  id: 'ip',
+  max: 60,
+  windowSec: 60,
+  description: 'Rate limits getting all chat rooms by user ID by client IP',
+  usedIn: ['Get All Chat Rooms by User ID API'],
+} as const;
+
+export const GET_ALL_CHAT_ROOM_BY_USER_ID_USER_KEY = {
+  namespace: 'limit-get-all-chat-room-by-user-id:user',
+  id: 'user',
+  max: 30,
+  windowSec: 60,
+  description: 'Rate limits getting all chat rooms by user ID by userId',
+  usedIn: ['Get All Chat Rooms by User ID API'],
+} as const;
+
 // ============================================================================
 // QUICK REFERENCE (for documentation purposes)
 // ============================================================================
@@ -977,6 +1031,7 @@ export const GET_CHAT_ROOMS_IP = {
  * limit-create-chat-message:ip:{ip}            | 30   | 60s | Create chat messages
  * limit-edit-chat-message:ip:{ip}              | 30   | 60s | Edit chat messages
  * limit-delete-chat-message:ip:{ip}            | 30   | 60s | Delete chat messages
+ * limit-get-all-chat-room-by-user-id:ip:{ip}   | 60   | 60s | Get all chat rooms by user ID by IP
  *
  * USER-BASED LIMITS (key pattern | max requests | window | purpose)
  * limit-verify-email:user:{userId}            | 20   | 15m | Verify email
@@ -998,6 +1053,7 @@ export const GET_CHAT_ROOMS_IP = {
  * limit-admin-ai-lesson-draft:user:{userId}   | 20   | 5m  | Generate AI lesson drafts
  * limit-order-status:user:{userId}            | 100  | 60s | Order status requests
  * limit-chat-token:user:{userId}              | 20   | 15m | Chat token requests
+ * limit-get-all-chat-room-by-user-id:user:{userId} | 30   | 60s | Get all chat rooms by user ID by userId
  *
  * NOTES
  * * The identifier inside {braces} is the actual client IP or authenticated user id;
@@ -1067,8 +1123,10 @@ limit-chat-token:ip:{ip}                    | 20   | 15m | Chat token requests
 limit-get-all-chat-messages:ip:{ip}         | 120  | 60s | Chat message listing
 limit-get-chat-message-by-id:ip:{ip}        | 120  | 60s | Individual chat message reads
 limit-create-chat-message:ip:{ip}            | 30   | 60s | Create chat messages
+limit-chat-room-new-message:ip:{ip}          | 30   | 60s | Create new chat room messages
 limit-edit-chat-message:ip:{ip}              | 30   | 60s | Edit chat messages
 limit-delete-chat-message:ip:{ip}            | 30   | 60s | Delete chat messages
+limit-get-all-chat-room-by-user-id:ip:{ip}   | 60   | 60s | Get all chat rooms by user ID by IP
 limit-get-doubt-thread:ip:{ip}               | 30   | 60s | Get doubt thread by IP
 
 USER-BASED LIMITS (key pattern | max requests | window | purpose)
@@ -1090,6 +1148,8 @@ limit-admin-course-update:user:{userId}     | 20   | 5m  | Admin course updates
 limit-admin-ai-lesson-draft:user:{userId}   | 20   | 5m  | Generate AI lesson drafts
 limit-order-status:user:{userId}            | 100  | 60s | Order status requests
 limit-chat-token:user:{userId}              | 20   | 15m | Chat token requests
+limit-get-all-chat-room-by-user-id:user:{userId} | 30   | 60s | Get all chat rooms by user ID by userId
+limit-chat-room-new-message:user:{userId}   | 20   | 60s | Create new chat room messages by userId
 
 NOTES
 * The identifier inside {braces} is the actual client IP or authenticated user id;

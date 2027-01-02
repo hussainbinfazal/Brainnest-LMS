@@ -2,7 +2,7 @@ import { JSX } from "react";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
 import { logger } from "@repo/shared/server";
-import { redirect } from "next/navigation";
+import { redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { getCachedCreditPacks, getCachedWallet, getCachedWalletTransactions } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
 import WalletPageComp from "../components/WalletPageComp/WalletPageComp";
 
@@ -18,7 +18,7 @@ export default async function walletPage({
     const session: Session | null = await auth();
     if (!session || !session?.user) {
         logger.warn("User not authenticated. Redirecting to Login Page.");
-        return redirect('/login')
+        return redirectToLogin("/login", { returnTo: "/wallet" })
     }
     const userId: string = session.user.id
     const params = await searchParams;

@@ -12,6 +12,7 @@ import { Badge } from "./badge";
 import { usePaginationHook, useScrollPaginationHook } from "@/hooks/usePaginationHook";
 import { useTranscationStore } from "@/lib/store/usersStore/useWalletStore";
 import CreditPackComponent from "@/app/components/WalletPageComp/CreditPackComponent";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 
 /////Walllet transaction in page.tsx of wallet
 interface Account {
@@ -48,7 +49,8 @@ export function WalletCard({
   const [isCreditMenuOpen, setIsCreditMenuOpen] = useState(false)
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login");
+      const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+      router.push(safeReturnTo);
     }
   }, [router, status]);
 
@@ -289,7 +291,8 @@ export function WalletCardTransactions({
   })
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/login");
+      const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+      router.push(safeReturnTo);
     }
   }, [router, status]);
 

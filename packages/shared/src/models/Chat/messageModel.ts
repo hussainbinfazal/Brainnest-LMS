@@ -17,6 +17,10 @@ export const messageSchema: Schema<IMessage> = new mongoose.Schema(
       type: String,
       required: true,
     },
+    senderType: {
+      type: String,
+      enum: ['student', 'instructor', 'admin'],
+    },
     isReadByInstructor: Boolean,
     isReadByStudent: Boolean,
     isDeleted: { //Soft Delete

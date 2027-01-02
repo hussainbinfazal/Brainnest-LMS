@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/app/components/AdminComp/AdminCourseComp/Create-Course/courseFields";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 
 type PasswordFieldProps = {
   id: string;
@@ -155,7 +156,10 @@ export default function ChangePasswordPage() {
           {passwordChanged ? (
             <div className="space-y-4">
               <p role="status">Your password has been changed successfully.</p>
-              <Button type="button" onClick={() => router.push("/login")}>
+              <Button type="button" onClick={() => {
+                const safeReturnTo = safeCallback("/login");
+                router.push(safeReturnTo);
+              }}>
                 Continue to login
               </Button>
             </div>

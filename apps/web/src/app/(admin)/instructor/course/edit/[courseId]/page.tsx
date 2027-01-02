@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { getInstructorCourseWithCache } from "@/lib/cachedHelpers/adminCached/getAdminCachedCourse";
 import { logger, validateMongooseId } from "@repo/shared/server";
 import { Session } from "next-auth";
-import { redirect } from "next/navigation";
+import { redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { JSX } from "react";
 
 type EditCoursePageProps = {
@@ -15,7 +15,7 @@ export default async function EditCoursePage({
   const session: Session | null = await auth();
   if (!session) {
     logger.warn("Unauthorized access attempt", { session });
-    return redirect("/login");
+    return redirectToLogin("/login", { returnTo: "/instructor/course/manage" });
   }
   const instructorId: string = session.user.id;
 

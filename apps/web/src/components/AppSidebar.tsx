@@ -28,6 +28,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { HiChevronUp, HiChevronDown } from "react-icons/hi";
 import { useTheme } from "next-themes";
 import { USER_ROLE } from "@repo/shared";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 export function AppSidebar() {
   const router = useRouter();
   const { data: session, status } = useSession()
@@ -45,7 +46,8 @@ export function AppSidebar() {
     // setUser(null);
     clearAuthUser();
     toast.success("Logout successful");
-    router.push("/login");
+    const safeReturnTo = safeCallback("/login");
+    router.push(safeReturnTo);
   };
   return (
     <Sidebar className="my-class">
@@ -206,7 +208,10 @@ export function AppSidebar() {
                         Log out
                       </p>
                     ) : (
-                      <p onClick={() => router.push("/login")}>Login</p>
+                      <p onClick={() => {
+                        const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+                        router.push(safeReturnTo);
+                      }}>Login</p>
                     )}
                   </span>
                 </DropdownMenuItem>

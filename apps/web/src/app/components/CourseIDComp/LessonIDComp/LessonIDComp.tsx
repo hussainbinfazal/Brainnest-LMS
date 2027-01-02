@@ -8,6 +8,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { CCourse, CCreditPack, CLesson, CLessonProgress } from "@/types/client";
 import { clientLogger } from "@/utils/clientLogger/clientLogger";
 import { cn } from "@/lib/utils";
@@ -69,7 +70,8 @@ export const LeesonIdPageComp = ({
   )
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push('/login')
+      const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+      router.push(safeReturnTo);
       // router.back();
     }
   }, [router, status]);

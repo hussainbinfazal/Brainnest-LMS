@@ -26,7 +26,7 @@ import {
   globalRateLimiter,
   messageRateLimiter,
 } from './middleware/rate.middleware';
-import chatRoutes from './routes/chat/chat.route';
+import chatRoutes from './routes/chat/chat.public.route';
 import messageRoutes from './routes/message/message.route';
 import paymentRoutes from './routes/payment/payment.routes';
 import { connectDB, getIORedisClient, loggerMiddleware } from '@repo/shared/server';
@@ -34,6 +34,7 @@ import { config } from './config/config';
 import mongoose from 'mongoose';
 import { initSocket } from './socket';
 import chatInternalRoutes from './routes';
+import chatRoomPublicRoutes from './routes/chat/chat.public.route';
 
 /**
  * Express application instance with all middleware and routes configured.
@@ -89,6 +90,7 @@ app.get('/', (res: Response) => {
  * Used by other services (web, worker) to call chat service endpoints.
  */
 app.use('/internal', chatInternalRoutes);
+app.use('/api', chatRoomPublicRoutes);
 
 /**
  * Connect to MongoDB before starting the server.

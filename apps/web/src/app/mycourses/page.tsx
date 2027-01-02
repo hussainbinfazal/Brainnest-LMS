@@ -1,7 +1,7 @@
 import { JSX } from "react";
 import { MyCoursesComp } from "../components/MyCoursesComp/MyCoursesComp";
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { Session } from "next-auth";
 import { getUserCourseWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { CCourse } from "@/types/client";
@@ -16,7 +16,7 @@ type MyCoursesPageProps = {
 export async function MyCoursesPage({ searchParams }: MyCoursesPageProps): Promise<JSX.Element> {
   const session: Session | null = await auth()
   if (!session?.user) {
-    redirect('/login')
+    redirectToLogin("/login", { returnTo: "/mycourses" })
   }
   const params = await searchParams;
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);

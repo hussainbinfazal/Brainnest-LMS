@@ -8,7 +8,7 @@ import {
   logger,
   User,
 } from "@repo/shared/server";
-import { redirect } from "next/navigation";
+import { redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { JSX } from "react";
 type EditProfileUser = Pick<
   IUser,
@@ -18,7 +18,7 @@ export default async function editProfilePage(): Promise<JSX.Element> {
   const userSession = await auth();
   if (!userSession?.user?.id) {
     logger.warn("Unauthorized access attempt", { userSession });
-    redirect("/login");
+    redirectToLogin("/login", { returnTo: "/myprofile/edit-profile" });
   }
 
   const userId = userSession.user.id;

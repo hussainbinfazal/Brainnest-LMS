@@ -40,6 +40,7 @@ import { validatePhoneNumber } from "@/utils/phoneValidators";
 import { validateEmail } from "@/utils/phoneValidators";
 import { getErrorMessage } from "@repo/shared/client";
 import { CUploadResult } from "@/types/client";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 
 
 type AuthPageCompProps = {
@@ -121,7 +122,8 @@ export const AuthPageComp = ({
         return;
       }
       toast.success("Log in successfull");
-      router.replace(returnTo);
+      const safeReturnTo = safeCallback(returnTo);
+      router.replace(safeReturnTo);
       // if (loginTimerRef.current) {
       //     clearTimeout(loginTimerRef.current);
       // }
@@ -197,7 +199,8 @@ export const AuthPageComp = ({
       return;
     }
     toast.success("Signup successful");
-    router.replace(returnTo);
+    const safeReturnTo = safeCallback(returnTo);
+    router.replace(safeReturnTo);
     // if (signupTimerRef.current) {
     //     clearTimeout(signupTimerRef.current);
     // }
@@ -386,7 +389,8 @@ export const AuthPageComp = ({
                   type="button"
                   onClick={() => {
                     sessionStorage.setItem("justLoggedIn", "true");
-                    signIn("google", { callbackUrl: returnTo });
+                    const safeReturnTo = safeCallback(returnTo);
+                    signIn("google", { callbackUrl: safeReturnTo });
                   }}
                   className="w-full p-2 bg-red-500 text-white rounded"
                 >
@@ -401,7 +405,8 @@ export const AuthPageComp = ({
                   type="button"
                   onClick={() => {
                     sessionStorage.setItem("justLoggedIn", "true");
-                    signIn("github", { callbackUrl: returnTo });
+                    const safeReturnTo = safeCallback(returnTo);
+                    signIn("github", { callbackUrl: safeReturnTo });
                   }}
                   className="w-full p-2 bg-black text-white rounded"
                 >
@@ -686,7 +691,8 @@ export const AuthPageComp = ({
                   type="button"
                   onClick={() => {
                     sessionStorage.setItem("justLoggedIn", "true");
-                    signIn("google", { callbackUrl: returnTo });
+                    const safeReturnTo = safeCallback(returnTo);
+                    signIn("google", { callbackUrl: safeReturnTo });
                   }}
                   className="w-full p-2 bg-red-500 text-white rounded"
                 >
@@ -699,7 +705,8 @@ export const AuthPageComp = ({
                   type="button"
                   onClick={() => {
                     sessionStorage.setItem("justLoggedIn", "true");
-                    signIn("github", { callbackUrl: returnTo });
+                    const safeReturnTo = safeCallback(returnTo);
+                    signIn("github", { callbackUrl: safeReturnTo });
                   }}
                   className="w-full p-2 bg-red-500 text-white rounded"
                 >

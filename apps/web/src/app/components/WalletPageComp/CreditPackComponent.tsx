@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { useSession } from "next-auth/react";
 import { useTranscationStore } from "@/lib/store/usersStore/useWalletStore";
 import { useRouter } from "next/navigation";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 
 export interface CreditPackComponentProps {
   isCreditMenuOpen: boolean;
@@ -64,7 +65,8 @@ export default function CreditPackComponent({
 
     if (status === "unauthenticated") {
       toast.error("Please log in first.");
-      router.push("/login");
+      const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+      router.push(safeReturnTo);
       return;
     }
 

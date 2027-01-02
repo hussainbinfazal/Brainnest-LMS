@@ -124,6 +124,7 @@ export const ChatRoomSchema: Schema<IChatRoom> = new mongoose.Schema<IChatRoom>(
     instructorMessageCount: {
       type: Number, default: 0, min: 0
     },
+    isDeleted: { type: Boolean, default: false },
     studentMessageCount: { type: Number, default: 0, min: 0 },
     lastMessageAt: {
       type: Date

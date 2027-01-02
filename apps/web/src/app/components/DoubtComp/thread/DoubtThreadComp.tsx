@@ -20,11 +20,13 @@ import { Socket } from "socket.io-client";
 import { useSession } from "next-auth/react";
 import { ISelectedPlan } from "../../ChatComp/ChatPageComp";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useRouter } from "next/navigation";
 // openDoubtThread = { savedThread }
 // doubtThreadMessages = { doubtThreadMessages }
 type DoubtThreadPageCompProps = {
     openDoubtThread: CDoubtThread,
-    doubtThreadMessages: CDoubtMessage[]
+    doubtThreadMessages: CDoubtMessage[],
+    returnTo: string,
 }
 export const MOCK_OPEN_DOUBT_THREAD = {
     _id: "6b33cdcb2e14f8479ae3d464",           // ObjectId as string
@@ -181,8 +183,12 @@ export const MOCK_CHAT_ROOMS = [
 //     // lastMessageAt can be a Date or undefined – the schema only says { type: Date }
 //     lastMessageAt: new Date(Date.now() - 3600_000),       // 1 hour ago (or omit/undefined)
 // };
-export default function DoubtThreadPageComp({ openDoubtThread, doubtThreadMessages }: DoubtThreadPageCompProps): React.JSX.Element {
+export default function DoubtThreadPageComp({ openDoubtThread, doubtThreadMessages, returnTo }: DoubtThreadPageCompProps): React.JSX.Element {
+    const router = useRouter()
     const { data: session, status } = useSession()
+    if (!session?.user) {
+        router.replace(returnTo)
+    }
     const user = useAuthStore((state) => state.authUser);
     const userId = user?._id ?? session?.user?.id ?? openDoubtThread.studentId
     const [isLoading, setIsLoading] = useState<boolean>(true);

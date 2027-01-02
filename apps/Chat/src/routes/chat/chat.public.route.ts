@@ -7,12 +7,13 @@ import { Router } from 'express';
 //   getChat,
 // } from '../../controllers/chat/public/chatController';
 
-const chatRoomPublicRouter: Router = Router();
+const chatRoomPublicRoutes: Router = Router();
 
-// router.get('getChat/:Id', getChat);
-// router.get('getAllChat', getAllChat);
+chatRoomPublicRoutes.get('getChatRoom/:Id', getChatById);
+chatRoomPublicRoutes.get('getAllChatRooms', getAllChatRooms);
+chatRoomPublicRoutes.get('getAllChatRooms', getAllChatRoomsByUserId);
 // // router.post('createChat', createChat);
 // // router.put("chat/:Id", updateChat);
 // router.delete('chat/:Id', deleteChat);
 
-export default chatRoomPublicRouter;
+export default chatRoomPublicRoutes;

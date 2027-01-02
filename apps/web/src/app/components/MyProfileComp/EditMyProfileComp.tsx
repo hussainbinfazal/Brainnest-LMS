@@ -17,6 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Field, FileField } from "@/app/components/AdminComp/AdminCourseComp/Create-Course/courseFields";
 import { JSX } from "react/jsx-runtime";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 import {
   editProfileSchema,
   loginSchema,
@@ -145,7 +146,10 @@ export const EditProfileComp = ({
             {profileUpdated ? (
               <div className="space-y-4">
                 <p role="status">Your info has been changed successfully.</p>
-                <Button type="button" onClick={() => router.push("/login")}>
+                <Button type="button" onClick={() => {
+                  const safeReturnTo = safeCallback("/login");
+                  router.push(safeReturnTo);
+                }}>
                   Continue to login
                 </Button>
               </div>

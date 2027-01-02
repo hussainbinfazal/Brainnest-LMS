@@ -2,14 +2,16 @@ import { JSX } from "react/jsx-runtime";
 import MyProfilePageComp from "../components/MyProfileComp/MyProfileComp";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
+import { redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { getAllUserCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserCourse";
 import { getCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { CCourse } from "@/types/client";
 
 async function MyProfilePage(): Promise<JSX.Element> {
   const session: Session | null = await auth();
-  if (!session) throw new Error("Unauthorized")
-  if (!session?.user) throw new Error("Unauthorized")
+  if (!session || !session?.user) {
+    return redirectToLogin("/login", { returnTo: "/myprofile" })
+  }
   let completedCourseIds: string[] = [];
   let pendingCourseIds: string[] = [];
   const userId: string = session.user.id

@@ -176,11 +176,11 @@ const mockedUsernameStatus = useUsernameAvailability as jest.Mock;
 type User = ReturnType<typeof userEvent.setup>;
 
 // setup(): the one place that creates a user + renders the component (avoids repeating this in every test)
-const setup = () => {
+const setup = (returnTo: string = "/") => {
   // Create a fresh simulated user for this test
   const user = userEvent.setup();
   // Mount the component into the fake DOM
-  render(<AuthPageComp />);
+  render(<AuthPageComp returnTo={returnTo} />);
   // Give the test the user so it can click/type
   return { user };
 };
@@ -334,7 +334,7 @@ describe("AuthPageComp - login", () => {
   // Test: the happy path
   it("signs in with credentials and redirects home on success", async () => {
     // Mount and get a user
-    const { user } = setup();
+    const { user } = setup("/dashboard");
     // Type the email
     await user.type(screen.getByPlaceholderText("Email"), "a@b.com");
     // Type the password
@@ -356,8 +356,8 @@ describe("AuthPageComp - login", () => {
     );
     // The success toast was shown (note: the component's text has the typo "successfull")
     expect(toast.success).toHaveBeenCalledWith("Log in successfull");
-    // And the user was sent to the home page
-    expect(mockReplace).toHaveBeenCalledWith("/");
+    // And the user was sent to the dashboard page (validated by safeCallback)
+    expect(mockReplace).toHaveBeenCalledWith("/dashboard");
   });
 
   // Test: wrong credentials
@@ -430,14 +430,14 @@ describe("AuthPageComp - login", () => {
     "'%s' sets the justLoggedIn flag and calls signIn('%s')",
     async (label, provider) => {
       // Mount and get a user
-      const { user } = setup();
+      const { user } = setup("/dashboard");
       // Click the social button by its visible label
       await user.click(screen.getByRole("button", { name: label }));
 
       // The component sets this flag right before redirecting to the provider
       expect(sessionStorage.getItem("justLoggedIn")).toBe("true");
       // And it starts the OAuth flow with the right provider and callback URL
-      expect(mockedSignIn).toHaveBeenCalledWith(provider, { callbackUrl: "/" });
+      expect(mockedSignIn).toHaveBeenCalledWith(provider, { callbackUrl: "/dashboard" });
     }
   );
 });
@@ -490,7 +490,7 @@ describe("AuthPageComp - signup", () => {
   // Test: the full OTP flow
   it("walks through send OTP -> verify OTP", async () => {
     // Mount and get a user
-    const { user } = setup();
+    const { user } = setup("/dashboard");
     // Go to signup
     await openSignupTab(user);
     // Fill name/username/email (email must be valid so the sender appears)
@@ -514,7 +514,7 @@ describe("AuthPageComp - signup", () => {
   // Test: user typed the wrong email and wants to restart
   it("returns to the sender step when the user chooses to change email", async () => {
     // Mount and get a user
-    const { user } = setup();
+    const { user } = setup("/dashboard");
     // Go to signup
     await openSignupTab(user);
     // Fill the form
@@ -537,7 +537,7 @@ describe("AuthPageComp - signup", () => {
   // Test: the guard clause at the top of handleSignupSubmit
   it("blocks submit until the email is verified", async () => {
     // Mount and get a user
-    const { user } = setup();
+    const { user } = setup("/dashboard");
     // Go to signup
     await openSignupTab(user);
     // Fill identity (but do NOT verify the email)
@@ -560,7 +560,7 @@ describe("AuthPageComp - signup", () => {
   // Test: password mismatch (inline hint + submit guard)
   it("shows an inline warning and blocks submit when passwords differ", async () => {
     // Mount and get a user
-    const { user } = setup();
+    const { user } = setup("/dashboard");
     // Go to signup
     await openSignupTab(user);
     // Fill identity
@@ -588,7 +588,7 @@ describe("AuthPageComp - signup", () => {
     // Make the register API succeed
     mockedPost.mockResolvedValue({ data: {} });
     // Mount and get a user
-    const { user } = setup();
+    const { user } = setup("/dashboard");
     // Go to signup
     await openSignupTab(user);
     // Fill identity
@@ -633,7 +633,7 @@ describe("AuthPageComp - signup", () => {
     // Success toast
     expect(toast.success).toHaveBeenCalledWith("Signup successful");
     // Redirect home
-    expect(mockReplace).toHaveBeenCalledWith("/");
+    expect(mockReplace).toHaveBeenCalledWith("/dashboard");
   });
 
   // Test: register request fails
@@ -735,7 +735,7 @@ describe("AuthPageComp - signup", () => {
     ["Sign In with GitHub", "github"],
   ])("'%s' calls signIn('%s') from the signup tab", async (label, provider) => {
     // Mount and get a user
-    const { user } = setup();
+    const { user } = setup("/dashboard");
     // Go to signup
     await openSignupTab(user);
     // Click the social button
@@ -744,6 +744,6 @@ describe("AuthPageComp - signup", () => {
     // The pre-redirect flag was set
     expect(sessionStorage.getItem("justLoggedIn")).toBe("true");
     // The OAuth flow started with the right provider
-    expect(mockedSignIn).toHaveBeenCalledWith(provider, { callbackUrl: "/" });
+    expect(mockedSignIn).toHaveBeenCalledWith(provider, { callbackUrl: "/dashboard" });
   });
 });

@@ -3,8 +3,9 @@ import { auth } from "@/auth";
 import { CDoubtMessage, CDoubtThread } from "@/types/client";
 import { serializeDocument } from "@/utils/serializer/serializeDocument";
 import { DoubtMessage, DoubtThread, logger, validateMongooseId, WalletTransaction } from "@repo/shared/server";
-import { redirect } from "next/navigation";
+import { redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { JSX } from "react";
+import { redirect } from "next/navigation";
 
 type DoubtThreadPageProps = {
     params: Promise<{
@@ -28,17 +29,19 @@ export default async function DoubtThreadPage({ params, searchParams }: DoubtThr
         Number.parseInt(searchParam.limit ?? "5", 10) || 5
     ));
     const skip: number = (page - 1) * limit;
+    const fallbackPath = "/courses";
+    const pagePath = `/doubts/${instructorId}/${threadId}`;
     console.log("This is the thread Id", threadId)
     console.log("This is the instructor Id", instructorId)
     console.log("This is the instructor Id", instructorId)
     // const userSession = await auth();
     const session = await auth();
     if (!session?.user?.id) {
-        redirect("/login");
+        redirectToLogin(pagePath, searchParam);
     };
     if (!threadId || !instructorId || !validateMongooseId({ threadId, userId: instructorId })) {
         logger.warn("Invalid thread Id or instructor Id", { threadId, instructorId, userId: session?.user.id })
-        return redirect('/')
+        return redirect(fallbackPath);
     };
 
     const [savedThread, spendTransaction, threadMessages] = await Promise.all([
@@ -48,7 +51,7 @@ export default async function DoubtThreadPage({ params, searchParams }: DoubtThr
             roomStatus: "ready",
         }).lean().exec(),
         WalletTransaction.exists({
-            userId: session.user.id,
+            userId: session?.user.id,
             type: "spend",
             refId: threadId,
             refType: "credit_spend_order",
@@ -63,18 +66,19 @@ export default async function DoubtThreadPage({ params, searchParams }: DoubtThr
     ]);
     if (
         !savedThread ||
-        savedThread.studentId.toString() !== session.user.id ||
+        savedThread.studentId.toString() !== session?.user.id ||
         !spendTransaction
     ) {
         logger.error('Something went wrong while redering the doubt thread page', { savedThread, spendTransaction })
         console.log("This is a savedThread", savedThread)
-        console.log("This is the thread student Id", savedThread?.studentId?.toString(), session.user.id)
+        console.log("This is the thread student Id", savedThread?.studentId?.toString(), session?.user.id)
         console.log("This is a transaction Id", spendTransaction?._id.toString())
-        redirect("/");
+        redirect(fallbackPath);
     };
     const doubtThreadMessages: CDoubtMessage[] = threadMessages.reverse()
     return (
         <DoubtThreadPageComp
+            returnTo={fallbackPath}
             openDoubtThread={serializeDocument(savedThread)}
             doubtThreadMessages={serializeDocument(doubtThreadMessages)}
         />

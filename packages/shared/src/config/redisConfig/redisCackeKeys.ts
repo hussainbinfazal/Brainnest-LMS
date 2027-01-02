@@ -661,6 +661,14 @@ export const USER_CHAT_ROOMS = {
   usedIn: ['Chat Rooms API'],
 };
 
+export const GET_ALL_CHAT_ROOM_BY_USER_ID = {
+  namespace: 'chat-rooms:by-user',
+  id: 'userId',
+  ttl: 'MEDIUM',
+  description: 'All chat rooms for a specific user',
+  usedIn: ['Get All Chat Rooms by User ID API'],
+};
+
 
 
 /**
@@ -729,6 +737,7 @@ export const ALL_CACHE_KEYS = [
   USER_WALLET_TRANSACTIONS,
   CREDIT_PACK_ALL,
   USER_DOUBT_THREAD,
+  GET_ALL_CHAT_ROOM_BY_USER_ID,
 ];
 
 // ============================================================================
@@ -770,6 +779,7 @@ userCourse:{userId:courseId}                       | MEDIUM    | Worker user-cou
 instructorStats:{instructorId}                     | MEDIUM    | Instructor statistics
 Cart:{userId}                                      | MEDIUM    | User's cart
 auth:{userId}                                      | SMALL*    | Authentication session
+chat-rooms:by-user:{userId}                        | MEDIUM    | All chat rooms for a user
 
 UPLOADS AND EMAIL VERIFICATION
 upload:{uploadId}                                  | LONG      | Upload session data
@@ -783,6 +793,9 @@ email-verified:{email}                             | MEDIUM    | ATTEMPT_EMAIL_V
 
 USER DOUBT THREAD
 userDoubtThread:{userId:studentId:instructorId}    | MEDIUM    | User's cached doubt thread
+
+CHAT ROOMS
+chat-rooms:by-user:{userId}                        | MEDIUM    | All chat rooms for a user
 
 BULLMQ QUEUES (queue name | TTL)
 

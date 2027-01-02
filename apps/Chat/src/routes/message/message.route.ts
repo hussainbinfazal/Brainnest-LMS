@@ -6,7 +6,7 @@ import {
   EditMessage,
   getAllMessages,
   getSingleMessageById,
-} from '../../controllers/chat/public/chatController';
+} from '../../controllers/chatRoom/public/public.chat.controller';
 
 const router: Router = Router();
 

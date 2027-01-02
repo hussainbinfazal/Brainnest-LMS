@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { Session } from "next-auth";
 import { getInstructorCoursesWithCache } from "@/lib/cachedHelpers/adminCached/getAdminCachedCourse";
 import { auth } from "@/auth";
+import { redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { USER_ROLE } from "@repo/shared";
 
 type ManageCoursesPageProps = {
@@ -24,7 +25,7 @@ async function ManageInstructorsCoursesPage({
     const limit = Math.max(1, Number.parseInt(params.limit ?? "5", 10) || 5);
     const skip = Number(page - 1) * limit;
     const user = session?.user;
-    if (!user) return redirect("/login");
+    if (!user) return redirectToLogin("/login", { returnTo: "/instructor/course/manage" });
     if (user?.role !== USER_ROLE.INSTRUCTOR) {
       logger.warn("nauthorized", { userId: user?.id, role: user?.role });
       return redirect("/");

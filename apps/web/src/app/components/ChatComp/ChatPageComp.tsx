@@ -31,6 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { MdCircle } from "react-icons/md";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 import {
   CAuthUser,
   CChat,
@@ -163,7 +164,8 @@ export default function ChatPageComp({
       // Check if user is logged in
       if (!user) {
         toast.error("Please login first");
-        return router.push("/login");
+        const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+        return router.push(safeReturnTo);
       }
 
       // Show loading state

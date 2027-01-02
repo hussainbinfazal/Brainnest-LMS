@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { TiTick } from "react-icons/ti";
 import { useRouter } from "next/navigation";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { LuOctagonAlert } from "react-icons/lu";
 import { IoGlobeOutline } from "react-icons/io5";
 import { LuCaptions } from "react-icons/lu";
@@ -547,7 +548,8 @@ export default function CourseIdPageComp({
     // Check if user is logged in
     if (!user) {
       toast.error("Please login first");
-      return router.push("/login");
+      const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+      return router.push(safeReturnTo);
     }
     // if(!course._id)
     checkout({
@@ -646,7 +648,8 @@ export default function CourseIdPageComp({
   };
   const handleLikeClick = (): void => {
     if (!user) {
-      router.push("/login");
+      const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+      router.push(safeReturnTo);
       toast.error("Please login first");
       return;
     }
@@ -852,7 +855,8 @@ export default function CourseIdPageComp({
 
                     onClick={() => {
                       if (!user) {
-                        router.push("/login");
+                        const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+                        router.push(safeReturnTo);
                         toast.error("Please login first");
                         return;
                       }
@@ -876,7 +880,8 @@ export default function CourseIdPageComp({
                 className="text-xl  group-hover:scale-110 ease-in-out duration-400 transition-transform active:scale-90"
                 onClick={() => {
                   if (!user) {
-                    router.push("/login");
+                    const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+                    router.push(safeReturnTo);
                     toast.error("Please login first");
                     return;
                   }
@@ -889,7 +894,8 @@ export default function CourseIdPageComp({
                 className="text-xl group-hover:scale-110 ease-in-out duration-400 transition-transform active:scale-90"
                 onClick={() => {
                   if (!user) {
-                    router.push("/login");
+                    const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+                    router.push(safeReturnTo);
                     toast.error("Please login first");
                     return;
                   }
@@ -924,7 +930,8 @@ export default function CourseIdPageComp({
                 variant="default"
                 onClick={(): void => {
                   if (!user) {
-                    router.push("/login");
+                    const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+                    router.push(safeReturnTo);
                     toast.error("Please login first");
                     return;
                   }

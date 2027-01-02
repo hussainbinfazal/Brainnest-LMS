@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -86,7 +87,10 @@ function ResetPasswordForm() {
           {passwordChanged ? (
             <div className="space-y-4">
               <p role="status">Your password has been changed successfully.</p>
-              <Button type="button" onClick={() => router.push("/login")}>
+              <Button type="button" onClick={() => {
+                const safeReturnTo = safeCallback("/login");
+                router.push(safeReturnTo);
+              }}>
                 Go to login
               </Button>
             </div>
@@ -98,7 +102,10 @@ function ResetPasswordForm() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => router.push("/login")}
+                onClick={() => {
+                  const safeReturnTo = safeCallback("/login");
+                  router.push(safeReturnTo);
+                }}
               >
                 Back to login
               </Button>

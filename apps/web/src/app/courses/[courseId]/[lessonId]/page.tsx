@@ -2,12 +2,13 @@ import { JSX } from "react/jsx-runtime";
 import { LeesonIdPageComp } from "@/app/components/CourseIDComp/LessonIDComp/LessonIDComp";
 import { auth } from "@/auth";
 import { Session } from "next-auth";
-import { redirect } from "next/navigation";
+import { redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl";
 import { logger, validateMongooseId } from "@repo/shared/server";
 import { getCourseByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedCourse";
 import { getLessonsByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedLessons";
 import { getUserProgressByIdWithCache } from "@/lib/cachedHelpers/non-Admin-Cached/getCachedUserProgress";
 import { getCachedCreditPacks } from "@/lib/cachedHelpers/auth-session-cached/getCachedWallet";
+import { redirect } from "next/navigation";
 
 // Render a YouTube video player
 export async function LessonPage({
@@ -17,9 +18,9 @@ export async function LessonPage({
 }): Promise<JSX.Element> {
   const { courseId, lessonId } = await params;
   const session: Session | null = await auth()
-  if (!session?.user) {
+  if (!session || !session?.user) {
     logger.warn("Unauthorized")
-    return redirect('/')
+    redirectToLogin("/login", { returnTo: `/courses/${courseId}/${lessonId}` })
   }
   if (!courseId || !lessonId || !validateMongooseId({ courseId, lessonId })) {
     logger.warn("Invalid course id")
@@ -28,8 +29,8 @@ export async function LessonPage({
   const [course, lessons, userProgress, creditPlans] = await Promise.all([
     getCourseByIdWithCache(courseId),
     getLessonsByIdWithCache(courseId),
-    session.user.id
-      ? getUserProgressByIdWithCache(session.user.id, courseId)
+    session?.user.id
+      ? getUserProgressByIdWithCache(session?.user.id, courseId)
       : Promise.resolve(null),
     getCachedCreditPacks(),
   ]);
@@ -43,7 +44,7 @@ export async function LessonPage({
     logger.warn("Lesson not found", { courseId, lessonId });
     return redirect("/");
   }
-  console.log("This is lesson and Video URL",lesson)
+  console.log("This is lesson and Video URL", lesson)
   const lessonProgress =
     userProgress?.lessons.find((progress) => progress.lessonId === lessonId) ??
     null;

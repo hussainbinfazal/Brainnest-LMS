@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CCart, CCourse } from "@/types/client";
+import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl";
 
 const CartPageComp: React.FC<{ className?: string }> = ({
   className,
@@ -117,7 +118,8 @@ const CartPageComp: React.FC<{ className?: string }> = ({
       // Check if user is logged in
       if (!user) {
         toast.error("Please login first");
-        return router.push("/login");
+        const safeReturnTo = safeCallback(window.location.pathname + window.location.search);
+        return router.push(safeReturnTo);
       }
 
       // Show loading state

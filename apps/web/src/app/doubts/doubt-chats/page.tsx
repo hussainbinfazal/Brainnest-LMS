@@ -3,8 +3,7 @@ import DoubtThreadPage from "../[threadId]/[instructorId]/page"
 import { JSX } from "react"
 import { DoubtChatsComp } from "@/app/components/DoubtComp/DoubtChatsComp/DoubtChatsComp"
 import { auth } from "@/auth"
-import { redirect } from "next/navigation"
-import { safeCallback } from "@/utils/getCallbackUrl/getCallBackUrl"
+import { safeCallback, redirectToLogin } from "@/utils/getCallbackUrl/getCallBackUrl"
 
 type DoubtThreadPageProps = {
     searchParams: Promise<{ callbackUrl?: string | string[] }>
@@ -16,7 +15,7 @@ export async function DoubtChatPage(props: DoubtThreadPageProps): Promise<JSX.El
     const returnTo = safeCallback(typeof callbackUrl === "string" ? callbackUrl : null);
     const session = await auth();
     if (!session?.user.id) {
-        redirect(returnTo);
+        redirectToLogin("/login", { returnTo });
     }
     const userId: string = session.user.id
     const chatServiceUrl = process.env.CHAT_SERVICE_INTERNAL_URL;

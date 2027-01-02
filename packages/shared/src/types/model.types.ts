@@ -22,6 +22,7 @@ export interface IChatRoom {
   studentMessageCount: number;
   instructorMessageCount: number;
   lastMessageAt: Date;
+  isDeleted: boolean;
 }
 export interface ICourse {
   _id: Types.ObjectId;
